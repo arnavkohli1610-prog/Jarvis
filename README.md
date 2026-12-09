@@ -1,0 +1,55 @@
+# J.A.R.V.I.S. — your personal AI assistant
+
+A holographic AI assistant web app. It installs on your iPad like a real app, with its own icon, full screen and offline loading.
+
+## What's in this folder
+
+| File | What it is |
+|---|---|
+| `index.html` | The whole app: HUD, chat, voice, vision, hand control, protocols, fabrication bay |
+| `manifest.webmanifest` | Makes it installable (name, icon, full screen) |
+| `sw.js` | Lets it open offline and load fast |
+| `icons/` | App icons |
+
+## Put it online (free, about 5 minutes)
+
+1. Sign in at **github.com** and tap **+ → New repository**. Name it `jarvis`, set it to **Public**, and create it.
+2. Tap **Add file → Upload files**, then upload *everything in this folder*, including the `icons` folder. Commit.
+3. Go to **Settings → Pages**, set **Source: Deploy from a branch**, set **Branch: main / (root)**, and save.
+4. Wait about a minute. Your app is live at `https://YOUR-USERNAME.github.io/jarvis/`.
+
+## Install it on your iPad
+
+1. Open that link in **Safari**.
+2. Tap **Share → Add to Home Screen → Add**.
+3. Open **JARVIS** from your Home Screen. It runs full screen, like an app.
+4. Tap **⚙** and paste your **Anthropic API key** (get one at console.anthropic.com). This is JARVIS's brain. API use is billed separately from a Claude subscription.
+5. Optional: under ⚙, choose the **ElevenLabs** voice engine and paste your ElevenLabs key.
+6. Tap **✋** for hand control and **WAKE** for "Jarvis…" voice activation, and allow the camera and microphone when asked.
+
+Your keys, chats, tasks and memory are stored only in that browser on your iPad.
+
+## Edit it with Claude later
+
+**Option A: Claude edits GitHub directly (recommended)**
+1. In claude.ai, go to **Settings → Connectors** and connect **GitHub**.
+2. In any chat, say: *"Open my repo YOUR-USERNAME/jarvis and add ___ to JARVIS."*
+3. Claude edits `index.html` and pushes the change. GitHub Pages updates in about a minute.
+4. Reopen the app on your iPad. Pull down to refresh, or close and reopen it.
+
+**Option B: upload and replace**
+1. Upload `index.html` to a Claude chat and ask for the change.
+2. Download the new `index.html` and upload it to your repo, replacing the old one.
+
+## Inside Claude vs your own copy
+
+| Feature | Inside Claude | Your hosted copy |
+|---|---|---|
+| AI brain | Claude (free with your plan) | Your Anthropic API key |
+| Claude voice | ✓ | System voice / ElevenLabs |
+| ElevenLabs voice | ✗ blocked | ✓ |
+| Wake word + mic | ✗ on iPad | ✓ (Safari) |
+| Hand control (camera) | ✗ blocked | ✓ |
+| Vision scan, fabrication bay, protocols, keyboard | ✓ | ✓ |
+
+**Tip:** if an update doesn't appear, open Safari's settings for the site and clear its data. Note that this also clears your saved keys.
