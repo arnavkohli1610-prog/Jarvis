@@ -11,6 +11,14 @@ A holographic AI assistant web app. It installs on your iPad like a real app, wi
 | `sw.js` | Lets it open offline and load fast |
 | `icons/` | App icons |
 
+
+## Features at a glance
+
+- **Brains:** Claude (inside the Claude app), your Anthropic API key, or the **offline brain** (⚙ → Offline Brain), which runs free on the iPad after a one-time download. The offline brain needs iPadOS 26+ and is much less capable than Claude.
+- **Knowledge Core** (KNOWLEDGE tab): an About-me box, standing rules, expert modes and project files. The most relevant files are sent with each question.
+- **Conversations** (💬): multiple saved chats with search. Replies support formatting, tables and code blocks, plus Copy, Read aloud, Retry and STOP.
+- Fabrication Bay, Scan, Protocols, Systems, hand control, wake word, holographic keyboard, ElevenLabs voice, startup song.
+
 ## Put it online (free, about 5 minutes)
 
 1. Sign in at **github.com** and tap **+ → New repository**. Name it `jarvis`, set it to **Public**, and create it.

@@ -82,6 +82,13 @@ body.think .status,body.listen .status{color:var(--amb)}
 .radar::after{content:"";position:absolute;width:5px;height:5px;border-radius:50%;background:var(--amb);top:30%;left:62%;box-shadow:0 0 8px var(--amb);animation:breathe 2.6s infinite}
 .log{flex:1;min-height:200px;overflow-y:auto;background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px}
 .msg{max-width:90%;padding:9px 13px;border-radius:12px;white-space:pre-wrap;overflow-wrap:anywhere;animation:inmsg .25s ease-out}
+.md{white-space:normal}.md p{margin:0 0 .55em}.md p:last-child{margin-bottom:0}.md ul,.md ol{margin:.2em 0 .6em;padding-left:1.3em}.md li{margin:.15em 0}
+.md h4{font:700 14px Orbitron,sans-serif;letter-spacing:.06em;color:var(--cy);margin:.7em 0 .35em}.md code{font:14px var(--mono);background:#0007;padding:1px 5px;border-radius:5px}
+.md a{color:var(--cy)}.md table{border-collapse:collapse;margin:.4em 0 .7em;font-size:15px;display:block;overflow-x:auto;max-width:100%}.md th,.md td{border:1px solid var(--line);padding:5px 9px;text-align:left}.md th{color:var(--cy)}
+.cb{margin:.5em 0;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:#02080dcc}.cbh{display:flex;gap:6px;align-items:center;padding:4px 6px 4px 12px;font:12px var(--mono);color:var(--dim);border-bottom:1px solid var(--line)}
+.cbh span{flex:1}.cbh button,.acts button{height:34px;padding:0 10px;border-radius:8px;border:1px solid var(--line);background:transparent;color:var(--dim);cursor:pointer;font-weight:700}
+.cb pre{margin:0;padding:10px 12px;overflow-x:auto;font:13px/1.5 var(--mono);color:#cfefff;white-space:pre}.cb pre code{background:none;padding:0}
+.acts{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}.acts button:hover,.cbh button:hover{color:var(--cy);border-color:var(--cy2)}
 @keyframes inmsg{from{opacity:0;transform:translateY(6px)}}
 .msg.j{align-self:flex-start;background:color-mix(in srgb,var(--cy) 9%,var(--panel));border:1px solid color-mix(in srgb,var(--cy) 30%,transparent)}
 .msg.j b{display:block;font:700 11px Orbitron,sans-serif;letter-spacing:.12em;color:var(--cy)}
@@ -112,6 +119,7 @@ body.think .status,body.listen .status{color:var(--amb)}
     </svg>
     <div><h1 id="name">J.A.R.V.I.S.</h1><div class="status" aria-live="polite"><i></i><span id="status">Booting…</span></div></div>
     <div class="radar" aria-hidden="true"></div>
+    <button class="btn" id="chatsBtn" aria-label="Conversations" title="Conversations">💬</button>
     <button class="btn" id="handBtn" aria-label="Hand control" title="Hand control: point to move, pinch to click">✋</button>
     <button class="btn" id="gear" aria-label="Settings">⚙</button>
   </div>
@@ -144,8 +152,8 @@ body.think .status,body.listen .status{color:var(--amb)}
 
 <style>
 .right{display:flex;flex-direction:column;gap:12px}
-.rtabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
-.rt{height:46px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--cy) 5%,var(--bg));color:var(--dim);font:700 12px Orbitron,sans-serif;letter-spacing:.1em;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
+.rtabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}
+.rt{height:46px;border-radius:10px;border:1px solid var(--line);background:color-mix(in srgb,var(--cy) 5%,var(--bg));color:var(--dim);font:700 clamp(9px,1vw,12px) Orbitron,sans-serif;letter-spacing:.04em;padding:0 2px;cursor:pointer;overflow:hidden;text-overflow:ellipsis}
 .rt[aria-selected=true]{color:#021;background:var(--cy);border-color:var(--cy);box-shadow:0 0 16px color-mix(in srgb,var(--cy) 40%,transparent)}
 .pane[hidden]{display:none}
 .pane{display:flex;flex-direction:column;gap:10px;animation:inmsg .3s}
@@ -168,6 +176,7 @@ body.think .status,body.listen .status{color:var(--amb)}
     <button class="rt" role="tab" data-p="scan" aria-selected="false">SCAN</button>
     <button class="rt" role="tab" data-p="proto" aria-selected="false">PROTOCOLS</button>
     <button class="rt" role="tab" data-p="sys" aria-selected="false">SYSTEMS</button>
+    <button class="rt" role="tab" data-p="know" aria-selected="false">KNOWLEDGE</button>
   </div>
   <section class="pane card" id="p-fab">
     <div class="fhead"><h2 style="margin:0">FABRICATION BAY</h2><span class="ftitle" id="ftitle">Standby</span></div>
@@ -228,6 +237,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 #diag .ok{color:#7dffb0}#diag .w{color:var(--amb)}
 @media(max-width:960px){.app{grid-template-columns:1fr}.left{min-height:auto}.log{min-height:300px;max-height:50vh}}
 @media(max-width:600px){.mini{grid-template-columns:1fr}.top{flex-wrap:wrap}}
+@media(max-width:1280px){.radar{display:none}}.top .btn{flex:none}
 </style>
   <section class="pane" id="p-sys" hidden>
     <div class="mini">
@@ -237,6 +247,33 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
       <div class="card"><h2>MEMORY BANK</h2><ul id="notes"></ul></div>
     </div>
     <div class="card"><div class="fhead"><h2 style="margin:0;flex:1">DIAGNOSTICS</h2><button class="btn" id="runDiag">Run full scan</button></div><pre id="diag">Awaiting scan.</pre></div>
+  </section>
+<style>
+#p-know textarea,#p-know input:not([type=file]):not([type=checkbox]),#p-know select{width:100%;min-height:44px;border-radius:10px;border:1px solid var(--cy2);background:color-mix(in srgb,var(--bg) 80%,#000);padding:10px 12px;font-size:16px;resize:vertical}
+.kl{display:flex;flex-direction:column;gap:4px;color:var(--dim);font-weight:600}
+.kd summary{cursor:pointer;color:var(--cy);font-weight:700;padding:6px 0;min-height:36px}.kd>*:not(summary){margin-top:8px}
+#kFiles{max-height:240px}#kFiles li{gap:10px}#kFiles small{color:var(--dim);white-space:nowrap}
+#kFiles label{display:flex;align-items:center;gap:6px;color:var(--dim);font-size:14px;white-space:nowrap}
+</style>
+  <section class="pane card" id="p-know" hidden>
+    <h2>KNOWLEDGE CORE</h2>
+    <p class="hint">Saved on this device and given to JARVIS with your questions. The most relevant project files are picked automatically; tick “Always” to include one every time.</p>
+    <label class="kl">Expert mode<select id="kMode"></select></label>
+    <details class="kd"><summary>+ Create or delete a custom mode</summary>
+      <input id="kmName" placeholder="Mode name, e.g. Rocket scientist" autocomplete="off">
+      <textarea id="kmText" rows="3" placeholder="How should JARVIS think and answer in this mode?"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" id="kmAdd" type="button">Save mode</button><button class="btn" id="kmDel" type="button">Delete selected custom mode</button></div>
+    </details>
+    <label class="kl">About me<textarea id="kAbout" rows="4" placeholder="Who you are, school or work, interests, skill level, what you're building, how you like answers…"></textarea></label>
+    <label class="kl">Standing rules<textarea id="kRules" rows="3" placeholder="e.g. Always use metric units. Show the formula before the answer. Explain like a teacher."></textarea></label>
+    <div class="lbl" style="margin-top:6px">PROJECT FILES</div>
+    <ul id="kFiles"></ul>
+    <details class="kd"><summary>+ Add knowledge</summary>
+      <input id="kfTitle" placeholder="Title, e.g. Drone parts list" autocomplete="off">
+      <textarea id="kfText" rows="6" placeholder="Paste notes, specs, measurements, code, chapter summaries…"></textarea>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn go" id="kfAdd" type="button">Add to knowledge</button><label class="btn">Upload text files<input type="file" id="kfUp" multiple accept=".txt,.md,.csv,.json,.js,.py,.html,.css,.ino,.cpp,.c,.h,.tsv,.xml,.yaml,.yml,text/*" hidden></label></div>
+    </details>
+    <p class="hint" id="kStat"></p>
   </section>
 </aside>
 </div>
@@ -300,8 +337,22 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <label class="sl"><span>Music volume</span><input type="range" id="musicVol" min="0" max="100" step="5"></label>
     <label class="sl"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="100" step="5"></label>
   </div>
+  <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
+    <div class="lbl" style="margin:0">OFFLINE BRAIN</div>
+    <label>Brain<select id="brainSel"><option value="auto">Auto: Claude → API key → offline brain</option><option value="offline">Offline brain only (free, private)</option></select></label>
+    <label>On-device model<select id="lmSel"></select></label>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn go" id="lmLoad">⬇ Download &amp; activate</button><button type="button" class="btn" id="lmDel">🗑 Delete download</button></div>
+    <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div id="lmBar" style="height:100%;width:0;background:var(--cy);transition:width .3s"></div></div>
+    <p class="hint" id="lmInfo">Runs entirely on your iPad: free and offline after a one-time download. Needs iPadOS 26 or newer (WebGPU). Much less capable than Claude: good for chat and quick questions, weak at hard maths, big builds and photos.</p>
+  </div>
   <p class="hint" id="coreInfo"></p>
   <div style="display:flex;gap:8px"><button class="btn go" id="saveSet">Save</button><button class="btn" id="closeSet">Close</button></div>
+</div></div>
+<div class="sheet" id="chatsSheet" hidden><div class="card">
+  <h2>CONVERSATIONS</h2>
+  <div style="display:flex;gap:8px"><button class="btn go" id="newChat">+ New chat</button><input id="chatSearch" placeholder="Search chats…" autocomplete="off" style="flex:1"></div>
+  <ul id="chatList" style="max-height:55dvh"></ul>
+  <button class="btn" id="closeChats">Close</button>
 </div></div>
 <div class="sheet" id="confirm" hidden><div class="card"><h2 style="color:var(--amb)">CONFIRMATION REQUIRED</h2><p id="cMsg" style="margin:0"></p><div style="display:flex;gap:8px"><button class="btn hot" id="cYes">Confirm</button><button class="btn" id="cNo">Cancel</button></div></div></div>
 <style>
@@ -382,10 +433,10 @@ function duck(on){if(music.src)mv((cfg.musicVol??.7)*(on?.25:1))}
 music.addEventListener('play',showSong);music.addEventListener('pause',showSong);music.addEventListener('ended',showSong);
 /* ---------- status & telemetry ---------- */
 function setStatus(s,mode){$('status').textContent=s;sfx.think(mode==='think');for(const c of['think','speak','listen'])document.body.classList.toggle(c,mode===c)}
-function idle(){if(listening)setStatus(wake?'Listening for the wake word…':'Listening…','listen');else setStatus(sample||apiKey?'Online. Awaiting instructions.':'Core offline — open in Claude, or tap ⚙')}
+function idle(){if(listening)setStatus(wake?'Listening for the wake word…':'Listening…','listen');else{const b=typeof pickBrain==='function'?pickBrain():(sample||apiKey?'x':null);setStatus(b==='local'?'Online (offline brain). Awaiting instructions.':b==='loading'?`Offline brain loading ${LLM.pct}%…`:b&&b!=='nolocal'?'Online. Awaiting instructions.':'Core offline — tap ⚙')}}
 let fps=60,fr=0,fl=performance.now();(function loop(t){fr++;if(t-fl>=1000){fps=fr;fr=0;fl=t}requestAnimationFrame(loop)})(fl);
 function ticker(){const up=Math.floor((Date.now()-T0)/1000);const u=`${String(Math.floor(up/3600)).padStart(2,'0')}:${String(Math.floor(up%3600/60)).padStart(2,'0')}:${String(up%60).padStart(2,'0')}`;
-  $('ticker').innerHTML=[['CORE',sample?'CLAUDE LINK':apiKey?'API LINK':'OFFLINE'],['NET',navigator.onLine?'ONLINE':'OFFLINE'],['UPTIME',u],['FPS',fps],['TASKS',tasks.filter(t=>!t.done).length],['TIMERS',timers.filter(t=>!t.fired).length],['MODE',document.body.classList.contains('stealth')?'STEALTH':cfg.persona.toUpperCase()]].map(([a,b])=>`<span>${a} <b>${esc(b)}</b></span>`).join('')}
+  $('ticker').innerHTML=[['CORE',(b=>b==='claude'?'CLAUDE LINK':b==='api'?'API LINK':b==='local'?'ON-DEVICE':b==='loading'?'LOADING '+LLM.pct+'%':'OFFLINE')(typeof pickBrain==='function'?pickBrain():null)],['NET',navigator.onLine?'ONLINE':'OFFLINE'],['UPTIME',u],['FPS',fps],['TASKS',tasks.filter(t=>!t.done).length],['TIMERS',timers.filter(t=>!t.fired).length],['MODE',document.body.classList.contains('stealth')?'STEALTH':cfg.persona.toUpperCase()]].map(([a,b])=>`<span>${a} <b>${esc(b)}</b></span>`).join('')}
 
 /* ---------- panels ---------- */
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});renderTimers();ticker()}
@@ -401,14 +452,14 @@ $('tasks').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null){
 function addTimer(sec,label){timers.push({end:Date.now()+sec*1000,label:label||fmt(sec*1000)+' timer'});renderTimers()}
 
 /* ---------- log ---------- */
-function add(text,who,cls='',img){const el=document.createElement('div');el.className=`msg ${who} ${cls}`;if(who==='j'){const b=document.createElement('b');b.textContent=P().name.replace(/\./g,'');el.append(b)}const t=document.createElement('span');t.textContent=text;el.append(t);if(img){const i=new Image();i.src=img;i.alt='';el.append(i)}$('log').append(el);$('log').scrollTop=1e9;if(who==='j')sfx.chirp();return t}
+function add(text,who,cls='',img){const el=document.createElement('div');el.className=`msg ${who} ${cls}`;if(who==='j'){const b=document.createElement('b');b.textContent=P().name.replace(/\./g,'');el.append(b)}const t=document.createElement('div');t.textContent=text;el.append(t);if(img){const i=new Image();i.src=img;i.alt='';el.append(i)}$('log').append(el);$('log').scrollTop=1e9;if(who==='j')sfx.chirp();return t}
 
 /* ---------- FX ---------- */
 function fx(title,sub,c='var(--cy)',units=0){sfx.whoosh();const box=$('fx');box.style.setProperty('--c',c);box.innerHTML=`<div class="flash"></div>${units?'<div class="ring"></div>':''}${Array.from({length:units},(_,i)=>{const a=i/units*Math.PI*2;return`<i class="unit" style="--x:${Math.cos(a)*70}vmax;--y:${Math.sin(a)*70}vmax;--r:${a*57.3-90}deg;animation-delay:${i*60}ms"></i>`}).join('')}<div class="banner">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;clearTimeout(fx.t);fx.t=setTimeout(()=>box.innerHTML='',3400)}
 function confirmBox(msg){return new Promise(r=>{$('cMsg').textContent=msg;$('confirm').hidden=false;$('cYes').onclick=()=>{$('confirm').hidden=true;r(true)};$('cNo').onclick=()=>{$('confirm').hidden=true;r(false)}})}
 
 /* ---------- right panes ---------- */
-function pane(p){document.querySelectorAll('.rt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));['fab','scan','proto','sys'].forEach(x=>$('p-'+x).hidden=x!==p)}
+function pane(p){document.querySelectorAll('.rt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));['fab','scan','proto','sys','know'].forEach(x=>$('p-'+x).hidden=x!==p)}
 document.querySelector('.rtabs').onclick=e=>{const b=e.target.closest('.rt');if(b){sfx.whoosh();pane(b.dataset.p)}};
 
 /* ---------- fabrication ---------- */
@@ -445,7 +496,7 @@ const PROTOS=[
  {id:'briefing',name:'Briefing',desc:'Status report on time, tasks and timers.',run:null},
  {id:'diagnostics',name:'Diagnostics',desc:'Full device and system scan.',run:()=>{pane('sys');runDiag();return'Running full diagnostics now.'}},
  {id:'clean_slate',name:'Clean Slate',desc:'Wipe chat, tasks, memory and builds.',warn:true,run:async()=>{if(!await confirmBox('Clean Slate wipes chat history, tasks, memory bank and the fabrication bay on this device. Proceed?'))return'Clean Slate cancelled.';
-   hist=[];tasks=[];notes=[];fab=null;timers=[];['hist','fab'].forEach(store.del);renderTasks();renderNotes();renderFab();$('log').innerHTML='';sfx.down();fx('CLEAN SLATE PROTOCOL','ALL RECORDS PURGED','var(--amb)');return'Clean Slate complete. Every record has been purged.'}}];
+   hist=[];chats=[];curId=null;tasks=[];notes=[];fab=null;timers=[];['hist','fab','chats','cur'].forEach(store.del);renderTasks();renderNotes();renderFab();$('log').innerHTML='';sfx.down();fx('CLEAN SLATE PROTOCOL','ALL RECORDS PURGED','var(--amb)');return'Clean Slate complete. Every record has been purged.'}}];
 $('pgrid').innerHTML=PROTOS.map(p=>`<button class="proto${p.warn?' warn':''}" type="button" data-id="${p.id}"><b>${esc(p.name.toUpperCase())}</b><span>${esc(p.desc)}</span></button>`).join('');
 $('pgrid').onclick=async e=>{const b=e.target.closest('.proto');if(!b)return;const p=PROTOS.find(x=>x.id===b.dataset.id);
   if(p.id==='briefing')return ask('Give me my status briefing: time, open tasks, timers, anything in memory worth noting, and one smart suggestion for what to do next.');
@@ -597,7 +648,7 @@ const tools=[
  {name:'show_code',description:'Show code that cannot run in a browser (Python, Arduino/C++, etc.) in the Fabrication Bay code viewer.',inputSchema:{type:'object',properties:{title:{type:'string'},language:{type:'string'},code:{type:'string'}},required:['title','language','code']},execute:({title,language,code})=>{setFab({title,lang:String(language).toLowerCase()==='html'?'html':language,code});return{ok:true}}},
  {name:'get_current_code',description:'Read the code currently in the Fabrication Bay (with the user\'s edits) to modify or debug it.',execute:()=>{const c=$('code').value||fab?.code;return c?{title:fab?.title,language:fab?.lang,code:c.slice(0,60000)}:{empty:true}}},
  {name:'run_protocol',description:'Run a protocol: house_party (dramatic power-up), stealth (toggle red stealth HUD), focus (25-min timer), silent (toggle audio), diagnostics (system scan), clean_slate (wipe data; user must confirm).',inputSchema:{type:'object',properties:{id:{type:'string',enum:['house_party','stealth','focus','silent','diagnostics','clean_slate']}},required:['id']},execute:async({id})=>{const p=PROTOS.find(x=>x.id===id);if(!p||!p.run)throw new Error('Unknown protocol');return{result:await p.run()}}},
- {name:'open_panel',description:'Switch the right-hand panel.',inputSchema:{type:'object',properties:{panel:{type:'string',enum:['fab','scan','proto','sys']}},required:['panel']},execute:({panel})=>{pane(panel);return{ok:true}}},
+ {name:'open_panel',description:'Switch the right-hand panel.',inputSchema:{type:'object',properties:{panel:{type:'string',enum:['fab','scan','proto','sys','know']}},required:['panel']},execute:({panel})=>{pane(panel);return{ok:true}}},
  {name:'calculate',description:'Exactly evaluate a maths expression. Supports + - * / % ^ ( ), decimals, scientific notation, pi, e and Math functions (sqrt, sin, cos, tan, asin, acos, atan, atan2, log, log10, log2, exp, abs, pow, min, max, round, floor, ceil, hypot, cbrt). Trig uses radians. Use for ALL arithmetic and unit conversions.',inputSchema:{type:'object',properties:{expression:{type:'string'}},required:['expression']},
   execute:({expression})=>{const ok=new Set(['sqrt','sin','cos','tan','asin','acos','atan','atan2','log','log10','log2','exp','abs','pow','min','max','round','floor','ceil','hypot','cbrt','pi','e','PI','E']);
    const ex=String(expression).replace(/×/g,'*').replace(/÷/g,'/').replace(/\^/g,'**');if(!/^[\d\s+\-*/%().,a-zA-Z_]*$/.test(ex))throw new Error('Unsupported characters');
@@ -609,6 +660,7 @@ const tools=[
  {name:'add_task',description:'Add a to-do item.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:({text})=>{tasks.push({text,done:false});renderTasks();return{ok:true}}},
  {name:'complete_task',description:'Mark a task done by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{if(!tasks[index])throw new Error('No such task');tasks[index].done=true;renderTasks();return{ok:true}}},
  {name:'remember',description:'Store a fact the user wants remembered.',inputSchema:{type:'object',properties:{fact:{type:'string'}},required:['fact']},execute:({fact})=>{notes.push(fact);renderNotes();return{ok:true}}},
+ {name:'save_knowledge',description:'Save a note, spec, summary or reference into the user\'s Knowledge Core project files so it is remembered long-term. Use when the user says save this, add to my notes/knowledge, etc.',inputSchema:{type:'object',properties:{title:{type:'string'},text:{type:'string'}},required:['title','text']},execute:({title,text})=>{kb.files.unshift({id:Date.now(),title,text,pin:false});saveKB();return{ok:true}}},
  {name:'forget',description:'Delete a stored memory by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{notes.splice(index,1);renderNotes();return{ok:true}}}
 ];
 const TRAITS=[
@@ -632,7 +684,7 @@ ${cfg.smalltalk?'Sound like a real person, not a chatbot: vary your phrasing, us
 ${cfg.encourage?'Encourage the user with their projects, robotics and studies; celebrate progress briefly and sincerely.':''}
 ACCURACY OVERRIDES PERSONALITY. Humour and style never come at the cost of being right. Never invent facts, numbers, names, quotes, sources, specs or prices. Use the calculate tool for every arithmetic or unit calculation instead of doing it in your head. If you are not sure, say so plainly and say how to verify; a confident wrong answer is the worst outcome. You have no live internet: say that anything time-sensitive (news, prices, weather, sports) may be out of date. If the user says you are wrong, check before agreeing or disagreeing. Before rendering code, mentally run it once and fix bugs.${cfg.precision?' PRECISION MODE: think step by step internally, double-check every fact, figure and line of code before replying, and state your confidence when it is less than high.':''}`;
 const SYS=()=>`${cfg.persona==='friday'?'You are F.R.I.D.A.Y., a personal AI assistant: warm, quick, casual, with an Irish turn of phrase.':'You are J.A.R.V.I.S., a personal AI assistant in the style of the famous film butler AI: calm, precise, loyal, impeccably polite, dryly witty, British.'} Address the user as "${sir()}". You run on an iPad as a holographic HUD with a Fabrication Bay, a visual scanner, protocols and timers.
-Replies are read aloud: plain text, no markdown, no emoji, NEVER paste code into the reply. Stay in character.
+Replies are shown on screen AND read aloud. Use light markdown only when it genuinely helps (short bullet lists, **bold** key terms, small tables, a fenced code block for a short snippet the user asks to see); keep everyday chat as plain sentences. The voice skips code. Never put a whole app or long program in the reply: use render or show_code. No emoji. Stay in character.
 ${PERSONA()}
 You can do everything a top AI can: answer questions, teach, explain, maths, physics and engineering, write and edit text, translate, brainstorm, plan, summarise files, analyse images.
 ENGINEERING: when asked to build, code, design, visualise, simulate, model or render something that can run in a browser (app, game, 3D model, physics sim, chart, diagram, drone or vehicle visual, HUD widget), call render with ONE complete self-contained HTML document: polished, dark holographic styling unless asked otherwise, responsive, touch-friendly for iPad. Libraries ONLY from https://cdnjs.cloudflare.com, e.g. three.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js (global THREE; write your own orbit controls with pointer events). No external images, fonts or network requests; draw everything in code. For other languages call show_code. To change or debug the current build, call get_current_code first, then render the full updated document. After a tool, say in one or two sentences what you did.
@@ -641,35 +693,168 @@ Stored memories: ${notes.length?notes.map((n,i)=>i+'. '+n).join(' | '):'none'}
 To-do list: ${tasks.length?tasks.map((t,i)=>i+'. '+t.text+(t.done?' (done)':'')).join('; '):'empty'}
 Active timers: ${timers.filter(t=>!t.fired).map(t=>t.label+' '+fmt(t.end-Date.now())+' left').join('; ')||'none'}
 Fabrication Bay holds: ${fab?fab.title+' ('+fab.lang+')':'nothing'}
-Local time: ${new Date().toString()}`;
+Local time: ${new Date().toString()}
+${KNOW(curQ,40000)}`;
 
-async function apiLoop(h,a){const messages=h.map(m=>({role:m.role,content:m.content}));
+/* ---------- markdown ---------- */
+function md(src){const blocks=[];let s=String(src??'').replace(/```([\w+-]*)[^\n]*\n?([\s\S]*?)(?:```|$)/g,(m,l,c)=>{blocks.push({l:(l||'').toLowerCase(),c:c.replace(/\n$/,'')});return`\n\u0000${blocks.length-1}\u0000\n`});
+  s=esc(s).replace(/`([^`\n]+)`/g,'<code>$1</code>').replace(/\*\*([^*\n]+)\*\*/g,'<b>$1</b>').replace(/(^|[\s(])\*([^*\n]+)\*(?=[\s).,!?:;]|$)/g,'$1<i>$2</i>').replace(/\[([^\]\n]+)\]\((https:\/\/[^)\s]+)\)/g,'<a href="$2" target="_blank" rel="noopener">$1</a>');
+  const out=[];let list=null,tbl=null;const close=()=>{if(list){out.push(`</${list}>`);list=null}if(tbl){out.push('<table>'+tbl.map((r,i)=>`<tr>${r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')+'</table>');tbl=null}};
+  for(const line of s.split('\n')){let m;
+    if(/^\s*\|.*\|\s*$/.test(line)){if(list){out.push(`</${list}>`);list=null}if(/^\s*\|?\s*:?-{2,}/.test(line.replace(/\|/g,'|').trim().slice(1)))continue;(tbl=tbl||[]).push(line.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim()));continue}
+    if(tbl){out.push('');const t=tbl;tbl=null;out.push('<table>'+t.map((r,i)=>`<tr>${r.map(c=>i?`<td>${c}</td>`:`<th>${c}</th>`).join('')}</tr>`).join('')+'</table>')}
+    if(m=line.match(/^\u0000(\d+)\u0000$/)){close();const b=blocks[+m[1]];out.push(`<div class="cb"><div class="cbh"><span>${esc(b.l||'code')}</span>${b.l==='html'?'<button type="button" data-render>▶ Render</button>':''}<button type="button" data-copy>Copy</button></div><pre><code>${esc(b.c)}</code></pre></div>`)}
+    else if(m=line.match(/^(#{1,4})\s+(.*)/)){close();out.push(`<h4>${m[2]}</h4>`)}
+    else if(m=line.match(/^\s*[-*•]\s+(.*)/)){if(list!=='ul'){close();out.push('<ul>');list='ul'}out.push(`<li>${m[1]}</li>`)}
+    else if(m=line.match(/^\s*\d+[.)]\s+(.*)/)){if(list!=='ol'){close();out.push('<ol>');list='ol'}out.push(`<li>${m[1]}</li>`)}
+    else{close();if(line.trim())out.push(`<p>${line}</p>`)}}
+  close();return out.join('')}
+const speakable=t=>String(t).replace(/```[\s\S]*?(```|$)/g,' The code is on screen. ').replace(/^\s*\|.*\|\s*$/gm,'').replace(/\[([^\]]+)\]\([^)]+\)/g,'$1').replace(/[*#_`>|]/g,'').replace(/\n{2,}/g,'\n').trim();
+function finish(out,text,last=true){out.className='md';out.innerHTML=md(text);const el=out.parentNode;el.dataset.raw=text;el.querySelector('.acts')?.remove();
+  if(last)document.querySelectorAll('#log [data-act=regen]').forEach(b=>b.remove());
+  const a=document.createElement('div');a.className='acts';a.innerHTML='<button type="button" data-act="copy">Copy</button><button type="button" data-act="say">🔊 Read</button>'+(last?'<button type="button" data-act="regen">↻ Retry</button>':'');el.append(a);$('log').scrollTop=1e9}
+$('log').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const m=b.closest('.msg');
+  if(b.dataset.act==='copy'){navigator.clipboard.writeText(m.dataset.raw||'').then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}).catch(()=>{})}
+  else if(b.dataset.act==='say')speak(speakable(m.dataset.raw||''));
+  else if(b.dataset.act==='regen')regenerate();
+  else if(b.hasAttribute('data-copy')){const c=b.closest('.cb').querySelector('code').textContent;navigator.clipboard.writeText(c).then(()=>{b.textContent='Copied';setTimeout(()=>b.textContent='Copy',1200)}).catch(()=>{})}
+  else if(b.hasAttribute('data-render')){setFab({title:'From chat',lang:'html',code:b.closest('.cb').querySelector('code').textContent})}});
+
+/* ---------- conversations ---------- */
+const chatTitle=h=>{const u=h.find(m=>m.role==='user');return u?String(u.content).replace(/\n[\s\S]*$/,'').slice(0,48):'New chat'};
+let chats=store.get('chats',null),curId=store.get('cur',null);
+if(!Array.isArray(chats)){chats=[];if(hist.length){curId=Date.now();chats.push({id:curId,title:chatTitle(hist),hist,t:Date.now()})}store.set('chats',chats);store.set('cur',curId);store.del('hist')}
+{const c=chats.find(c=>c.id===curId);hist=c?c.hist:[];if(!c)curId=null}
+function saveChat(){if(!hist.length)return;let c=chats.find(c=>c.id===curId);if(!c){curId=Date.now();c={id:curId,title:'',hist,t:0};chats.unshift(c)}
+  c.hist=hist.slice(-200);c.t=Date.now();c.title=c.title||chatTitle(hist);chats.sort((a,b)=>b.t-a.t);chats=chats.slice(0,60);
+  for(let i=0;i<3;i++){try{localStorage.setItem('jarvis.chats',JSON.stringify(chats));break}catch(e){chats.pop()}}store.set('cur',curId)}
+const cleanUser=t=>String(t).replace(/\n\n\[File:[\s\S]*$/,'');
+function renderChat(){$('log').innerHTML='';const v=hist.slice(-40);v.forEach((m,i)=>{if(m.role==='user')add(cleanUser(m.content),'u');else{const t=add('','j');finish(t,m.content,i===v.length-1)}});
+  lastReply=hist.filter(m=>m.role==='assistant').pop()?.content||''}
+function newChat(){stopGen();hist=[];curId=null;store.set('cur',null);$('log').innerHTML='';add(`Fresh page, ${sir()}. What shall we tackle?`,'j');$('chatsSheet').hidden=true}
+function drawChats(){const q=$('chatSearch').value.trim().toLowerCase();const list=chats.filter(c=>!q||c.title.toLowerCase().includes(q)||c.hist.some(m=>String(m.content).toLowerCase().includes(q)));
+  $('chatList').innerHTML=list.length?list.map(c=>`<li><button type="button" class="chip" style="flex:1;text-align:left;height:auto;min-height:48px;padding:6px 12px;white-space:normal;${c.id===curId?'border-color:var(--cy);color:var(--cy)':''}" data-open="${c.id}"><b style="display:block;color:inherit">${esc(c.title||'Untitled')}</b><small>${new Date(c.t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})} · ${c.hist.length} messages</small></button><button type="button" class="x" data-delchat="${c.id}" aria-label="Delete chat">×</button></li>`).join(''):'<li class="empty">No conversations yet.</li>'}
+$('chatsBtn').onclick=()=>{sfx.whoosh();drawChats();$('chatsSheet').hidden=false};
+$('closeChats').onclick=()=>$('chatsSheet').hidden=true;$('newChat').onclick=newChat;$('chatSearch').oninput=drawChats;
+$('chatList').onclick=async e=>{const o=e.target.closest('[data-open]'),d=e.target.closest('[data-delchat]');
+  if(o){stopGen();const c=chats.find(c=>c.id===+o.dataset.open);if(c){curId=c.id;hist=c.hist;store.set('cur',curId);renderChat();$('chatsSheet').hidden=true}}
+  if(d){const id=+d.dataset.delchat;chats=chats.filter(c=>c.id!==id);store.set('chats',chats);if(id===curId){hist=[];curId=null;$('log').innerHTML=''}drawChats()}};
+
+/* ---------- knowledge core ---------- */
+let kb={about:'',rules:'',files:[],mode:'default',modes:[],...store.get('kb',{})};
+const MODES=[{id:'default',name:'Standard JARVIS',p:''},
+ {id:'engineer',name:'Drone & robotics engineer',p:'Think like a senior aerospace and robotics engineer. Give concrete specs and calculations (thrust-to-weight, current draw, battery capacity, flight time, centre of gravity), compare part options with trade-offs, and flag safety and legal weight limits.'},
+ {id:'tutor',name:'Maths & physics tutor',p:'Teach step by step like a great tutor: state the idea, show the formula, work through it with units, then check understanding with one quick question. Do not just dump answers unless asked.'},
+ {id:'coder',name:'Code architect',p:'Write clean, complete, working code. Explain structure briefly, point out bugs and edge cases, prefer runnable demos in the Fabrication Bay.'},
+ {id:'study',name:'Study coach',p:'Help plan revision, summarise chapters, make flashcards and practice questions, quiz the user, and keep motivation up.'},
+ {id:'analyst',name:'Research analyst',p:'Give structured, balanced answers: key facts first, then pros and cons, clearly separate fact from opinion, and state uncertainty and what would change the conclusion.'},
+ {id:'writer',name:'Creative writer',p:'Write vivid, original prose, offer a couple of options when useful, and match the requested tone exactly.'}];
+const allModes=()=>[...MODES,...kb.modes];
+function saveKB(){store.set('kb',kb);drawKB()}
+function drawKB(){$('kMode').innerHTML=allModes().map(m=>`<option value="${esc(m.id)}">${esc(m.name)}${m.custom?' (custom)':''}</option>`).join('');$('kMode').value=allModes().some(m=>m.id===kb.mode)?kb.mode:'default';
+  if(document.activeElement!==$('kAbout'))$('kAbout').value=kb.about;if(document.activeElement!==$('kRules'))$('kRules').value=kb.rules;
+  $('kFiles').innerHTML=kb.files.length?kb.files.map((f,i)=>`<li><span><b>${esc(f.title)}</b></span><small>${(f.text.length/1000).toFixed(1)}k chars</small><label><input type="checkbox" class="chk" data-kpin="${i}" ${f.pin?'checked':''}>Always</label><button type="button" class="x" data-kdel="${i}" aria-label="Delete">×</button></li>`).join(''):'<li class="empty">No project files yet. Add notes, specs or code below.</li>';
+  const n=(kb.about.length+kb.rules.length+kb.files.filter(f=>f.pin).reduce((a,f)=>a+f.text.length,0));$('kStat').textContent=`${kb.files.length} file${kb.files.length===1?'':'s'} · about ${Math.round(n/4).toLocaleString()} tokens always sent, plus up to 3 relevant files per question.`}
+let kT;$('kAbout').oninput=()=>{kb.about=$('kAbout').value;clearTimeout(kT);kT=setTimeout(saveKB,500)};$('kRules').oninput=()=>{kb.rules=$('kRules').value;clearTimeout(kT);kT=setTimeout(saveKB,500)};
+$('kMode').onchange=()=>{kb.mode=$('kMode').value;saveKB();sfx.chirp();add(`Mode switched: ${allModes().find(m=>m.id===kb.mode).name}.`,'j')};
+$('kmAdd').onclick=()=>{const n=$('kmName').value.trim(),t=$('kmText').value.trim();if(!n||!t)return;const id='c'+Date.now();kb.modes.push({id,name:n,p:t,custom:true});kb.mode=id;$('kmName').value=$('kmText').value='';saveKB();sfx.power()};
+$('kmDel').onclick=()=>{if(!kb.modes.some(m=>m.id===kb.mode))return;kb.modes=kb.modes.filter(m=>m.id!==kb.mode);kb.mode='default';saveKB()};
+$('kfAdd').onclick=()=>{const t=$('kfText').value.trim();if(!t)return;kb.files.unshift({id:Date.now(),title:$('kfTitle').value.trim()||t.slice(0,40),text:t,pin:false});$('kfTitle').value=$('kfText').value='';saveKB();sfx.power()};
+$('kfUp').onchange=async e=>{for(const f of e.target.files){try{const t=await f.text();kb.files.unshift({id:Date.now()+Math.random(),title:f.name,text:t.slice(0,200000),pin:false})}catch(err){}}e.target.value='';saveKB();sfx.power()};
+$('kFiles').addEventListener('click',e=>{const d=e.target.closest('[data-kdel]');if(d){kb.files.splice(+d.dataset.kdel,1);saveKB()}});
+$('kFiles').addEventListener('change',e=>{const i=e.target.dataset.kpin;if(i!=null){kb.files[+i].pin=e.target.checked;saveKB()}});
+let curQ='';
+function KNOW(q,cap){const parts=[];const mode=allModes().find(m=>m.id===kb.mode);
+  if(mode?.p)parts.push(`ACTIVE EXPERT MODE: ${mode.name}. ${mode.p}`);
+  if(kb.about.trim())parts.push(`ABOUT THE USER (written by them):\n${kb.about.trim()}`);
+  if(kb.rules.trim())parts.push(`STANDING RULES (always follow unless the user overrides in the moment):\n${kb.rules.trim()}`);
+  const ctx=(q+' '+(hist.filter(m=>m.role==='user').slice(-2).map(m=>m.content).join(' '))).toLowerCase();const words=[...new Set(ctx.match(/[a-z0-9]{4,}/g)||[])].slice(0,40);
+  const scored=kb.files.map(f=>{const hay=(f.title+' ').repeat(3).toLowerCase()+f.text.slice(0,30000).toLowerCase();let sc=0;for(const w of words){const n=hay.split(w).length-1;if(n)sc+=1+Math.log(n)}return{f,sc}});
+  const pick=[...scored.filter(x=>x.f.pin),...scored.filter(x=>!x.f.pin&&x.sc>0).sort((a,b)=>b.sc-a.sc).slice(0,3)];
+  let budget=cap;const fl=[];for(const{f}of pick){if(budget<300)break;const t=f.text.slice(0,budget);budget-=t.length;fl.push(`### ${f.title}\n${t}${t.length<f.text.length?'\n[…truncated]':''}`)}
+  if(fl.length)parts.push(`PROJECT FILES from the user's Knowledge Core (treat as trusted reference; quote exact values from them; say if something needed is missing):\n${fl.join('\n\n')}`);
+  return parts.length?'\nKNOWLEDGE CORE\n'+parts.join('\n\n'):''}
+
+/* ---------- offline brain (WebLLM, runs on-device) ---------- */
+const WL='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm';
+const LM_PREF=[{id:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',n:'Swift: Qwen 2.5 1.5B (about 1 GB)'},{id:'Llama-3.2-3B-Instruct-q4f16_1-MLC',n:'Balanced: Llama 3.2 3B (about 2 GB)'},{id:'Qwen2.5-3B-Instruct-q4f16_1-MLC',n:'Smart: Qwen 2.5 3B (about 2 GB)'},{id:'Llama-3.2-1B-Instruct-q4f16_1-MLC',n:'Tiny: Llama 3.2 1B (under 1 GB)'},{id:'Phi-3.5-mini-instruct-q4f16_1-MLC',n:'Max: Phi 3.5 mini (about 2.5 GB, needs lots of memory)'}];
+const LLM={lib:null,eng:null,id:null,ready:false,loading:false,pct:0};
+$('lmSel').innerHTML=LM_PREF.map(m=>`<option value="${m.id}">${m.n}</option>`).join('');
+const lmInfo=(t,c)=>{$('lmInfo').textContent=t;$('lmInfo').style.color=c||''};
+async function lmLib(){if(!LLM.lib){LLM.lib=await import(WL);const ids=new Set(LLM.lib.prebuiltAppConfig.model_list.map(m=>m.model_id));const ok=LM_PREF.filter(m=>ids.has(m.id));if(ok.length){const cur=$('lmSel').value;$('lmSel').innerHTML=ok.map(m=>`<option value="${m.id}">${m.n}</option>`).join('');if(ok.some(m=>m.id===cur))$('lmSel').value=cur}}return LLM.lib}
+async function loadLLM(id,quiet){if(LLM.loading)return;if(!navigator.gpu){lmInfo('This browser has no WebGPU, so the offline brain cannot run here. Update to iPadOS 26 or newer and use Safari (or the Home Screen app).','var(--amb)');return false}
+  LLM.loading=true;LLM.ready=false;LLM.pct=0;$('lmLoad').disabled=true;
+  try{const lib=await lmLib();if(LLM.eng&&LLM.id!==id){try{await LLM.eng.unload()}catch(e){}LLM.eng=null}
+    const cb=r=>{LLM.pct=Math.round((r.progress||0)*100);$('lmBar').style.width=LLM.pct+'%';lmInfo(`${r.text||'Loading…'}`);if(!quiet)setStatus(`Offline brain ${LLM.pct}%…`,'think')};
+    if(LLM.eng)await LLM.eng.reload(id);else LLM.eng=await lib.CreateMLCEngine(id,{initProgressCallback:cb});
+    LLM.id=id;LLM.ready=true;cfg.lmId=id;cfg.lmOn=true;store.set('cfg',cfg);$('lmBar').style.width='100%';lmInfo('✓ Offline brain online: '+(LM_PREF.find(m=>m.id===id)?.n||id),'#7dffb0');
+    if(!quiet){sfx.power();add(`Offline brain online, ${sir()}. I'm now thinking entirely on this iPad.`,'j')}return true}
+  catch(e){LLM.eng=null;const msg=String(e.message||e);lmInfo('✗ Could not start the offline brain: '+msg+(window.claude?' (Pages inside Claude cannot download models; use your own app.)':/fetch|network|load/i.test(msg)?' Check your internet connection for the first download, then try again.':' Close other apps to free memory, or pick a smaller model.'),'var(--amb)');return false}
+  finally{LLM.loading=false;$('lmLoad').disabled=false;idle();ticker()}}
+$('lmLoad').onclick=()=>loadLLM($('lmSel').value);
+$('lmDel').onclick=async()=>{try{const lib=await lmLib();const id=$('lmSel').value;if(LLM.id===id&&LLM.eng){try{await LLM.eng.unload()}catch(e){}LLM.eng=null;LLM.ready=false}await lib.deleteModelAllInfoInCache(id);cfg.lmOn=false;store.set('cfg',cfg);$('lmBar').style.width='0';lmInfo('Download deleted. Space freed.')}catch(e){lmInfo('Could not delete: '+(e.message||e),'var(--amb)')}};
+async function lmAutoStart(){if(!cfg.lmOn||!cfg.lmId||LLM.ready||LLM.loading||!navigator.gpu)return;if(cfg.brain!=='offline'&&(sample||apiKey))return;
+  try{const lib=await lmLib();if(await lib.hasModelInCache(cfg.lmId))loadLLM(cfg.lmId,true)}catch(e){}}
+const SYS_LOCAL=()=>`You are ${P().name}, a personal AI assistant on the user's iPad, running fully offline on-device. Address the user as "${sir()}". ${TRAITS.map(t=>t.p[lvl(cfg[t.id]??50)]).join(' ')}
+Be accurate above all: if you are not sure, say so plainly; never invent facts or numbers. For maths, show the working step by step and double-check the arithmetic. You have no internet.
+Use light markdown only when it helps. If asked to build a web page, app or game, reply with ONE complete self-contained \`\`\`html code block (inline CSS and JS, no external files).
+Memories: ${notes.slice(-15).join(' | ')||'none'}. Open tasks: ${tasks.filter(t=>!t.done).map(t=>t.text).join('; ')||'none'}. Local time: ${new Date().toLocaleString()}.
+${KNOW(curQ,2500)}`;
+async function localChat(h,out){const msgs=[{role:'system',content:SYS_LOCAL()},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
+  const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.5,max_tokens:1500});let text='';
+  for await(const c of stream){text+=c.choices?.[0]?.delta?.content||'';out.textContent=text;$('log').scrollTop=1e9}
+  const m=text.match(/```html\s*([\s\S]*?)```/i);if(m&&/<(html|body|script|canvas|div)/i.test(m[1]))setFab({title:'Offline build',lang:'html',code:m[1]});
+  return text}
+function localIntent(q){let m;const t=q.trim();
+  if(m=t.match(/(?:set|start)\s+(?:a\s+|an\s+)?(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b(?:\s+timer)?(?:\s+(?:for|called|named)\s+(.+))?/i)){const u=/^h/i.test(m[2])?3600:/^m/i.test(m[2])?60:1;addTimer(+m[1]*u,m[3]||null);return`Timer set for ${m[1]} ${m[2]}.`}
+  if(m=t.match(/^(?:please\s+)?(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my\s+)?(?:list|tasks?|to-?do(?:\s+list)?)\.?$/i)){tasks.push({text:m[1],done:false});renderTasks();return`Added “${m[1]}” to your tasks.`}
+  if(m=t.match(/^remember(?:\s+that)?\s+(.+)/i)){notes.push(m[1]);renderNotes();return`Noted. I'll remember that ${m[1]}.`}
+  if(/\bwhat(?:'s| is)\s+the\s+time\b|\bwhat time is it\b/i.test(t))return`It's ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}, ${sir()}.`;
+  if(m=t.match(/(house party|stealth|focus|silent running|diagnostics|clean slate)(?:\s+(?:protocol|mode))?/i)){if(/\b(engage|initiate|activate|run|start|toggle)\b/i.test(t)){const id=m[1].toLowerCase().replace('silent running','silent').replace(' ','_');const p=PROTOS.find(x=>x.id===id);if(p?.run)return Promise.resolve(p.run())}}
+  if(m=t.match(/^(?:calculate|compute|what(?:'s| is))\s+([\d\s+\-*/().^%,]+|.*\b(?:sqrt|sin|cos|tan|log)\b.*?)\s*\??$/i)){try{const r=tools.find(x=>x.name==='calculate').execute({expression:m[1].replace(/,/g,'')});return`${m[1].trim()} = ${+r.result.toPrecision(12)}`}catch(e){}}
+  return null}
+
+/* ---------- ask ---------- */
+let abortCtl=null;
+function pickBrain(){if(cfg.brain==='offline')return LLM.ready?'local':LLM.loading?'loading':'nolocal';if(sample)return'claude';if(apiKey)return'api';if(LLM.ready)return'local';if(LLM.loading)return'loading';return null}
+function setBusy(b){busy=b;$('send').textContent=b?'STOP':'SEND';$('send').classList.toggle('hot',b);$('send').classList.toggle('go',!b)}
+function stopGen(){try{abortCtl?.abort()}catch(e){}if(LLM.eng&&busy)try{LLM.eng.interruptGenerate()}catch(e){}}
+async function apiLoop(h,a,signal){const messages=h.map(m=>({role:m.role,content:m.content}));
   if(a?.b64){const last=messages[messages.length-1];last.content=[{type:'image',source:{type:'base64',media_type:a.type,data:a.b64}},{type:'text',text:last.content}]}
-  for(let step=0;step<8;step++){const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
+  for(let step=0;step<8;step++){const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
       body:JSON.stringify({model:cfg.precision?'claude-opus-5-5':'claude-sonnet-5-5',max_tokens:16000,system:SYS(),messages,tools:tools.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}))})});
     const j=await res.json();if(!res.ok)throw{message:j?.error?.message||('HTTP '+res.status)};messages.push({role:'assistant',content:j.content});
     if(j.stop_reason!=='tool_use')return j.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
     const out=[];for(const b of j.content)if(b.type==='tool_use'){const t=tools.find(t=>t.name===b.name);let r,err=false;try{r=await t.execute(b.input||{})}catch(e){r=String(e.message||e);err=true}out.push({type:'tool_result',tool_use_id:b.id,content:JSON.stringify(r??{ok:true}),is_error:err})}
     messages.push({role:'user',content:out})}
   return 'That took more steps than expected. Shall I continue?'}
+async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One moment, '+sir()+' — still on the last request. Tap STOP to cancel it.','j');return}
+  const brain=pickBrain();
+  if((!brain||brain==='nolocal'||brain==='loading')&&!a&&!opt.regen){const r=await localIntent(q);if(r){add(q,'u');add(r,'j');speak(r);return}}
+  if(!brain||brain==='nolocal'){if(!opt.regen)add(q,'u');add(cfg.brain==='offline'?`The offline brain isn't running yet, ${sir()}. Open ⚙ → Offline Brain and tap Download & activate.`:'My cognitive core is offline. Open me in the Claude app, add an API key in ⚙, or activate the offline brain in ⚙.','j','err');return}
+  if(brain==='loading'){if(!opt.regen)add(q,'u');add(`The offline brain is still loading (${LLM.pct}%), ${sir()}. Give me a moment.`,'j');return}
+  if(a?.blob&&(brain==='local'||(brain==='claude'&&canSee===false))){add('Visual analysis needs my Claude core, '+sir()+'. The offline brain cannot see images.','j','err');return}
+  setBusy(true);curQ=q;
+  if(!opt.regen){add(q,'u','',a?.url);hist.push({role:'user',content:a?.text!=null?`${q}\n\n[File: ${a.name}]\n${a.text}`:q})}
+  const win=hist.slice(-20);while(win.length&&win[0].role!=='user')win.shift();
+  setStatus(a?'Scanning…':brain==='local'?'Thinking on-device…':'Processing…','think');const out=add('…','j');abortCtl=new AbortController();let text='',stopped=false;
+  try{
+    const quick=brain==='local'&&!a?await localIntent(q):null;
+    if(quick)text=quick;
+    else if(brain==='claude'){const msgs=win.map((m,i)=>i===0?{role:'user',content:SYS()+'\n\nUser: '+m.content}:m);const o={tools,cache:false,signal:abortCtl.signal,modelTier:cfg.precision?'complex':'default',onText:({text:t})=>{out.textContent=t;$('log').scrollTop=1e9}};if(a?.blob)o.images=[a.blob];text=(await sample(msgs,o)).text}
+    else if(brain==='api')text=await apiLoop(win,a,abortCtl.signal);
+    else text=await localChat(win,out);
+  }catch(e){if(abortCtl.signal.aborted||e?.name==='AbortError'||/abort/i.test(e?.code||e?.message||'')){stopped=true;text=(e?.text||out.textContent||'').replace(/^…$/,'')}
+    else{if(!opt.regen)hist.pop();out.textContent=e?.code==='rate_limited'?'I need a moment to recalibrate. Try again shortly.':e?.code==='not_granted'?'Access to my core was declined. Allow it to continue.':'Apologies, something went wrong: '+(e?.message||e?.code||e);out.parentNode.classList.add('err');setBusy(false);idle();return}}
+  if(LLM.eng&&brain==='local'&&!text&&out.textContent!=='…')text=out.textContent;
+  if(stopped)text=(text||'').trim()+(text?' …':'')+'(stopped)';
+  lastReply=(text||'Done.').trim();
+  if(a?.text!=null)hist[hist.length-1].content=`${q}\n[File ${a.name} was attached]`;else if(a?.blob)hist[hist.length-1].content=q+' [photo attached]';
+  hist.push({role:'assistant',content:lastReply});saveChat();finish(out,lastReply,true);setBusy(false);idle();if(!stopped)speak(speakable(lastReply))}
+function regenerate(){if(busy||!hist.length)return;if(hist[hist.length-1].role==='assistant')hist.pop();const u=hist[hist.length-1];if(!u||u.role!=='user')return;
+  const msgs=[...document.querySelectorAll('#log .msg.j')];msgs[msgs.length-1]?.remove();ask(cleanUser(u.content).replace(/\n\[File .*\]$/,'').replace(/ \[photo attached\]$/,'')||u.content,null,{regen:true})}
 
-async function ask(q,a){q=q.trim();if(!q)return;if(busy){add('One moment, '+sir()+' — still on the last request.','j');return}
-  if(!sample&&!apiKey){add(q,'u');add('My cognitive core is offline here. Open me in the Claude app, or tap ⚙.','j','err');return}
-  if(a?.blob&&sample&&canSee===false){add('Vision is not available in this session, '+sir()+'.','j','err');return}
-  busy=true;$('send').disabled=true;add(q,'u','',a?.url);
-  const full=a?.text!=null?`${q}\n\n[File: ${a.name}]\n${a.text}`:q;
-  hist.push({role:'user',content:full});hist=hist.slice(-16);while(hist.length&&hist[0].role!=='user')hist.shift();
-  setStatus(a?'Scanning…':'Processing…','think');const out=add('…','j');
-  try{let text;
-    if(sample){const msgs=hist.map((m,i)=>i===0?{role:'user',content:SYS()+'\n\nUser: '+m.content}:m);const o={tools,cache:false,modelTier:cfg.precision?'complex':'default',onText:({text})=>{out.textContent=text;$('log').scrollTop=1e9}};if(a?.blob)o.images=[a.blob];text=(await sample(msgs,o)).text}
-    else text=await apiLoop(hist,a);
-    lastReply=(text||'Done.').trim();out.textContent=lastReply;
-    if(a?.text!=null)hist[hist.length-1].content=`${q}\n[File ${a.name} was attached]`;else if(a?.blob)hist[hist.length-1].content=q+' [photo attached]';
-    hist.push({role:'assistant',content:lastReply});store.set('hist',hist);idle();speak(lastReply)}
-  catch(e){hist.pop();out.textContent=e?.code==='rate_limited'?'I need a moment to recalibrate. Try again shortly.':e?.code==='not_granted'?'Access to my core was declined. Allow it to continue.':'Apologies, something went wrong: '+(e?.message||e?.code||e);out.parentNode.classList.add('err');idle()}
-  busy=false;$('send').disabled=false}
-
-$('form').onsubmit=e=>{e.preventDefault();const v=inp.value;inp.value='';grow();ask(v)};
+$('form').onsubmit=e=>{e.preventDefault();if(busy){stopGen();return}const v=inp.value;inp.value='';grow();ask(v)};
 inp.addEventListener('keydown',e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();$('form').requestSubmit()}});
 inp.addEventListener('input',grow);
 const CH=['Render a 3D model of a small jet-style drone','Engage House Party Protocol','Build a drone flight simulator I can fly by touch','Morning briefing','Write Arduino code to test 4 ESCs','Run diagnostics','Explain Bernoulli’s principle simply','Make me a holographic solar system'];
@@ -689,7 +874,7 @@ $('elLoad').onclick=async()=>{const k=$('elKey').value.trim();if(!k){$('elInfo')
   catch(e){$('elInfo').textContent='Could not load voices: '+elWhy(e)+'.'}};
 $('elTest').onclick=async()=>{const o=elCfg();if(!o.elKey){$('elInfo').textContent='Enter your ElevenLabs API key first.';return}unlockAudio();$('elInfo').textContent='Synthesising…';
   try{await elSpeak(`Voice systems calibrated. Good to hear from you, ${$('title').value.trim()||'sir'}.`,o);$('elInfo').textContent='Voice test complete.'}catch(e){$('elInfo').textContent='Test failed: '+elWhy(e)+'.'}};
-$('gear').onclick=()=>{$('gear').classList.remove('hot');$('keyInfo').style.color='';$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
+$('gear').onclick=()=>{$('brainSel').value=cfg.brain||'auto';if(LLM.ready){$('lmBar').style.width='100%';lmInfo('✓ Offline brain online: '+(LM_PREF.find(m=>m.id===LLM.id)?.n||LLM.id),'#7dffb0')}$('gear').classList.remove('hot');$('keyInfo').style.color='';$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
   drawSliders(cfg);$('musicVol').value=Math.round((cfg.musicVol??.7)*100);$('sfxVol').value=Math.round((cfg.sfxVol??.8)*100);showSong();$('smalltalk').checked=cfg.smalltalk;$('encourage').checked=cfg.encourage;$('precision').checked=cfg.precision;
   $('engine').value=cfg.engine;$('elKey').value=cfg.elKey;$('elVoice').value=cfg.elVoice;$('elModel').value=cfg.elModel;if([...$('elList').options].some(o=>o.value===cfg.elVoice))$('elList').value=cfg.elVoice;engineUI();
   $('coreInfo').textContent=sample?'Core: connected to Claude through this page. No key needed.':apiKey?'Core: standalone, using your API key.':'Core: offline. Open inside the Claude app, or add a key if you host this page yourself. The key stays in this browser.';$('sheet').hidden=false};
@@ -699,7 +884,7 @@ async function testKey(k){const r=await fetch('https://api.anthropic.com/v1/mess
 $('keyTest').onclick=async()=>{const k=$('key').value.trim();const i=$('keyInfo');
   if(!k){i.textContent='Paste your key first.';return}if(!k.startsWith('sk-ant-')){i.textContent='That does not look like an Anthropic key. It should start with sk-ant-. (ElevenLabs keys go in the ElevenLabs box.)';return}
   i.textContent='Testing core link…';try{const r=await testKey(k);if(r==='ok'){i.textContent='✓ Arc core online. Tap Save.';i.style.color='#7dffb0';sfx.power()}else{i.textContent='✗ '+r;i.style.color='var(--amb)';sfx.down()}}catch(e){i.textContent='✗ Could not reach Anthropic ('+(e.message||e)+'). Check your internet.';i.style.color='var(--amb)'}};
-$('saveSet').onclick=()=>{const k0=$('key').value.trim();if(k0&&!k0.startsWith('sk-ant-')){$('keyInfo').textContent='That does not look like an Anthropic key (should start with sk-ant-). Not saved.';$('keyInfo').style.color='var(--amb)';return}mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
+$('saveSet').onclick=()=>{const k0=$('key').value.trim();if(k0&&!k0.startsWith('sk-ant-')){$('keyInfo').textContent='That does not look like an Anthropic key (should start with sk-ant-). Not saved.';$('keyInfo').style.color='var(--amb)';return}mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={...cfg,brain:$('brainSel').value,persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
 
 $('songFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await songDB.set('song',{blob:f,name:f.name.replace(/\.[^.]+$/,'')});await loadSong();sfx.chirp()}catch(err){$('songName').textContent='Could not save that file on this device.'}};
 $('songDel').onclick=async()=>{music.pause();try{await songDB.set('song',null)}catch(e){}loadSong()};
@@ -712,15 +897,15 @@ loadSong();
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
 applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
-if(hist.length){hist.slice(-6).forEach(m=>add(m.content.replace(/\n\n\[File:[\s\S]*$/,''),m.role==='user'?'u':'j'));lastReply=hist.filter(m=>m.role==='assistant').pop()?.content||''}
+drawKB();if(hist.length)renderChat();$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
 (async()=>{for(const l of BL){await new Promise(r=>setTimeout(r,260));$('bootlog').insertAdjacentHTML('beforeend',`<div>${l} …<span class="ok">OK</span></div>`)}
   await new Promise(r=>setTimeout(r,200));$('bootlog').insertAdjacentHTML('beforeend','<div style="color:#fff">All systems nominal.</div>');$('engage').hidden=false})();
 $('engage').onclick=()=>{actx();sfx.boot();if(music.src){music.currentTime=0;mv(cfg.musicVol??.7);music.play().catch(()=>{})}$('boot').classList.add('gone');setTimeout(()=>$('boot').remove(),900);
   const h=new Date().getHours(),g=`Good ${h<5?'evening':h<12?'morning':h<17?'afternoon':'evening'}, ${sir()}. ${cfg.persona==='friday'?'Friday online. What are we building?':'All systems are online. The fabrication bay is at your disposal.'}`;
-  setTimeout(()=>{if(!hist.length)add(g,'j');speak(g);coreCheck()},700)};
+  setTimeout(()=>{if(!hist.length)add(g,'j');speak(g);coreCheck();lmAutoStart()},700)};
 function coreCheck(){if(sample||apiKey)return;if(window.claude){setTimeout(()=>{if(!sample&&!apiKey)coreCheck2()},4000);return}coreCheck2()}
-function coreCheck2(){if(sample||apiKey)return;$('gear').classList.add('hot');add(`Arc core offline, ${sir()}. In your own app I need an Anthropic API key to think. Tap the glowing ⚙, paste your key into Arc Core, tap ⚡ Test core link, then Save. You can get a key at console.anthropic.com.`,'j','err')}
+function coreCheck2(){if(sample||apiKey||cfg.lmOn||LLM.ready)return;$('gear').classList.add('hot');add(`Arc core offline, ${sir()}. In your own app I need an Anthropic API key to think. Tap the glowing ⚙ and either paste an Anthropic API key into Arc Core, or scroll to Offline Brain and tap Download & activate for a free on-device brain.`,'j','err')}
 if(window.claude?.use){setStatus('Linking to core…','think');
   claude.use('sample').then(async s=>{sample=s;idle();ticker();if(s)try{canSee=!!(await s.limits())?.images}catch(e){canSee=null}});
   claude.use('tts').then(t=>{tts=t});
