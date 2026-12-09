@@ -463,30 +463,57 @@ const up=()=>{clearTimeout(rep);clearInterval(rep);document.querySelectorAll('.k
 $('showkb').onclick=()=>setHolo(true);
 
 /* ---------- hand tracking ---------- */
-const H={on:false,lm:null,stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lost:0};
+const H={on:false,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lastFrame:0,lost:0,errs:0,busy:false,fixing:false};
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
+const hLabel=t=>{$('hlbl').textContent=t};
 function canScroll(el){for(let e=el;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+2)return e}return document.scrollingElement}
 function hTap(x,y){const el=document.elementFromPoint(x,y);if(!el)return;sfx.blip();const o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:77,pointerType:'pen',isPrimary:true};
   el.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>{el.dispatchEvent(new PointerEvent('pointerup',o));if(el.closest('.k'))return;const t=el.closest('button,a,label,input,textarea,select,[role=button]')||el;if(t.matches('input,textarea,select'))t.focus();t.click()},70)}
+async function getCam(){
+  H.stream?.getTracks().forEach(t=>t.stop());
+  H.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);
+  const v=$('hvid');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=H.stream;
+  H.stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(H.on)hRecover('camera track ended')});
+  await v.play().catch(()=>{});H.lastFrame=performance.now()}
+async function makeLM(delegate){
+  if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}
+  try{H.lm?.close?.()}catch(e){}
+  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.55,minTrackingConfidence:.5});
+  H.delegate=delegate;H.errs=0}
 async function handOn(){
   if(!navigator.mediaDevices?.getUserMedia){handFail('This browser offers no camera API here.');return}
-  setStatus('Requesting camera…','think');
-  try{H.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480}},audio:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))])}
+  setStatus('Requesting camera…','think');$('hpip').hidden=false;hLabel('STARTING CAMERA…');
+  try{await getCam()}
   catch(e){handFail(window.claude?'Pages inside Claude are not allowed to use the camera. Hand control works in your self-hosted copy.':'Camera access was refused ('+(e.name||e.message)+').');return}
-  const v=$('hvid');v.srcObject=H.stream;await v.play().catch(()=>{});$('hpip').hidden=false;$('hlbl').textContent='LOADING MODEL…';setStatus('Loading hand-tracking model…','think');
-  try{if(!H.lm){const m=await import(MP+'/vision_bundle.mjs');const fs=await m.FilesetResolver.forVisionTasks(MP+'/wasm');
-      H.lm=await m.HandLandmarker.createFromOptions(fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate:'GPU'},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.6,minTrackingConfidence:.5})}}
+  hLabel('LOADING MODEL…');setStatus('Loading hand-tracking model…','think');
+  try{if(!H.lm){try{await makeLM('GPU')}catch(e){await makeLM('CPU')}}}
   catch(e){handFail('The hand-tracking model could not load ('+(e.message||e)+').');return}
-  H.on=true;$('handBtn').classList.add('on');$('hlbl').textContent='HAND TRACKING';$('hcur').hidden=false;idle();sfx.power();fx('GESTURE CONTROL','POINT · PINCH TO CLICK · PINCH-DRAG TO SCROLL');
-  const m=`Gesture control online, ${sir()}. Point with your index finger, pinch to click, pinch and drag to scroll.`;add(m,'j');speak(m);H.raf=requestAnimationFrame(hLoop)}
+  H.on=true;$('handBtn').classList.add('on');hLabel('TRACKING · '+H.delegate);$('hcur').hidden=false;idle();sfx.power();fx('GESTURE CONTROL','POINT · PINCH TO CLICK · PINCH-DRAG TO SCROLL');
+  add(`Gesture control online, ${sir()}. Point with your index finger, pinch to click, pinch and drag to scroll.`,'j');
+  cancelAnimationFrame(H.raf);H.raf=requestAnimationFrame(hLoop)}
 function handFail(msg){handOff();idle();sfx.down();fx('CAMERA OFFLINE',window.claude?'BLOCKED INSIDE CLAUDE · USE SELF-HOSTED COPY':'ACCESS DENIED','var(--amb)');add('Gesture control unavailable: '+msg,'j','err')}
-function handOff(){H.on=false;cancelAnimationFrame(H.raf);H.stream?.getTracks().forEach(t=>t.stop());H.stream=null;$('hpip').hidden=true;$('hcur').hidden=true;$('handBtn').classList.remove('on');H.hover?.classList.remove('hhover');H.hover=null}
-function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('hvid');if(v.readyState<2||v.currentTime===H.lastT)return;H.lastT=v.currentTime;
-  let r;try{r=H.lm.detectForVideo(v,performance.now())}catch(e){return}
+function handOff(){H.on=false;cancelAnimationFrame(H.raf);H.stream?.getTracks().forEach(t=>t.stop());H.stream=null;$('hpip').hidden=true;$('hcur').hidden=true;$('handBtn').classList.remove('on');H.hover?.classList.remove('hhover');H.hover=null;H.pinch=false}
+async function hRecover(why){
+  if(H.fixing||!H.on)return;H.fixing=true;hLabel('RECOVERING…');
+  try{const tr=H.stream?.getVideoTracks()[0];const v=$('hvid');
+    if(!tr||tr.readyState==='ended'||tr.muted)await getCam();else{await v.play().catch(()=>{});if(v.paused)await getCam()}
+    H.lastFrame=performance.now();hLabel('TRACKING · '+H.delegate)}
+  catch(e){hLabel('CAMERA LOST — TAP ✋')}
+  H.fixing=false}
+$('hvid').addEventListener('pause',()=>{if(H.on)$('hvid').play().catch(()=>{})});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H.on)setTimeout(()=>hRecover('resume'),300)});
+async function toCPU(){if(H.busy)return;H.busy=true;hLabel('SWITCHING TO CPU…');try{await makeLM('CPU');hLabel('TRACKING · CPU')}catch(e){hLabel('TRACKER FAILED')}H.busy=false}
+function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('hvid');const now=performance.now();
+  if(v.paused&&!H.fixing)v.play().catch(()=>{});
+  if(v.readyState<2||v.currentTime===H.lastT){if(now-H.lastFrame>1500)hRecover('stalled');return}
+  H.lastT=v.currentTime;H.lastFrame=now;if(H.busy||!H.lm)return;
+  let r;try{r=H.lm.detectForVideo(v,now)}catch(e){if(++H.errs>3&&H.delegate==='GPU')toCPU();return}
+  H.errs=0;
   const c=$('hcan'),g=c.getContext('2d');if(c.width!==v.videoWidth){c.width=v.videoWidth||640;c.height=v.videoHeight||480}g.clearRect(0,0,c.width,c.height);
-  const p=r.landmarks?.[0];if(!p){if(++H.lost>8){$('hcur').style.opacity=.3;if(H.pinch)hRelease()}return}H.lost=0;$('hcur').style.opacity=1;
+  const p=r.landmarks?.[0];if(!p){if(++H.lost>8){$('hcur').style.opacity=.3;hLabel('NO HAND · '+H.delegate);if(H.pinch)hRelease()}return}
+  if(H.lost)hLabel('TRACKING · '+H.delegate);H.lost=0;$('hcur').style.opacity=1;
   const col=getComputedStyle(document.body).getPropertyValue('--cy').trim()||'#3fe0ff';g.strokeStyle=col;g.fillStyle='#fff';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=10;
   g.beginPath();for(const[a,b]of BONES){g.moveTo(p[a].x*c.width,p[a].y*c.height);g.lineTo(p[b].x*c.width,p[b].y*c.height)}g.stroke();for(const q of p){g.beginPath();g.arc(q.x*c.width,q.y*c.height,3,0,7);g.fill()}
   const tip=p[8],m=t=>Math.min(1,Math.max(0,(t-.18)/.64));
