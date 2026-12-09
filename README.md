@@ -14,6 +14,13 @@ A holographic AI assistant web app. It installs on your iPad like a real app, wi
 
 ## Features at a glance
 
+- **Grid workspace:** tap **+** to add widgets. Drag a widget by its title bar to move it, drag its corner (or use − / +) to resize, and × removes it. The layout is saved on the device.
+- **The figure:** a particle bust of JARVIS that flows, follows your finger and pulses while speaking.
+- **Document scanner:** live camera with auto document detection, auto-capture when held steady, perspective crop, Enhance / B&W, and multi-page PDF export.
+- **Photo editor** (crop, rotate, filters, add to PDF, ask JARVIS), **3D model viewer** (GLB/OBJ/STL/PLY, e.g. LiDAR scans exported from Polycam, Scaniverse or 3D Scanner App), notes, music, Gmail.
+- **Gmail:** needs a one-time Google Cloud OAuth Client ID (steps in Settings → Gmail).
+
+
 - **Brains:** Claude (inside the Claude app), your Anthropic API key, or the **offline brain** (⚙ → Offline Brain), which runs free on the iPad after a one-time download. The offline brain needs iPadOS 26+ and is much less capable than Claude.
 - **Knowledge Core** (KNOWLEDGE tab): an About-me box, standing rules, expert modes and project files. The most relevant files are sent with each question.
 - **Conversations** (💬): multiple saved chats with search. Replies support formatting, tables and code blocks, plus Copy, Read aloud, Retry and STOP.
