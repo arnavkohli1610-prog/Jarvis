@@ -808,6 +808,7 @@ let subT;function subtitle(t){const s=$('sub');s.textContent=t;s.classList.add('
 const _ls={};function loadScript(src){return _ls[src]||(_ls[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete _ls[src];rej(new Error('Could not load '+src.split('/')[2]+(window.claude?' (blocked inside Claude; use your own app)':'')))};document.head.append(s)}))}
 const idbGet=k=>songDB.get(k).catch(()=>null),idbSet=(k,v)=>songDB.set(k,v).catch(()=>{});
 async function shareOrSave(blob,name){const f=new File([blob],name,{type:blob.type});
+  if(window.claude?.use){try{const dl=await claude.use('downloads');if(dl){await dl.save({filename:name,data:blob});return'saved'}}catch(e){return'not saved'}}
   try{if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],title:name});return'shared'}}catch(e){if(e.name==='AbortError')return'cancelled'}
   const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000);return'saved'}
 const dataURLtoBlob=d=>fetch(d).then(r=>r.blob());
