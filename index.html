@@ -318,7 +318,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .hhover{box-shadow:0 0 0 2px var(--cy),0 0 20px var(--cy)!important}
 </style>
 <div class="hcur" id="hcur" hidden></div>
-<div class="hpip" id="hpip" hidden><video id="hvid" playsinline muted></video><canvas id="hcan"></canvas><b id="hlbl">HAND TRACKING</b><button id="hoff" aria-label="Stop hand control">×</button></div>
+<div class="hpip" id="hpip" hidden><video id="hvid" playsinline muted></video><canvas id="hcan"></canvas><b id="hlbl">HAND TRACKING</b><button id="hdiag" aria-label="Hand tracking diagnostics" style="right:40px">🩺</button><button id="hoff" aria-label="Stop hand control">×</button></div>
 <style>
 .np{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:93;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--cy2);background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cy) 25%,transparent);max-width:min(70vw,360px)}
 .np[hidden]{display:none}.np span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
@@ -518,7 +518,8 @@ const up=()=>{clearTimeout(rep);clearInterval(rep);document.querySelectorAll('.k
 $('showkb').onclick=()=>setHolo(true);
 
 /* ---------- hand tracking ---------- */
-const H={on:false,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lastFrame:0,lost:0,errs:0,busy:false,fixing:false};
+const H={on:false,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lastFrame:0,lost:0,errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0};
+const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
@@ -535,7 +536,7 @@ async function getCam(){
 async function makeLM(delegate){
   if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}
   try{H.lm?.close?.()}catch(e){}
-  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.55,minTrackingConfidence:.5});
+  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.4});
   H.delegate=delegate;H.errs=0}
 async function handOn(){
   if(!navigator.mediaDevices?.getUserMedia){handFail('This browser offers no camera API here.');return}
@@ -543,11 +544,11 @@ async function handOn(){
   try{await getCam()}
   catch(e){handFail(window.claude?'Pages inside Claude are not allowed to use the camera. Hand control works in your self-hosted copy.':'Camera access was refused ('+(e.name||e.message)+').');return}
   hLabel('LOADING MODEL…');setStatus('Loading hand-tracking model…','think');
-  try{if(!H.lm){try{await makeLM('GPU')}catch(e){await makeLM('CPU')}}}
-  catch(e){handFail('The hand-tracking model could not load ('+(e.message||e)+').');return}
+  try{if(!H.lm){const first=isApple?'CPU':'GPU';try{await makeLM(first)}catch(e){H.err='init '+first+': '+(e.message||e);await makeLM(first==='GPU'?'CPU':'GPU')}}}
+  catch(e){H.err='load: '+(e.message||e);handFail('The hand-tracking model could not load ('+(e.message||e)+'). Check your internet connection, then tap ✋ again.');return}
   H.on=true;$('handBtn').classList.add('on');hLabel('TRACKING · '+H.delegate);$('hcur').hidden=false;idle();sfx.power();fx('GESTURE CONTROL','POINT · PINCH TO CLICK · PINCH-DRAG TO SCROLL');
   add(`Gesture control online, ${sir()}. Point with your index finger, pinch to click, pinch and drag to scroll.`,'j');
-  cancelAnimationFrame(H.raf);H.raf=requestAnimationFrame(hLoop)}
+  H.frames=0;H.hits=0;H.t0=performance.now();H.noHandSince=performance.now();cancelAnimationFrame(H.raf);H.raf=requestAnimationFrame(hLoop)}
 function handFail(msg){handOff();idle();sfx.down();fx('CAMERA OFFLINE',window.claude?'BLOCKED INSIDE CLAUDE · USE SELF-HOSTED COPY':'ACCESS DENIED','var(--amb)');add('Gesture control unavailable: '+msg,'j','err')}
 function handOff(){H.on=false;cancelAnimationFrame(H.raf);H.stream?.getTracks().forEach(t=>t.stop());H.stream=null;$('hpip').hidden=true;$('hcur').hidden=true;$('handBtn').classList.remove('on');H.hover?.classList.remove('hhover');H.hover=null;H.pinch=false}
 async function hRecover(why){
@@ -559,16 +560,17 @@ async function hRecover(why){
   H.fixing=false}
 $('hvid').addEventListener('pause',()=>{if(H.on)$('hvid').play().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H.on)setTimeout(()=>hRecover('resume'),300)});
-async function toCPU(){if(H.busy)return;H.busy=true;hLabel('SWITCHING TO CPU…');try{await makeLM('CPU');hLabel('TRACKING · CPU')}catch(e){hLabel('TRACKER FAILED')}H.busy=false}
+async function toCPU(){if(H.busy)return;H.busy=true;H.triedCPU=true;hLabel('SWITCHING TO CPU…');try{await makeLM('CPU');hLabel('TRACKING · CPU')}catch(e){H.err='CPU init: '+(e.message||e);hLabel('TRACKER FAILED — TAP 🩺')}H.busy=false}
 function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('hvid');const now=performance.now();
   if(v.paused&&!H.fixing)v.play().catch(()=>{});
   if(v.readyState<2||v.currentTime===H.lastT){if(now-H.lastFrame>1500)hRecover('stalled');return}
   H.lastT=v.currentTime;H.lastFrame=now;if(H.busy||!H.lm)return;
-  let r;try{r=H.lm.detectForVideo(v,now)}catch(e){if(++H.errs>3&&H.delegate==='GPU')toCPU();return}
+  let r;try{r=H.lm.detectForVideo(v,now)}catch(e){H.err='detect: '+(e.message||e);if(++H.errs>3)H.delegate==='GPU'?toCPU():hLabel('TRACKER ERROR — TAP 🩺');return}
+  H.frames++;H.dc++;if(now-H.dt>1000){H.dfps=H.dc;H.dc=0;H.dt=now}
   H.errs=0;
   const c=$('hcan'),g=c.getContext('2d');if(c.width!==v.videoWidth){c.width=v.videoWidth||640;c.height=v.videoHeight||480}g.clearRect(0,0,c.width,c.height);
-  const p=r.landmarks?.[0];if(!p){if(++H.lost>8){$('hcur').style.opacity=.3;hLabel('NO HAND · '+H.delegate);if(H.pinch)hRelease()}return}
-  if(H.lost)hLabel('TRACKING · '+H.delegate);H.lost=0;$('hcur').style.opacity=1;
+  const p=r.landmarks?.[0];if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;hLabel('NO HAND · '+H.delegate);if(H.pinch)hRelease()}return}
+  H.hits++;H.noHandSince=now;if(H.lost)hLabel('TRACKING · '+H.delegate);H.lost=0;$('hcur').style.opacity=1;
   const col=getComputedStyle(document.body).getPropertyValue('--cy').trim()||'#3fe0ff';g.strokeStyle=col;g.fillStyle='#fff';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=10;
   g.beginPath();for(const[a,b]of BONES){g.moveTo(p[a].x*c.width,p[a].y*c.height);g.lineTo(p[b].x*c.width,p[b].y*c.height)}g.stroke();for(const q of p){g.beginPath();g.arc(q.x*c.width,q.y*c.height,3,0,7);g.fill()}
   const tip=p[8],m=t=>Math.min(1,Math.max(0,(t-.18)/.64));
@@ -581,6 +583,11 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('h
   const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select')||null;
   if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
 function hRelease(){H.pinch=false;$('hcur').classList.remove('pinch');if(!H.dragged)hTap(H.x,H.y)}
+function handDiag(){const v=$('hvid'),tr=H.stream?.getVideoTracks()[0],st=tr?.getSettings?.()||{};const up=((performance.now()-H.t0)/1000).toFixed(0);
+  const lines=[`HAND TRACKING DIAGNOSTICS`,`Engine: ${H.delegate}${H.lm?'':' (not loaded)'}  ·  Apple device: ${isApple}`,`Camera: ${tr?tr.readyState+(tr.muted?' (muted)':''):'none'}  ·  ${st.width||v.videoWidth}×${st.height||v.videoHeight} @${st.frameRate?Math.round(st.frameRate):'?'}fps`,
+   `Video: readyState ${v.readyState}, ${v.paused?'PAUSED':'playing'}, t=${v.currentTime.toFixed(1)}s`,`Frames analysed: ${H.frames} in ${up}s (${H.dfps}/s now)  ·  hand found in ${H.hits}`,`Last error: ${H.err||'none'}`,`Browser: ${navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,120)}`];
+  add(lines.join('\n'),'j');pane('sys')}
+$('hdiag').onclick=e=>{e.stopPropagation();handDiag()};
 $('handBtn').onclick=()=>H.on?handOff():handOn();$('hoff').onclick=handOff;
 addEventListener('resize',()=>{H.x=Math.min(H.x,innerWidth);H.y=Math.min(H.y,innerHeight)});
 
