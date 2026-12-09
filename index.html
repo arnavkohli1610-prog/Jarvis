@@ -91,11 +91,12 @@ body.think .status i{background:#fff;animation:breathe .6s infinite}body.listen 
 </style>
 <header class="topbar">
   <div class="brand"><h1 id="name">J.A.R.V.I.S.</h1><div class="status" aria-live="polite"><i></i><span id="status">Booting…</span></div></div>
-  <div class="seg" id="viewSeg"><button type="button" data-view="space">Space</button><button type="button" data-view="grid">Grid</button><button type="button" data-view="console">Console</button><button type="button" data-view="scan">Scan</button><button type="button" data-view="fab">Build</button><button type="button" data-view="apps">Apps</button></div>
+  <div class="seg" id="viewSeg"></div>
   <div class="ticker" id="ticker"></div>
   <div class="tools">
     <button class="ib" id="addW" aria-label="Add widget" title="Add widget"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="ib" id="chatsBtn" aria-label="Conversations" title="Conversations"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
+    <button class="ib" id="radBtn" aria-label="Quick menu" title="Quick menu (or pinch and hold)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/></svg></button>
     <button class="ib" id="handBtn" aria-label="Hand control" title="Hand control"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-1V4.5a1.5 1.5 0 013 0V11m0-4.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 15a1.5 1.5 0 012.4-1.8L8 15"/></svg></button>
     <button class="ib" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   </div>
@@ -145,8 +146,12 @@ body:not([data-view=grid]){overflow:hidden;height:100dvh}
 @media(max-width:760px){.apps{grid-template-columns:1fr}#appNav{flex-direction:row;overflow-x:auto}#appNav button{flex:none}#appNav small{display:none}}
 </style>
 <section class="tabview" id="tv-console"><div class="tvp tvh" id="tvc-console-wrap" style="max-width:920px;margin:0 auto"><h3>Console</h3><div id="tvc-console"></div></div></section>
-<section class="tabview" id="tv-scan"><div class="tv2"><div class="tvp tvh"><h3>Document scanner</h3><div id="tvc-docscan"></div></div><div class="tvp tvh"><h3>Vision</h3><div id="tvc-scan"></div></div></div></section>
+<section class="tabview" id="tv-scan"><div class="seg subseg" id="scanSeg"><button type="button" data-ss="live">Live explain</button><button type="button" data-ss="docs">Documents &amp; vision</button></div><div id="ss-live"><div class="tvp tvh"><h3>Live explain · items in your hand</h3><div id="tvc-live"></div></div></div><div id="ss-docs" hidden><div class="tv2"><div class="tvp tvh"><h3>Document scanner</h3><div id="tvc-docscan"></div></div><div class="tvp tvh"><h3>Vision</h3><div id="tvc-scan"></div></div></div></div></section>
 <section class="tabview" id="tv-fab"><div class="tvp tvh"><h3>Fabrication bay</h3><div id="tvc-fab"></div></div></section>
+<section class="tabview" id="tv-code"><div class="tv2"><div class="tvp tvh"><h3>Code playground</h3><div><div class="row"><select class="fi" id="cdSnip" aria-label="Snippet"></select><select class="fi" id="cdLang" aria-label="Language"><option value="js">JavaScript</option><option value="py">Python</option><option value="html">HTML</option></select><button type="button" class="btn" id="cdNew">New</button><button type="button" class="btn" id="cdSave">Save</button><button type="button" class="btn" id="cdDel">Delete</button></div><textarea id="cdEd" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Code editor"></textarea><div class="row"><button type="button" class="btn go" id="cdRun">▶ Run</button><button type="button" class="btn" id="cdAsk">Ask JARVIS to review</button></div></div></div><div class="tvp tvh"><h3>Output</h3><div><pre id="cdOut">Press Run. JavaScript and HTML run instantly; Python downloads once (about 10 MB).</pre><iframe id="cdFrame" sandbox="allow-scripts" title="Code output" hidden></iframe></div></div></div></section>
+<section class="tabview" id="tv-lab"><div class="tv2"><div class="tvp tvh"><h3>Live simulator</h3><div><div class="row" id="labNav"></div><canvas id="labCv"></canvas></div></div><div class="tvp tvh"><h3>Controls &amp; readout</h3><div><div class="labinfo" id="labInfo" style="border-top:0;padding-top:0;border-bottom:1px solid var(--line);padding-bottom:10px"></div><div class="labctl" id="labCtl"></div><button type="button" class="btn" id="labAsk" style="align-self:flex-start">Ask JARVIS about this setup</button></div></div></div></section>
+<section class="tabview" id="tv-journal"><div class="apps jn"><div class="tvp tvh"><h3>Journal</h3><div><input class="fi" id="jnSearch" placeholder="Search entries…" autocomplete="off"><div class="row"><button type="button" class="btn go" id="jnNew">New entry</button><button type="button" class="btn" id="jnAuto">Write today with JARVIS</button><button type="button" class="btn" id="jnWeek">Weekly summary</button></div><ul class="lst" id="jnList"></ul></div></div><div class="tvp tvh"><h3>Entry</h3><div><div class="row"><input class="fi" id="jnTitle" placeholder="Title" style="flex:1;min-width:160px"><select class="fi" id="jnMood" aria-label="Mood"><option>😄 Great</option><option>🙂 Good</option><option>😐 Okay</option><option>😕 Low</option><option>😫 Rough</option></select><button type="button" class="btn" id="jnDel">Delete</button></div><textarea id="jnText" placeholder="What happened today? (Saved automatically, only on this device.)"></textarea><small class="hint" id="jnInfo"></small></div></div></div></section>
+<section class="tabview" id="tv-model"><div class="tvp tvh"><h3>3D model</h3><div id="tvc-model"></div></div></section>
 <section class="tabview" id="tv-apps"><div class="apps"><nav id="appNav"></nav><div class="tvp tvh"><h3 id="appTitle">Apps</h3><div id="appBody"></div></div></div></section>
 <section class="space" id="space"><div id="world"></div>
   <div class="sp-hud" id="coremode2">STANDBY</div>
@@ -199,6 +204,7 @@ body:not([data-view=grid]){overflow:hidden;height:100dvh}
     <textarea id="inp" rows="1" placeholder="Say “Jarvis…” or type" enterkeyhint="send" autocomplete="off"></textarea>
     <button type="button" class="btn" id="mic" aria-label="Talk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <button type="button" class="btn" id="kbBtn" aria-label="Holographic keyboard" title="Holographic keyboard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
+    <button type="button" class="btn" id="vmBtn" title="Voice-only conversation">VOICE</button>
     <button type="button" class="btn" id="wake" title="Always listen for the wake word">WAKE</button>
     <button type="button" class="btn on" id="voice" aria-label="Sound on">🔊</button>
     <button class="btn go" id="send">SEND</button>
@@ -265,6 +271,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
       <img id="shot" alt="" hidden><div class="ret"></div><div class="scanline"></div></label>
     <div class="qs" id="scanQs"></div>
     <form class="scanq" id="scanForm"><input id="scanAsk" placeholder="Ask anything about it…" autocomplete="off"><button class="btn go">Scan</button></form>
+    <div class="row"><button type="button" class="btn" id="scPaste">📋 Explain my screen</button><span class="hint" style="flex:1;min-width:200px">Screenshot your iPad (top button + volume up), tap the preview → Copy, then tap here or paste anywhere.</span></div>
   </section>
   <section id="p-proto"><div class="pgrid" id="pgrid"></div></section>
   <div id="wb-weather"><div class="fhead"><span class="hint" id="wxPlace" style="flex:1"></span><button class="btn" id="wxRef" aria-label="Refresh weather">↻</button></div><div id="wx">Tap ↻ for live weather (allow location, or set a city in settings).</div></div>
@@ -318,6 +325,16 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <div class="mnow" id="mNow"><img id="mArt" alt=""><div class="mt"><b id="mT">Nothing playing</b><small id="mA">Search for a song, or say “play …”</small><div class="mbar"><i id="mBar"></i></div></div><button class="btn" id="mPlay" aria-label="Play or pause">▶</button><a class="btn" id="mOpen" href="https://music.apple.com/" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">↗</a></div>
     <ul id="mRes"></ul>
     <div class="row"><button class="btn" id="mStart" type="button">Startup song…</button><span class="hint" id="mStartName"></span></div>
+  </div>
+  <div id="wb-live">
+    <div class="lvv mir" id="lvView"><video id="lvVid" playsinline muted></video><canvas id="lvOv"></canvas><div class="lvmsg" id="lvMsg">Camera off</div></div>
+    <div class="lvside">
+      <div class="row"><button type="button" class="btn go" id="lvStart">Start live view</button><button type="button" class="btn" id="lvAsk">Explain now</button><button type="button" class="btn" id="lvFlip">Rear camera</button></div>
+      <div class="row hint"><label class="tog"><input type="checkbox" id="lvAuto" checked> Auto-explain when held still</label><label class="tog"><input type="checkbox" id="lvSpeak" checked> Speak answers</label></div>
+      <p class="hint" id="lvGest">Only items held in your hand are scanned. Close your fist twice to pause gestures while the camera stays on.</p>
+      <div class="lvcard"><img id="lvThumb" alt="" hidden><div><b id="lvName">Nothing scanned yet</b><p id="lvText">Hold an item up in your hand in front of the camera.</p></div></div>
+      <h4>HISTORY</h4><ul class="lst" id="lvHist"></ul>
+    </div>
   </div>
   <div id="wb-docscan">
     <div class="dsv" id="dsView"><video id="dsVid" playsinline muted></video><canvas id="dsOv"></canvas><div class="dsmsg" id="dsMsg">Camera off</div></div>
@@ -415,6 +432,13 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <label class="sl"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="100" step="5"></label>
   </div>
   <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
+    <div class="lbl" style="margin:0">GESTURE CONTROL</div>
+    <label>Control hand<select id="gHand"><option value="auto">Automatic (hand nearest the cursor)</option><option value="right">Right hand</option><option value="left">Left hand (left-hand mode)</option></select></label>
+    <label class="sl"><span>Cursor smoothing</span><input type="range" id="gSmooth" min="0" max="100" step="5"><em id="gSmoothV"></em></label>
+    <div class="row"><button type="button" class="btn go" id="gTrain">Train gestures to my hand</button><button type="button" class="btn" id="gGuideBtn">Gesture guide</button><button type="button" class="btn" id="gResetT">Reset tuning</button></div>
+    <p class="hint">Close your fist twice quickly to pause or resume gestures; the camera stays on for Live explain. Pinch and hold for the quick menu.</p>
+  </div>
+  <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
     <div class="lbl" style="margin:0">OFFLINE BRAIN</div>
     <label>Brain<select id="brainSel"><option value="auto">Auto: Claude → API key → offline brain</option><option value="offline">Offline brain only (free, private)</option></select></label>
     <label>On-device model<select id="lmSel"></select></label>
@@ -473,13 +497,13 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .borb[hidden]{display:none}
 </style>
 <div class="bdock" id="bdock">
-  <div class="bdh" id="bdh"><span class="bdt">NEURAL CORE</span><span class="bdm" id="bdMode">STANDBY</span><button type="button" data-bd="out" aria-label="Zoom out">−</button><button type="button" data-bd="in" aria-label="Zoom in">+</button><button type="button" data-bd="reset" aria-label="Reset view" title="Reset view">⟲</button><button type="button" data-bd="min" aria-label="Minimise" title="Minimise">▁</button></div>
+  <div class="bdh" id="bdh"><span class="bdt">NEURAL CORE</span><span class="bdm" id="bdMode">STANDBY</span><button type="button" data-bd="out" aria-label="Zoom out">−</button><button type="button" data-bd="in" aria-label="Zoom in">+</button><button type="button" data-bd="reset" aria-label="Reset view" title="Reset view">⟲</button><button type="button" data-bd="min" aria-label="Minimise" title="Minimise">▁</button><button type="button" data-bd="off" aria-label="Remove neural core" title="Remove (restore from + or the quick menu)">×</button></div>
   <div class="bdc"><canvas id="bdCv"></canvas><div class="sub" id="sub3"></div><div class="bdpop" id="bdPop" hidden></div></div>
   <div class="bdf" id="bdStats"></div>
   <div class="wr bdr" id="bdR" aria-hidden="true"></div>
 </div>
 <button class="borb" id="bOrb" type="button" hidden aria-label="Show neural core"></button>
-<div class="sheet" id="wSheet" hidden><div class="card" style="width:min(640px,100%)"><h2>Widgets</h2><p class="hint">Tap to add to the current tab (Space or Grid). Drag a title bar to move, drag the corner to resize, or use − and +. In Space, drag empty floor to pan and pinch to zoom.</p><div class="pgrid" id="wList"></div><div class="row"><button class="btn" id="wReset" type="button">Reset layout</button><button class="btn" id="wClose" type="button">Close</button></div></div></div>
+<div class="sheet" id="wSheet" hidden><div class="card" style="width:min(640px,100%)"><h2>Widgets</h2><p class="hint">Tap to add to the current tab (Space or Grid). Drag a title bar to move, drag the corner to resize, or use − and +. In Space, drag empty floor to pan and pinch to zoom.</p><div class="pgrid" id="wList"></div><div class="row"><button class="btn" id="wBrain" type="button">Remove neural core</button><button class="btn" id="wReset" type="button">Reset layout</button><button class="btn" id="wClose" type="button">Close</button></div></div></div>
 <div class="sheet" id="confirm" hidden><div class="card"><h2 style="color:var(--amb)">Confirm</h2><p id="cMsg" style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere"></p><div style="display:flex;gap:8px"><button class="btn hot" id="cYes">Confirm</button><button class="btn" id="cNo">Cancel</button></div></div></div>
 <style>
 .hcur{position:fixed;left:0;top:0;width:36px;height:36px;margin:-18px 0 0 -18px;border:2px solid var(--cy);border-radius:50%;pointer-events:none;z-index:96;box-shadow:0 0 16px var(--cy),inset 0 0 10px var(--cy);will-change:transform;transition:background .12s,border-color .12s}
@@ -495,7 +519,88 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .hhover{box-shadow:0 0 0 2px var(--cy),0 0 20px var(--cy)!important}
 </style>
 <div class="hcur" id="hcur" hidden></div><div class="zpill" id="zpill" hidden></div>
-<div class="hpip" id="hpip" hidden><video id="hvid" playsinline muted></video><canvas id="hcan"></canvas><b id="hlbl">HAND TRACKING</b><button id="hdiag" aria-label="Hand tracking diagnostics" style="right:40px">🩺</button><button id="hoff" aria-label="Stop hand control">×</button></div>
+<style>
+.lst{list-style:none;margin:0;padding:0;overflow:auto;min-height:0}
+.lst li{cursor:pointer}.lst li.on{background:color-mix(in srgb,var(--cy) 12%,transparent)}
+.seg.subseg{margin:0 0 12px;max-width:none;width:max-content}
+#jnSearch{flex:none}#jnList{flex:1}
+#tv-lab .tvp>div{overflow:auto}
+#cdSnip{flex:1 1 170px;max-width:280px}#cdLang{flex:0 0 130px}
+#tv-code .row .fi{height:40px}
+#tv-scan .tvh{height:calc(100dvh - var(--top,60px) - var(--dock,90px) - 92px)}
+#wb-live{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(260px,1fr);gap:12px;height:100%;min-height:0}
+@media(max-width:900px){#wb-live{grid-template-columns:1fr;grid-template-rows:minmax(300px,1fr) auto}}
+.lvv{position:relative;background:#000;border:1px solid var(--line);border-radius:12px;overflow:hidden;min-height:260px}
+.lvv video,.lvv canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.lvv.mir video{transform:scaleX(-1)}
+.lvmsg{position:absolute;left:10px;bottom:10px;padding:6px 12px;border-radius:999px;background:#000b;border:1px solid var(--line);font:500 11px var(--mono);letter-spacing:.12em;color:#fff;text-transform:uppercase}
+.lvside{display:flex;flex-direction:column;gap:10px;min-height:0;overflow:auto}
+.lvcard{display:flex;gap:12px;align-items:flex-start;border:1px solid var(--cy2);border-radius:12px;padding:12px;background:color-mix(in srgb,var(--cy) 6%,transparent)}
+.lvcard img{width:84px;height:84px;object-fit:cover;border-radius:8px;flex:none}
+.lvcard b{color:#fff;font-weight:600;font-size:17px}.lvcard p{margin:4px 0 0;color:var(--ink)}
+.lvside h4{margin:4px 0 0;font:500 10.5px var(--mono);letter-spacing:.2em;color:var(--dim)}
+#cdEd{flex:1;min-height:240px;resize:none;background:#000;color:#cfe;border:1px solid var(--line);border-radius:10px;padding:12px;font:13.5px/1.5 var(--mono);tab-size:2;white-space:pre;overflow:auto}
+#cdOut{flex:1;margin:0;background:#000;border:1px solid var(--line);border-radius:10px;padding:12px;font:13px/1.5 var(--mono);color:#cfe;overflow:auto;white-space:pre-wrap}
+#cdOut .err{color:#ff7a7a}#cdOut .warn{color:var(--dim)}
+#cdFrame{flex:1;width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
+
+#labCv{flex:1;width:100%;min-height:260px;background:#000;border:1px solid var(--line);border-radius:10px}
+.labctl{display:flex;flex-direction:column;gap:10px;flex:none!important}
+.labctl .sl em{min-width:90px;text-align:right}
+.labinfo{flex:none!important;display:block!important;line-height:1.55;font-size:15px;border-top:1px solid var(--line);padding-top:10px}
+.labinfo b{color:#fff}.labinfo .err{color:#ff7a7a}.labinfo .warn{color:var(--amb)}
+.chip.on{background:var(--cy);color:var(--bg);border-color:var(--cy)}
+.jn{grid-template-columns:minmax(260px,340px) minmax(0,1fr)}
+#jnText{flex:1;min-height:240px;resize:none;background:#000;color:var(--ink);border:1px solid var(--line);border-radius:10px;padding:14px;font:16px/1.6 system-ui}
+#jnMood{max-width:130px}
+#tv-model .tvp>div{padding:0;border-radius:10px;overflow:hidden}
+/* radial menu */
+.radial{position:fixed;z-index:99;width:0;height:0}
+.radial[hidden]{display:none}
+.radial .rdc{position:absolute;left:-30px;top:-30px;width:60px;height:60px;border-radius:50%;border:1px solid var(--cy);background:#000d;display:grid;place-items:center;color:#fff;font-size:20px;box-shadow:0 0 30px var(--cy);cursor:pointer}
+.radial::before{content:"";position:absolute;left:-150px;top:-150px;width:300px;height:300px;border-radius:50%;border:1px dashed var(--cy2);background:radial-gradient(circle,#000a 30%,#0000 72%);pointer-events:none;animation:spin 30s linear infinite}
+.rdi{position:absolute;transform:translate(-50%,-50%);min-width:86px;height:40px;padding:0 12px;border-radius:999px;border:1px solid var(--line);background:#000e;color:var(--ink);font:500 10.5px var(--mono);letter-spacing:.1em;text-transform:uppercase;cursor:pointer;transition:transform .12s,background .12s}
+.rdi.on,.rdi:hover{background:var(--cy);color:var(--bg);border-color:var(--cy);transform:translate(-50%,-50%) scale(1.12)}
+/* spotlight */
+body.spotOn::after{content:"";position:fixed;inset:0;background:#000c;z-index:60;pointer-events:none}
+.spot{position:relative;z-index:61!important;box-shadow:0 0 0 2px var(--cy),0 0 60px var(--cy)!important}
+.w.spot{z-index:61!important}
+/* tab overview */
+.ovw{position:fixed;inset:0;z-index:98;background:#000d;backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px;padding:12vh 8vw;align-content:center}
+.ovw[hidden]{display:none}
+.ovw button{height:110px;border-radius:16px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) 90%,transparent);color:var(--ink);cursor:pointer;font:500 12px var(--mono);letter-spacing:.2em;text-transform:uppercase}
+.ovw button.on,.ovw button.hhover{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset,0 0 30px color-mix(in srgb,var(--cy) 40%,transparent)}
+.ovw b{font-weight:500}
+/* gesture guide + training */
+.hguide{position:fixed;right:max(14px,env(safe-area-inset-right));bottom:calc(max(14px,env(safe-area-inset-bottom)) + clamp(120px,14vw,170px));z-index:94;width:250px;max-height:56vh;overflow:auto;background:#000e;border:1px solid var(--line);border-radius:12px;padding:8px;display:flex;flex-direction:column;gap:2px}
+.hguide[hidden]{display:none}
+.hguide .gi{display:grid;grid-template-columns:26px 1fr;column-gap:6px;padding:5px 6px;border-radius:8px}
+.hguide .gi span{grid-row:span 2;font-size:18px}.hguide .gi b{font:500 11px var(--mono);color:#fff;letter-spacing:.06em}.hguide .gi small{color:var(--dim);font-size:11.5px}
+.hguide .gi.on{background:color-mix(in srgb,var(--cy) 22%,transparent);box-shadow:0 0 0 1px var(--cy) inset}
+.hguide .gp{margin:2px 4px 6px;color:var(--amb);font:500 11px var(--mono)}
+.trainbox{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:99;width:min(420px,92vw);background:#000e;border:1px solid var(--cy);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px color-mix(in srgb,var(--cy) 30%,transparent)}
+.trainbox[hidden]{display:none}.trainbox b{font:500 12px var(--mono);letter-spacing:.18em;color:var(--cy);text-transform:uppercase}.trainbox p{margin:0;font-size:18px;color:#fff}
+.tbar{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.tbar i{display:block;height:100%;width:0;background:var(--cy);transition:width .1s}
+.hpip.paused{border-color:var(--amb);opacity:.75}.hpip.paused b{color:var(--amb)}
+/* voice-only mode */
+.vmode{position:fixed;inset:0;z-index:95;background:radial-gradient(circle at 50% 42%,#031018,#000 70%);display:flex;flex-direction:column;align-items:center;justify-content:center}
+.vmode[hidden]{display:none}
+#vmCv{width:min(70vmin,620px);height:min(70vmin,620px)}
+.vmtx{max-width:min(760px,90vw);text-align:center;display:flex;flex-direction:column;gap:8px;min-height:120px}
+.vmu{margin:0;color:var(--dim);font-size:17px}.vmj{margin:0;color:#fff;font-size:21px;line-height:1.4}
+#vmSt{font:500 11px var(--mono);letter-spacing:.3em;color:var(--cy);text-transform:uppercase}
+.vmbar{position:absolute;bottom:max(30px,env(safe-area-inset-bottom));display:flex;gap:18px}
+.vmb{width:64px;height:64px;border-radius:50%;border:1px solid var(--cy);background:#000;color:#fff;font-size:24px;cursor:pointer;box-shadow:0 0 24px color-mix(in srgb,var(--cy) 40%,transparent)}
+body.listen .vmb#vmMic{background:var(--cy)}
+#vmBtn.on,#radBtn.on{background:var(--cy);color:var(--bg)}
+</style>
+<div class="radial" id="radial" hidden></div>
+<div class="ovw" id="ovw" hidden></div>
+<div class="hguide" id="hguide" hidden></div>
+<div class="trainbox" id="trainBox" hidden></div>
+<div class="vmode" id="vmode" hidden><canvas id="vmCv"></canvas><div class="vmtx"><b id="vmSt">Listening…</b><p class="vmu" id="vmU"></p><p class="vmj" id="vmJ"></p></div><div class="vmbar"><button type="button" class="vmb" id="vmMic" aria-label="Talk">🎙</button><button type="button" class="vmb" id="vmX" aria-label="Exit voice mode">✕</button></div></div>
+
+<div class="hpip" id="hpip" hidden><video id="hvid" playsinline muted></video><canvas id="hcan"></canvas><b id="hlbl">HAND TRACKING</b><button id="hhelp" aria-label="Gesture guide" style="right:76px">?</button><button id="hdiag" aria-label="Hand tracking diagnostics" style="right:40px">🩺</button><button id="hoff" aria-label="Stop hand control">×</button></div>
 <style>
 .np{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:93;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--cy2);background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cy) 25%,transparent);max-width:min(70vw,360px)}
 .np[hidden]{display:none}.np span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
@@ -643,7 +748,7 @@ async function elSpeak(text,o=cfg){const r=await fetch(`https://api.elevenlabs.i
   await new Promise((res,rej)=>{elAudio.onended=res;elAudio.onerror=()=>rej(new Error('playback failed'));elAudio.play().catch(rej)})}
 const elWhy=e=>/fail|fetch|network/i.test(e.message)&&window.claude?'Pages hosted inside Claude are not allowed to reach ElevenLabs. Host this page yourself to use it':e.message;
 function stopTalk(){tts?.stop?.();try{speechSynthesis.cancel()}catch(e){}try{elAudio.pause()}catch(e){}}
-function doneSpeaking(){speaking=false;duck(false);idle();if(wake&&!listening)setTimeout(()=>{if(wake&&!listening&&!speaking)startRec(true)},250)}
+function doneSpeaking(){speaking=false;duck(false);idle();try{if(VM.on)setTimeout(vmListen,350)}catch(e){}if(wake&&!listening)setTimeout(()=>{if(wake&&!listening&&!speaking)startRec(true)},250)}
 function speak(text){if(!soundOn||!text)return;const clean=text.replace(/[*#_`>]/g,'').slice(0,1900);speaking=true;duck(true);if(rec&&listening){try{rec.abort()}catch(e){}}if(dict&&listening)dict.stop().catch(()=>{});setStatus('Speaking…','speak');
   if(cfg.engine==='eleven'&&cfg.elKey){elSpeak(clean).then(doneSpeaking,e=>{if(!elWarned){elWarned=true;add(`ElevenLabs voice unavailable: ${elWhy(e)}. Using my standard voice for now.`,'j','err')}fallbackSpeak(clean)});return}
   fallbackSpeak(clean)}
@@ -700,108 +805,158 @@ const up=()=>{clearTimeout(rep);clearInterval(rep);document.querySelectorAll('.k
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('kb').addEventListener(ev,up));
 $('showkb').onclick=()=>setHolo(true);$('kbBtn').onclick=()=>{sfx.blip();setHolo(!holo)};
 
-/* ---------- hand tracking ---------- */
-class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=0;this.t=0}a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(.001,(t-this.t)/1000);this.t=t;const d=(x-this.x)/dt;this.dx+=this.a(1,dt)*(d-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}}
-const H={fx:new OneEuro(1,.012),fy:new OneEuro(1,.012),zf:new OneEuro(1.6,1.2),on:false,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lastFrame:0,lost:0,g:'none',cand:'',cc:0,hist:[],poff:null,pan:null,fst:null,tgt:null,down:[0,0],errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0};
+/* ---------- hand tracking v3 (shared camera · gesture grammar · stability) ---------- */
+class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=0;this.t=0}a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(.001,(t-this.t)/1000);this.t=t;const d=(x-this.x)/dt;this.dx+=this.a(1,dt)*(d-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}reset(){this.x=null;this.dx=0}}
+const H={fx:new OneEuro(.9,.014),fy:new OneEuro(.9,.014),zf:new OneEuro(1.6,1.2),sf:new OneEuro(1.2,.8),on:false,armed:true,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,dragged:false,hover:null,lastT:-1,lastFrame:0,lost:0,
+  g:'none',cand:'',cc:0,gs:0,hist:[],poff:null,pan:null,fst:null,tgt:null,down:[0,0],errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0,fists:[],fired:{},still:0,wave:[],circ:[],radial:null,bp:0,hands:[],feat:null};
 const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
 const dist=(a,b)=>Math.hypot(a.x-b.x,a.y-b.y);
 const hLabel=t=>{$('hlbl').textContent=t};
-function canScroll(el){for(let e=el;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+2)return e}return document.scrollingElement}
-function hTap(x,y){const el=document.elementFromPoint(x,y);if(!el)return;sfx.blip();const o={bubbles:true,cancelable:true,clientX:x,clientY:y,pointerId:77,pointerType:'pen',isPrimary:true};
-  el.dispatchEvent(new PointerEvent('pointerdown',o));setTimeout(()=>{el.dispatchEvent(new PointerEvent('pointerup',o));if(el.closest('.k'))return;const t=el.closest('button,a,label,input,textarea,select,[role=button]')||el;if(t.matches('input,textarea,select'))t.focus();t.click()},70)}
-async function getCam(){
-  H.stream?.getTracks().forEach(t=>t.stop());
-  H.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:'user',width:{ideal:640},height:{ideal:480},frameRate:{ideal:30}},audio:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);
-  const v=$('hvid');v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=H.stream;
-  H.stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(H.on)hRecover('camera track ended')});
-  await v.play().catch(()=>{});H.lastFrame=performance.now()}
-async function makeLM(delegate){
-  if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}
-  try{H.lm?.close?.()}catch(e){}
-  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.4});
-  H.delegate=delegate;H.errs=0}
-async function handOn(){
-  if(!navigator.mediaDevices?.getUserMedia){handFail('This browser offers no camera API here.');return}
+const GNAME={point:'POINT',pinch:'PINCH · CLICK',palm:'OPEN PALM · PAN',fist:'FIST',peace:'TWO FINGERS · SCROLL',three:'THREE · FOCUS',rock:'ROCK · HOUSE PARTY',tup:'THUMBS UP',tdn:'THUMBS DOWN',zoom:'TWO-HAND ZOOM',none:'—'};
+function canScroll(el){for(let e=el;e&&e!==document.body;e=e.parentElement){const s=getComputedStyle(e);if(/(auto|scroll)/.test(s.overflowY)&&e.scrollHeight>e.clientHeight+2)return e}return document.querySelector('.tabview.on')||document.scrollingElement}
+async function getCam(){H.stream?.getTracks().forEach(t=>t.stop());
+  H.stream=await Promise.race([navigator.mediaDevices.getUserMedia({video:{facingMode:LIVE.rear?{ideal:'environment'}:'user',width:{ideal:960},height:{ideal:720},frameRate:{ideal:30}},audio:false}),new Promise((_,rej)=>setTimeout(()=>rej(new Error('timeout')),8000))]);
+  for(const v of[$('hvid'),$('lvVid')]){v.muted=true;v.playsInline=true;v.setAttribute('playsinline','');v.srcObject=H.stream;v.play().catch(()=>{})}
+  H.stream.getVideoTracks()[0]?.addEventListener('ended',()=>{if(H.on)hRecover('camera track ended')});H.lastFrame=performance.now()}
+async function makeLM(delegate){if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}try{H.lm?.close?.()}catch(e){}
+  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.5,minHandPresenceConfidence:.5,minTrackingConfidence:.5});H.delegate=delegate;H.errs=0}
+async function handOn(arm=true){if(H.on){setArmed(arm);return true}
+  if(!navigator.mediaDevices?.getUserMedia){handFail('This browser offers no camera API here.');return false}
   setStatus('Requesting camera…','think');$('hpip').hidden=false;hLabel('STARTING CAMERA…');
-  try{await getCam()}
-  catch(e){handFail(window.claude?'Pages inside Claude are not allowed to use the camera. Hand control works in your self-hosted copy.':'Camera access was refused ('+(e.name||e.message)+').');return}
+  try{await getCam()}catch(e){handFail(window.claude?'Pages inside Claude are not allowed to use the camera. Hand control works in your own JARVIS app.':'Camera access was refused ('+(e.name||e.message)+').');return false}
   hLabel('LOADING MODEL…');setStatus('Loading hand-tracking model…','think');
   try{if(!H.lm){const first=cfg.hCPU?'CPU':'GPU';try{await makeLM(first)}catch(e){H.err='init '+first+': '+(e.message||e);await makeLM(first==='GPU'?'CPU':'GPU')}}}
-  catch(e){H.err='load: '+(e.message||e);handFail('The hand-tracking model could not load ('+(e.message||e)+'). Check your internet connection, then tap ✋ again.');return}
-  H.on=true;$('handBtn').classList.add('on');hLabel('TRACKING · '+H.delegate);$('hcur').hidden=false;idle();sfx.power();fx('GESTURE CONTROL','POINT · PINCH TO CLICK · PINCH-DRAG TO SCROLL');
-  add(`Gesture control online, ${sir()}. Point with your index finger, pinch to click, pinch and drag to scroll.`,'j');
-  H.frames=0;H.hits=0;H.t0=performance.now();H.noHandSince=performance.now();cancelAnimationFrame(H.raf);H.raf=requestAnimationFrame(hLoop)}
-function handFail(msg){handOff();idle();sfx.down();fx('CAMERA OFFLINE',window.claude?'BLOCKED INSIDE CLAUDE · USE SELF-HOSTED COPY':'ACCESS DENIED','var(--amb)');add('Gesture control unavailable: '+msg,'j','err')}
-function handOff(){H.on=false;cancelAnimationFrame(H.raf);H.stream?.getTracks().forEach(t=>t.stop());H.stream=null;$('hpip').hidden=true;$('hcur').hidden=true;$('handBtn').classList.remove('on');H.hover?.classList.remove('hhover');H.hover=null;H.pinch=false}
-async function hRecover(why){
-  if(H.fixing||!H.on)return;H.fixing=true;hLabel('RECOVERING…');
-  try{const tr=H.stream?.getVideoTracks()[0];const v=$('hvid');
-    if(!tr||tr.readyState==='ended'||tr.muted)await getCam();else{await v.play().catch(()=>{});if(v.paused)await getCam()}
-    H.lastFrame=performance.now();hLabel('TRACKING · '+H.delegate)}
-  catch(e){hLabel('CAMERA LOST — TAP ✋')}
-  H.fixing=false}
+  catch(e){H.err='load: '+(e.message||e);handFail('The hand-tracking model could not load ('+(e.message||e)+'). Check your internet, then try again.');return false}
+  H.on=true;$('handBtn').classList.add('on');idle();sfx.power();setArmed(arm,true);
+  if(arm&&!store.get('gIntro',false)){store.set('gIntro',true);add(`Gesture control online, ${sir()}. Point to move, pinch to click, and close your fist twice to pause or resume gestures. Tap ? in the camera window for the full list.`,'j')}
+  H.frames=0;H.hits=0;H.t0=performance.now();H.noHandSince=performance.now();cancelAnimationFrame(H.raf);H.raf=requestAnimationFrame(hLoop);return true}
+function setArmed(a,quiet){H.armed=a;$('hcur').hidden=!a;$('handBtn').classList.toggle('on',H.on&&a);$('hpip').classList.toggle('paused',!a);hLabel(a?'TRACKING · '+H.delegate:'GESTURES PAUSED · DOUBLE FIST TO RESUME');if(!a){if(H.g==='pinch'){H.dragged=true;hRelease()}H.g='none';radialClose();H.hover?.classList.remove('hhover');H.hover=null}
+  if(!quiet){sfx[a?'power':'down']();zpill(a?'GESTURES ON':'GESTURES PAUSED')}}
+function handFail(msg){handOff(true);idle();sfx.down();fx('CAMERA OFFLINE',window.claude?'BLOCKED INSIDE CLAUDE · USE YOUR OWN APP':'ACCESS DENIED','var(--amb)');add('Camera unavailable: '+msg,'j','err')}
+function handOff(force){if(LIVE.on&&!force){setArmed(false);return}H.on=false;cancelAnimationFrame(H.raf);H.stream?.getTracks().forEach(t=>t.stop());H.stream=null;$('hpip').hidden=true;$('hcur').hidden=true;$('handBtn').classList.remove('on');H.hover?.classList.remove('hhover');H.hover=null;radialClose();if(LIVE.on)liveStop(true)}
+async function hRecover(){if(H.fixing||!H.on)return;H.fixing=true;hLabel('RECOVERING…');
+  try{const tr=H.stream?.getVideoTracks()[0],v=$('hvid');if(!tr||tr.readyState==='ended'||tr.muted)await getCam();else{await v.play().catch(()=>{});if(v.paused)await getCam()}H.lastFrame=performance.now();hLabel(H.armed?'TRACKING · '+H.delegate:'GESTURES PAUSED')}
+  catch(e){hLabel('CAMERA LOST — TAP ✋')}H.fixing=false}
 $('hvid').addEventListener('pause',()=>{if(H.on)$('hvid').play().catch(()=>{})});
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H.on)setTimeout(()=>hRecover('resume'),300)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H.on)setTimeout(hRecover,300)});
 async function toCPU(){if(H.busy)return;H.busy=true;cfg.hCPU=true;store.set('cfg',cfg);H.triedCPU=true;hLabel('SWITCHING TO CPU…');try{await makeLM('CPU');hLabel('TRACKING · CPU')}catch(e){H.err='CPU init: '+(e.message||e);hLabel('TRACKER FAILED — TAP 🩺')}H.busy=false}
-function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('hvid');const now=performance.now();
+const nm=t=>Math.min(1,Math.max(0,(t-.15)/.7)),toScr=(x,y)=>[(1-nm(x))*innerWidth,nm(y)*innerHeight];
+function feat(p){const s=Math.max(.01,dist(p[0],p[9])),E=cfg.gExt||1.12,ext=(t,pp)=>dist(p[t],p[0])>dist(p[pp],p[0])*E,f=[ext(8,6),ext(12,10),ext(16,14),ext(20,18)];
+  const pr=dist(p[4],p[8])/s,thExt=dist(p[4],p[5])/s>.55&&dist(p[4],p[9])/s>.6,up=p[4].y<p[3].y&&p[4].y<p[5].y-s*.25,down=p[4].y>p[3].y&&p[4].y>p[0].y-s*.05;
+  return{s,f,n:f.filter(Boolean).length,pr,thExt,up,down,palm:{x:(p[0].x+p[5].x+p[9].x+p[13].x+p[17].x)/5,y:(p[0].y+p[5].y+p[9].y+p[13].y+p[17].y)/5},roll:Math.atan2(p[9].y-p[0].y,p[9].x-p[0].x)}}
+function classify(F){const pin=cfg.gPinch||.27;if(F.pr<(H.g==='pinch'?Math.max(pin+.14,.4):pin))return'pinch';
+  const[i,m,r,k]=F.f;if(F.n===4)return'palm';if(F.n===0)return F.thExt&&F.up?'tup':F.thExt&&F.down?'tdn':'fist';
+  if(i&&m&&!r&&!k)return'peace';if(i&&m&&r&&!k)return'three';if(i&&!m&&!r&&k)return'rock';if(i)return'point';return'fist'}
+function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('hvid'),now=performance.now();
   if(v.paused&&!H.fixing)v.play().catch(()=>{});
-  if(v.readyState<2||v.currentTime===H.lastT){if(now-H.lastFrame>1500)hRecover('stalled');return}
+  if(v.readyState<2||v.currentTime===H.lastT){if(now-H.lastFrame>1500)hRecover();return}
   H.lastT=v.currentTime;H.lastFrame=now;if(H.busy||!H.lm)return;
   let r;try{r=H.lm.detectForVideo(v,now)}catch(e){H.err='detect: '+(e.message||e);if(++H.errs>3)H.delegate==='GPU'?toCPU():hLabel('TRACKER ERROR — TAP 🩺');return}
-  H.frames++;H.dc++;if(now-H.dt>1000){H.dfps=H.dc;H.dc=0;H.dt=now}
-  H.errs=0;
+  H.frames++;H.dc++;if(now-H.dt>1000){H.dfps=H.dc;H.dc=0;H.dt=now}H.errs=0;
+  const LS=r.landmarks||[],HD=(r.handednesses||r.handedness||[]).map(h=>h?.[0]?.categoryName==='Left'?'right':'left');H.hands=LS;
   const c=$('hcan'),g=c.getContext('2d');if(c.width!==v.videoWidth){c.width=v.videoWidth||640;c.height=v.videoHeight||480}g.clearRect(0,0,c.width,c.height);
-  const LS=r.landmarks||[];let p=LS[0],q2=null;if(LS.length>1){const sx=h=>[(1-Math.min(1,Math.max(0,(h[8].x-.15)/.7)))*innerWidth,Math.min(1,Math.max(0,(h[8].y-.15)/.7))*innerHeight],dd=h=>{const[x,y]=sx(h);return Math.hypot(x-H.x,y-H.y)};p=dd(LS[0])<=dd(LS[1])?LS[0]:LS[1];q2=p===LS[0]?LS[1]:LS[0]}
-  if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;hLabel('NO HAND · '+H.delegate);if(H.g==='pinch'){hRelease();H.g='none'}}return}
-  H.hits++;H.noHandSince=now;if(H.lost)hLabel('TRACKING · '+H.delegate);H.lost=0;$('hcur').style.opacity=1;
-  const col=getComputedStyle(document.body).getPropertyValue('--cy').trim()||'#3fe0ff';g.strokeStyle=col;g.fillStyle='#fff';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=10;
-  g.beginPath();for(const[a,b]of BONES){g.moveTo(p[a].x*c.width,p[a].y*c.height);g.lineTo(p[b].x*c.width,p[b].y*c.height)}g.stroke();for(const q of p){g.beginPath();g.arc(q.x*c.width,q.y*c.height,3,0,7);g.fill()}
-  {const pr=h=>dist(h[4],h[8])/Math.max(.01,dist(h[0],h[9])),thr=H.z2?.5:.32,both=!!q2&&pr(p)<thr&&pr(q2)<thr;
-   if(both){H.z2c=(H.z2c||0)+1;H.z2last=now}else if(!H.z2)H.z2c=0;
-   if(both&&(H.z2||H.z2c>=2)){const mid=h=>({x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2}),a=mid(p),b=mid(q2),dd=H.zf.f(Math.hypot(a.x-b.x,a.y-b.y),now);
-     const mx=(1-Math.min(1,Math.max(0,((a.x+b.x)/2-.15)/.7)))*innerWidth,my=Math.min(1,Math.max(0,((a.y+b.y)/2-.15)/.7))*innerHeight;
-     if(!H.z2){if(H.g==='pinch'){H.dragged=true;hRelease()}H.g='zoom';H.cand='zoom';const over=document.elementFromPoint(mx,my);const tb=!!over?.closest('#bdock')&&!BD.min;
-       H.z2={d0:dd,t:tb?'brain':VIEW==='space'?'space':'none',z0:tb?BT.z:SV.z};hLabel('TWO-HAND ZOOM · '+(tb?'BRAIN':H.z2.t==='space'?'SPACE':'GRID (no zoom)'));sfx.tick()}
-     const f=Math.pow(dd/Math.max(.005,H.z2.d0),1.4);
-     if(H.z2.t==='brain'){const tz=Math.max(.7,Math.min(7,H.z2.z0*f)),r=$('bdCv').getBoundingClientRect();bzoom(1+(tz/BT.z-1)*.5,Math.max(0,Math.min(r.width,mx-r.left)),Math.max(0,Math.min(r.height,my-r.top)));zpill('BRAIN ×'+BT.z.toFixed(1))}
-     else if(H.z2.t==='space'){const tz=Math.max(.3,Math.min(2.5,H.z2.z0*f)),r=space.getBoundingClientRect();zoomAt(mx-r.left,my-r.top,1+(tz/SV.z-1)*.5);zpill('SPACE '+Math.round(SV.z*100)+'%')}
-     else zpill('ZOOM WORKS IN SPACE OR ON THE BRAIN');
-     H.x=mx;H.y=my;$('hcur').style.transform=`translate(${mx}px,${my}px)`;$('hcur').dataset.g='zoom';return}
-   if(H.z2){if(now-(H.z2last||0)<300)return;H.z2=null;H.z2c=0;H.g='none';H.cand='';H.zf=new OneEuro(1.6,1.2);zpill('');hLabel('POINT · '+H.delegate)}}
-  // ---- gesture engine: point = cursor, pinch = click/drag, open palm = pan, fist = swipe between views ----
-  const now2=performance.now(),ext=(t,pp)=>dist(p[t],p[0])>dist(p[pp],p[0])*1.12,fx=[ext(8,6),ext(12,10),ext(16,14),ext(20,18)],nExt=fx.filter(Boolean).length;
-  const pr=dist(p[4],p[8])/Math.max(.01,dist(p[0],p[9]));
-  let raw=(pr<(H.g==='pinch'?.42:.27))?'pinch':nExt>=4?'palm':nExt===0&&pr>.35?'fist':'point';
-  if(raw===H.cand)H.cc++;else{H.cand=raw;H.cc=1}
-  const need=raw==='pinch'?2:raw==='point'&&H.g==='pinch'?3:4,releasing=H.g==='pinch'&&raw!=='pinch';if(H.cc>=need&&raw!==H.g)hGesture(raw,H.g,now2);
-  const mp=(a)=>{const m=t=>Math.min(1,Math.max(0,(t-.15)/.7));return[(1-m(a.x))*innerWidth,m(a.y)*innerHeight]};
-  const palmC={x:(p[0].x+p[5].x+p[9].x+p[13].x+p[17].x)/5,y:(p[0].y+p[5].y+p[9].y+p[13].y+p[17].y)/5};
-  let [ax,ay]=H.g==='pinch'?mp({x:(p[4].x+p[8].x)/2,y:(p[4].y+p[8].y)/2}):H.g==='palm'||H.g==='fist'?mp(palmC):mp(p[8]);
-  if(H.g==='pinch'){if(!H.poff)H.poff=[H.x-ax,H.y-ay];ax+=H.poff[0];ay+=H.poff[1]}else H.poff=null;
-  if(!releasing){H.x=H.fx.f(ax,now2);H.y=H.fy.f(ay,now2)}H.hist.push([now2,H.x,H.y]);while(H.hist.length&&now2-H.hist[0][0]>300)H.hist.shift();
-  $('hcur').style.transform=`translate(${H.x}px,${H.y}px)`;$('hcur').dataset.g=H.g;
-  if(H.g==='pinch'&&H.tgt&&!releasing){if(Math.hypot(H.x-H.down[0],H.y-H.down[1])>14)H.dragged=true;if(H.dragged)H.tgt.dispatchEvent(new PointerEvent('pointermove',hPE(H.x,H.y)))}
-  if(H.g==='palm'){const[px,py]=mp(palmC);if(H.pan){const dx=(px-H.pan[0]),dy=(py-H.pan[1]);if(VIEW==='space'){SV.x+=dx*1.4;SV.y+=dy*1.4;applySV()}else(document.querySelector('.tabview.on')||window).scrollBy(0,-dy*2)}H.pan=[px,py]}else H.pan=null;
-  if(H.g==='fist'&&H.fst&&!H.fst.done){const dx=H.x-H.fst.x,dy=H.y-H.fst.y,dt=now2-H.fst.t;
-    if(Math.abs(dx)>innerWidth*.16&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){H.fst.done=true;const views=VIEWS,i=views.indexOf(VIEW),n=views[(i+(dx<0?1:-1)+views.length)%views.length];if(n!==VIEW){setView(n);hLabel('SWIPE → '+n.toUpperCase())}}
-    else if(Math.abs(dy)>innerHeight*.18&&Math.abs(dy)>Math.abs(dx)*1.4&&dt<900){H.fst.done=true;if(VIEW==='space'){if(dy<0)$('zFit').click();else{SV.z=1;applySV()}}hLabel(dy<0?'SWIPE ↑ OVERVIEW':'SWIPE ↓ RESET')}}
-  if(H.g==='point'||H.g==='pinch'){const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
+  const col=getComputedStyle(document.body).getPropertyValue('--cy').trim()||'#dff3ff';g.strokeStyle=col;g.fillStyle='#fff';g.lineWidth=3;
+  for(const p of LS){g.beginPath();for(const[a,b]of BONES){g.moveTo(p[a].x*c.width,p[a].y*c.height);g.lineTo(p[b].x*c.width,p[b].y*c.height)}g.stroke()}
+  if(LIVE.on)liveFrame(v,LS,now);
+  let p=LS[0],q2=null;
+  if(LS.length>1){const pref=cfg.gHand||'auto';let k=0;if(pref!=='auto'&&HD.length>1){k=HD[0]===pref?0:HD[1]===pref?1:0}else{const dd=h=>{const[x,y]=toScr(h[8].x,h[8].y);return Math.hypot(x-H.x,y-H.y)};k=dd(LS[0])<=dd(LS[1])?0:1}p=LS[k];q2=LS[1-k]}
+  if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;if(H.armed)hLabel('NO HAND · '+H.delegate);if(H.g==='pinch'){H.dragged=true;hRelease()}if(H.g!=='none'){H.g='none';H.cand=''}radialClose();H.fx.reset();H.fy.reset()}return}
+  H.hits++;H.noHandSince=now;H.lost=0;$('hcur').style.opacity=1;
+  const F=feat(p);H.feat=F;if(TRAIN.on)trainFrame(F);
+  const raw=classify(F);if(raw===H.cand)H.cc++;else{H.cand=raw;H.cc=1}
+  const need={pinch:2,point:H.g==='pinch'?3:3,palm:4,fist:3,peace:4,three:5,rock:5,tup:5,tdn:5}[raw]||4,releasing=H.g==='pinch'&&raw!=='pinch';
+  const stableG=H.cc>=need?raw:H.g;
+  // double fist toggles gesture control (works while paused)
+  if(stableG!==H.lastStable){if(stableG==='fist'){H.fists.push(now);H.fists=H.fists.filter(t=>now-t<1100);if(H.fists.length>=2&&(!H.fistMove||H.fistMove<.08)){H.fists=[];setArmed(!H.armed);H.lastStable=stableG;return}H.fistStart=[F.palm.x,F.palm.y];H.fistMove=0}H.lastStable=stableG}
+  if(stableG==='fist'&&H.fistStart)H.fistMove=Math.max(H.fistMove||0,Math.hypot(F.palm.x-H.fistStart[0],F.palm.y-H.fistStart[1]));
+  if(!H.armed){gGuide('paused');return}
+  // two hands: zoom + rotate, or both palms
+  if(q2&&twoHand(p,q2,F,now))return;
+  if(H.cc>=need&&raw!==H.g)hGesture(raw,H.g,now);
+  // cursor (stable anchor: index tip blended with PIP; palm centre for whole-hand poses)
+  let ax,ay;if(H.g==='pinch')[ax,ay]=toScr((p[4].x+p[8].x)/2,(p[4].y+p[8].y)/2);else if(H.g==='point'||H.g==='none'||H.g==='tup'||H.g==='tdn')[ax,ay]=toScr(p[8].x*.7+p[6].x*.3,p[8].y*.7+p[6].y*.3);else[ax,ay]=toScr(F.palm.x,F.palm.y);
+  if(H.g==='pinch'){if(!H.poff)H.poff=[H.x-ax,H.y-ay];ax+=H.poff[0];ay+=H.poff[1]}else if(H.prevA!==H.g){H.poff=null;H.aoff=[H.x-ax,H.y-ay]}
+  if(H.aoff&&H.g!=='pinch'){ax+=H.aoff[0];ay+=H.aoff[1];H.aoff=[H.aoff[0]*.9,H.aoff[1]*.9]}H.prevA=H.g;
+  if(!releasing){const nx=H.fx.f(ax,now),ny=H.fy.f(ay,now);if(Math.hypot(nx-H.x,ny-H.y)>.6){H.x=Math.max(0,Math.min(innerWidth,nx));H.y=Math.max(0,Math.min(innerHeight,ny))}}
+  H.hist.push([now,H.x,H.y]);while(H.hist.length&&now-H.hist[0][0]>1600)H.hist.shift();
+  $('hcur').style.transform=`translate(${H.x}px,${H.y}px)`;$('hcur').dataset.g=H.g;gGuide(H.g);
+  act(F,p,now,releasing)}
+function held(k,ms,now,moveTol=18){const h=H.hist.filter(e=>now-e[0]<=ms);if(now-H.gs<ms||!h.length)return false;const xs=h.map(e=>e[1]),ys=h.map(e=>e[2]);return Math.max(...xs)-Math.min(...xs)<moveTol&&Math.max(...ys)-Math.min(...ys)<moveTol&&!H.fired[k]}
+function over(sel){const el=document.elementFromPoint(H.x,H.y);return el?.closest(sel)}
+function act(F,p,now,releasing){const g=H.g;
+  if(g==='pinch'&&H.tgt&&!releasing){if(Math.hypot(H.x-H.down[0],H.y-H.down[1])>14)H.dragged=true;if(H.dragged&&!H.radial)H.tgt.dispatchEvent(new PointerEvent('pointermove',hPE(H.x,H.y)))
+    if(!H.dragged&&!H.radial&&now-H.gs>600){H.dragged=true;H.tgt.dispatchEvent(new PointerEvent('pointerup',{...hPE(H.x,H.y),buttons:0}));H.tgt=null;radialOpen(H.x,H.y)}}
+  if(H.radial)radialHover(H.x,H.y);
+  if(g==='peace'){const tgt=H.scrollEl||(H.scrollEl=over('.space')?null:canScroll(document.elementFromPoint(H.x,H.y)));if(H.pk){const dy=H.y-H.pk[1],dx=H.x-H.pk[0];if(VIEW==='space'&&!tgt){SV.x+=dx*1.6;SV.y+=dy*1.6;applySV()}else tgt?.scrollBy?.(0,dy*2.4)}H.pk=[H.x,H.y];
+    if(held('peace',1100,now,14)){H.fired.peace=1;peaceCapture()}}else{H.pk=null;H.scrollEl=null}
+  if(g==='palm'){const[px,py]=toScr(F.palm.x,F.palm.y),sc=H.sf.f(F.s,now);
+    if(H.pan){const dx=px-H.pan[0],dy=py-H.pan[1];if(VIEW==='space'&&!over('#bdock,.w'))
+      {SV.x+=dx*1.4;SV.y+=dy*1.4;applySV()}else if(!over('#bdock,#tv-model'))(canScroll(document.elementFromPoint(H.x,H.y))||window).scrollBy(0,-dy*2);
+      const k=sc/H.pan[2];if(k>1.14)zoomUnder(1+(k-1.14)*.09);else if(k<.86)zoomUnder(1-(.86-k)*.09);H.pan[0]=px;H.pan[1]=py}
+    else H.pan=[px,py,sc];
+    H.wave.push([now,F.palm.x]);H.wave=H.wave.filter(w=>now-w[0]<1300);let flips=0,dir=0;for(let i=1;i<H.wave.length;i++){const d=H.wave[i][1]-H.wave[i-1][1];if(Math.abs(d)>.004){const s=Math.sign(d);if(dir&&s!==dir)flips++;dir=s}}
+    const amp=Math.max(...H.wave.map(w=>w[1]))-Math.min(...H.wave.map(w=>w[1]));if(flips>=3&&amp>.06&&!H.fired.wave){H.fired.wave=1;H.wave=[];waveHello()}
+    if(held('stop',900,now,10)){H.fired.stop=1;stopGen();stopTalk();zpill('STOP');sfx.down()}}else{H.pan=null;H.wave=[];H.sf.reset()}
+  if(g==='fist'&&H.fst){const dx=H.x-H.fst.x,dy=H.y-H.fst.y,dt=now-H.fst.t,rot=over('#bdock,#tv-model .mv,.w .mv');
+    if(rot||H.fst.rot){H.fst.rot=true;H.fst.el=H.fst.el||rot;const ddx=H.x-(H.fst.lx??H.x),ddy=H.y-(H.fst.ly??H.y),droll=H.fst.roll==null?0:F.roll-H.fst.roll;H.fst.lx=H.x;H.fst.ly=H.y;H.fst.roll=F.roll;rotateUnder(H.fst.el,ddx*.012+droll*1.2,ddy*.01);zpill('FIST · ROTATE')}
+    else if(!H.fst.done){if(Math.abs(dx)>innerWidth*.16&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){H.fst.done=true;const i=VIEWS.indexOf(VIEW),n=VIEWS[(i+(dx<0?1:-1)+VIEWS.length)%VIEWS.length];setView(n);zpill('→ '+n.toUpperCase())}
+      else if(Math.abs(dy)>innerHeight*.18&&Math.abs(dy)>Math.abs(dx)*1.4&&dt<900){H.fst.done=true;overview(dy<0)}}}
+  if(g==='three'&&held('three',800,now,40)){H.fired.three=1;addTimer(1500,'Focus 25');fx('FOCUS','25:00 ON THE CLOCK');}
+  if(g==='rock'&&held('rock',700,now,40)){H.fired.rock=1;const pp=PROTOS.find(x=>x.id==='house_party');const m=pp.run();add(m,'j');speak(m)}
+  if(g==='tup'&&held('tup',450,now,40)){H.fired.tup=1;thumb(true)}
+  if(g==='tdn'&&held('tdn',450,now,40)){H.fired.tdn=1;thumb(false)}
+  if(g==='point'){H.circ.push([now,H.x,H.y]);H.circ=H.circ.filter(c=>now-c[0]<1600);circleCheck(now)}else H.circ=[];
+  if(g==='point'||g==='pinch'){const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a,.rdi')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
   else if(H.hover){H.hover.classList.remove('hhover');H.hover=null}}
-let zpT;function zpill(t){const z=$('zpill');if(!t){z.hidden=true;return}z.textContent=t;z.hidden=false;clearTimeout(zpT);zpT=setTimeout(()=>z.hidden=true,900)}
+function twoHand(p,q,F,now){const G=feat(q),pin=cfg.gPinch||.27,thr=H.z2?Math.max(pin+.2,.48):pin+.04,both=F.pr<thr&&G.pr<thr;
+  if(F.n===4&&G.n===4&&!H.z2){H.bp=(H.bp||0)+1;if(H.bp===12&&now-(H.bpT||0)>1800){H.bpT=now;brainToggle()}return H.bp>3}H.bp=0;
+  if(both){H.z2c=(H.z2c||0)+1;H.z2last=now}else if(!H.z2)H.z2c=0;
+  if(both&&(H.z2||H.z2c>=2)){const mid=h=>({x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2}),a=mid(p),b=mid(q),dd=H.zf.f(Math.hypot(a.x-b.x,a.y-b.y),now),ang=Math.atan2(a.y-b.y,a.x-b.x);
+    const[mx,my]=toScr((a.x+b.x)/2,(a.y+b.y)/2);
+    if(!H.z2){if(H.g==='pinch'){H.dragged=true;hRelease()}radialClose();H.g='zoom';H.cand='zoom';const el=document.elementFromPoint(mx,my),tb=!!el?.closest('#bdock')&&!BD.min,tm=!!el?.closest('#tv-model .mv,.w .mv');
+      H.z2={d0:dd,a0:ang,la:ang,t:tb?'brain':tm?'model':VIEW==='space'?'space':'none',z0:tb?BT.z:SV.z,el};sfx.tick()}
+    const f=Math.pow(dd/Math.max(.005,H.z2.d0),1.4),da=ang-H.z2.la;H.z2.la=ang;
+    if(H.z2.t==='brain'){const tz=Math.max(.7,Math.min(7,H.z2.z0*f)),r=$('bdCv').getBoundingClientRect();bzoom(1+(tz/BT.z-1)*.5,Math.max(0,Math.min(r.width,mx-r.left)),Math.max(0,Math.min(r.height,my-r.top)));if(Math.abs(da)<.3)BR.yaw-=da*1.5;zpill('BRAIN ×'+BT.z.toFixed(1))}
+    else if(H.z2.t==='model'){const st=stageOf(H.z2.el);if(st){st.zoomTo(H.z2.z0d??(H.z2.z0d=st.getDist()),1/f);if(Math.abs(da)<.3)st.rotate(-da*1.5,0)}zpill('MODEL')}
+    else if(H.z2.t==='space'){const tz=Math.max(.3,Math.min(2.5,H.z2.z0*f)),r=space.getBoundingClientRect();zoomAt(mx-r.left,my-r.top,1+(tz/SV.z-1)*.5);zpill('SPACE '+Math.round(SV.z*100)+'%')}
+    else zpill('ZOOM WORKS IN SPACE, 3D OR ON THE BRAIN');
+    H.x=mx;H.y=my;$('hcur').style.transform=`translate(${mx}px,${my}px)`;$('hcur').dataset.g='zoom';gGuide('zoom');return true}
+  if(H.z2){if(now-(H.z2last||0)<300)return true;H.z2=null;H.z2c=0;H.g='none';H.cand='';H.zf=new OneEuro(1.6,1.2);zpill('')}return false}
+function zoomUnder(f){if(over('#bdock'))bzoom(f);else if(over('#tv-model .mv,.w .mv')){const st=stageOf(over('#tv-model .mv,.w .mv'));st?.zoomBy(1/f)}else if(VIEW==='space'){const r=space.getBoundingClientRect();zoomAt(H.x-r.left,H.y-r.top,f)}zpill('PUSH ZOOM')}
+function rotateUnder(el,dx,dy){if(!el)return;if(el.closest('#bdock')){BR.yaw+=dx;BR.pitch=Math.max(-1,Math.min(1,BR.pitch+dy));BR.drag={};clearTimeout(rotateUnder.t);rotateUnder.t=setTimeout(()=>BR.drag=null,400)}else stageOf(el)?.rotate(dx,dy)}
+function circleCheck(now){const c=H.circ;if(c.length<14||now-(H.circT||0)<900)return;const cx=c.reduce((a,b)=>a+b[1],0)/c.length,cy=c.reduce((a,b)=>a+b[2],0)/c.length,rs=c.map(e=>Math.hypot(e[1]-cx,e[2]-cy)),rm=rs.reduce((a,b)=>a+b,0)/rs.length;
+  if(rm<35||rm>260)return;const sd=Math.sqrt(rs.reduce((a,b)=>a+(b-rm)**2,0)/rs.length);if(sd>rm*.35)return;let tot=0;for(let i=1;i<c.length;i++){let d=Math.atan2(c[i][2]-cy,c[i][1]-cx)-Math.atan2(c[i-1][2]-cy,c[i-1][1]-cx);if(d>Math.PI)d-=2*Math.PI;if(d<-Math.PI)d+=2*Math.PI;tot+=d}
+  if(Math.abs(tot)>5.8){H.circT=now;H.circ=[];const up=tot>0,v=Math.max(0,Math.min(1,(master?.gain.value??.8)+(up?.15:-.15)));if(master)master.gain.value=v;if(musicGain)musicGain.gain.value=Math.max(0,Math.min(1,musicGain.gain.value+(up?.15:-.15)));cfg.sfxVol=v;store.set('cfg',cfg);zpill('VOLUME '+Math.round(v*100)+'%');sfx.tick()}}
+function thumb(yes){const c=$('confirm');if(!c.hidden){$(yes?'cYes':'cNo').click();return}const open=[...document.querySelectorAll('.sheet')].find(s=>!s.hidden);if(open&&!yes){open.hidden=true;zpill('CLOSED');return}
+  if(pvTrack&&!pv.paused){if(yes){neuro('music','Liked '+pvTrack.title);zpill('LIKED')}else{pv.pause();zpill('SKIPPED')}return}zpill(yes?'👍':'👎');sfx.tick()}
+function peaceCapture(){if(LIVE.on){liveExplain(true);zpill('EXPLAIN');return}if(DS.stream){$('dsShot').click();zpill('CAPTURED');return}zpill('NOTHING TO CAPTURE · OPEN SCAN')}
+function waveHello(){sfx.chirp();if(VM.on){vmListen();return}const m=`At your service, ${sir()}.`;subtitle(m);speak(m);brainBurst(80)}
+function overview(open){const o=$('ovw');if(open){o.innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v}" class="${v===VIEW?'on':''}"><b>${esc(TABNAME[v]||v)}</b></button>`).join('');o.hidden=false;sfx.whoosh()}else{o.hidden=true}}
+$('ovw').onclick=e=>{const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);$('ovw').hidden=true}};
+let zpT;function zpill(t){const z=$('zpill');if(!t){z.hidden=true;return}z.textContent=t;z.hidden=false;clearTimeout(zpT);zpT=setTimeout(()=>z.hidden=true,1000)}
 function hPE(x,y){return{bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,pointerId:77,pointerType:'touch',isPrimary:true,button:0,buttons:1}}
-function hGesture(g,prev,t){if(prev==='pinch')hRelease();H.g=g;hLabel({point:'POINT',pinch:'PINCH · CLICK',palm:'OPEN PALM · PAN',fist:'FIST · SWIPE'}[g]+' · '+H.delegate);
-  if(g==='pinch'){const old=H.hist.find(h=>t-h[0]<=140)||[0,H.x,H.y];H.down=[old[1],old[2]];H.dragged=false;H.tgt=document.elementFromPoint(old[1],old[2]);if(H.tgt)H.tgt.dispatchEvent(new PointerEvent('pointerdown',hPE(old[1],old[2])));$('hcur').classList.add('pinch')}
-  if(g==='fist')H.fst={x:H.x,y:H.y,t,done:false};else H.fst=null}
-function hRelease(){$('hcur').classList.remove('pinch');const t=H.tgt;H.tgt=null;if(!t)return;t.dispatchEvent(new PointerEvent('pointerup',{...hPE(H.x,H.y),buttons:0}));
-  if(!H.dragged){sfx.blip();if(t.closest('.k'))return;const c=t.closest('button,a,label,input,textarea,select,[role=button],.proto,.chip,[data-mi],[data-gm],[data-dsopen],[data-open]')||t;if(c.matches('input,textarea,select'))c.focus();c.click()}}
-function handDiag(){const v=$('hvid'),tr=H.stream?.getVideoTracks()[0],st=tr?.getSettings?.()||{};const up=((performance.now()-H.t0)/1000).toFixed(0);
-  const lines=[`HAND TRACKING DIAGNOSTICS`,`Engine: ${H.delegate}${H.lm?'':' (not loaded)'}  ·  Apple device: ${isApple}`,`Camera: ${tr?tr.readyState+(tr.muted?' (muted)':''):'none'}  ·  ${st.width||v.videoWidth}×${st.height||v.videoHeight} @${st.frameRate?Math.round(st.frameRate):'?'}fps`,
-   `Video: readyState ${v.readyState}, ${v.paused?'PAUSED':'playing'}, t=${v.currentTime.toFixed(1)}s`,`Frames analysed: ${H.frames} in ${up}s (${H.dfps}/s now)  ·  hand found in ${H.hits}`,`Last error: ${H.err||'none'}`,`Browser: ${navigator.userAgent.replace(/^Mozilla\/5.0 /,'').slice(0,120)}`];
-  add(lines.join('\n'),'j');pane('sys')}
-$('hdiag').onclick=e=>{e.stopPropagation();handDiag()};
-$('handBtn').onclick=()=>H.on?handOff():handOn();$('hoff').onclick=handOff;
+function hGesture(g,prev,t){if(prev==='pinch')hRelease();H.g=g;H.gs=t;H.fired={};
+  if(g==='pinch'){const old=H.hist.find(h=>t-h[0]<=140)||[0,H.x,H.y];H.down=[old[1],old[2]];H.dragged=false;H.tgt=document.elementFromPoint(old[1],old[2]);if(H.tgt?.closest('#radial'))H.tgt=null;if(H.tgt)H.tgt.dispatchEvent(new PointerEvent('pointerdown',hPE(old[1],old[2])));$('hcur').classList.add('pinch')}
+  if(g==='fist')H.fst={x:H.x,y:H.y,t,done:false,rot:false,lx:null,ly:null,roll:null};else H.fst=null;hLabel(GNAME[g]+' · '+H.delegate)}
+function hRelease(){$('hcur').classList.remove('pinch');if(H.radial){radialPick();return}const t=H.tgt;H.tgt=null;if(!t)return;t.dispatchEvent(new PointerEvent('pointerup',{...hPE(H.x,H.y),buttons:0}));
+  if(H.dragged){const h=H.hist.filter(e=>performance.now()-e[0]<120);if(h.length>2){const v=Math.hypot(h[h.length-1][1]-h[0][1],h[h.length-1][2]-h[0][2])/((h[h.length-1][0]-h[0][0])/1000||1);const w=t.closest('.wh')?.closest('.w');if(v>1800&&w){w.style.transition='transform .25s,opacity .25s';w.style.transform+=' scale(.6)';w.style.opacity=0;setTimeout(()=>rmW(w.dataset.id),240);zpill('THROWN AWAY')}}return}
+  sfx.blip();if(t.closest('.k'))return;const c=t.closest('button,a,label,input,textarea,select,[role=button],.proto,.chip,[data-mi],[data-gm],[data-dsopen],[data-open],.rdi')||t;if(c.matches('input,textarea,select'))c.focus();c.click()}
+/* gesture guide + training */
+const GLIST=[['point','☝️','Point','Move cursor'],['pinch','🤏','Pinch','Click · hold = radial menu · drag'],['peace','✌️','Two fingers','Scroll · hold = capture'],['palm','✋','Open palm','Pan · push/pull = zoom · hold = stop · wave = hello'],['fist','✊','Fist','Swipe tabs · ↑ overview · on brain/3D = rotate · ×2 = pause'],['zoom','🤏🤏','Two-hand pinch','Zoom + rotate'],['three','🤟','Three fingers','25-min focus'],['rock','🤘','Rock','House Party'],['tup','👍','Thumbs up','Confirm / like'],['tdn','👎','Thumbs down','Cancel / skip'],['circle','🔄','Circle with finger','Volume'],['palms','🙌','Both palms','Show / hide brain']];
+function gGuide(g){const el=$('hguide');if(el.hidden)return;if(el.dataset.g===g)return;el.dataset.g=g;el.innerHTML=(g==='paused'?'<p class="gp">Gestures paused — close your fist twice to resume</p>':'')+GLIST.map(([k,i,n,d])=>`<div class="gi${k===g?' on':''}"><span>${i}</span><b>${n}</b><small>${d}</small></div>`).join('')}
+$('hhelp').onclick=e=>{e.stopPropagation();const el=$('hguide');el.hidden=!el.hidden;el.dataset.g='';gGuide(H.armed?H.g:'paused')};
+const TRAIN={on:false,step:0,data:{}};const TSTEPS=[['open','Hold an OPEN hand towards the camera'],['pinch','Now PINCH your thumb and index finger'],['fist','Now make a FIST'],['point','Now POINT with your index finger']];
+function trainStart(){if(!H.on){handOn(true).then(ok=>{if(ok)trainStart()});return}TRAIN.on=true;TRAIN.step=0;TRAIN.data={};TRAIN.t=performance.now();$('trainBox').hidden=false;trainShow()}
+function trainShow(){const s=TSTEPS[TRAIN.step];$('trainBox').innerHTML=`<b>Gesture training ${TRAIN.step+1}/${TSTEPS.length}</b><p>${s[1]}</p><div class="tbar"><i id="tbar"></i></div><button type="button" class="btn" id="trainX">Cancel</button>`;$('trainX').onclick=()=>{TRAIN.on=false;$('trainBox').hidden=true}}
+function trainFrame(F){const s=TSTEPS[TRAIN.step][0],d=TRAIN.data[s]||(TRAIN.data[s]=[]);const el=performance.now()-TRAIN.t;if(el<700)return;d.push({pr:F.pr,r:[8,12,16,20].map((t,i)=>{const p=H.hands[0];return p?dist(p[t],p[0])/dist(p[[6,10,14,18][i]],p[0]):1})});$('tbar').style.width=Math.min(100,d.length/40*100)+'%';
+  if(d.length>=40){TRAIN.step++;TRAIN.t=performance.now();sfx.chirp();if(TRAIN.step>=TSTEPS.length){trainDone();return}trainShow()}}
+function trainDone(){TRAIN.on=false;const D=TRAIN.data,avg=a=>a.reduce((x,y)=>x+y,0)/a.length;const prPinch=avg(D.pinch.map(x=>x.pr)),prOpen=avg(D.open.map(x=>x.pr));
+  const openR=avg(D.open.flatMap(x=>x.r)),fistR=avg(D.fist.flatMap(x=>x.r));cfg.gPinch=Math.max(.15,Math.min(.45,prPinch+(prOpen-prPinch)*.35));cfg.gExt=Math.max(1,Math.min(1.35,(openR+fistR)/2));store.set('cfg',cfg);
+  $('trainBox').innerHTML=`<b>Training complete</b><p>Pinch threshold ${cfg.gPinch.toFixed(2)} · finger threshold ${cfg.gExt.toFixed(2)}. Gestures are now tuned to your hand.</p><button type="button" class="btn go" onclick="this.parentNode.hidden=true">Done</button>`;sfx.power()}
+$('hdiag').onclick=e=>{e.stopPropagation();const v=$('hvid'),tr=H.stream?.getVideoTracks()[0],st=tr?.getSettings?.()||{};add([`HAND TRACKING DIAGNOSTICS`,`Engine: ${H.delegate} · armed: ${H.armed} · live explain: ${LIVE.on}`,`Camera: ${tr?tr.readyState:'none'} · ${st.width||v.videoWidth}×${st.height||v.videoHeight}`,`Frames: ${H.frames} (${H.dfps}/s) · hands seen: ${H.hits} · pose: ${H.g}`,`Thresholds: pinch ${(cfg.gPinch||.27).toFixed(2)} · finger ${(cfg.gExt||1.12).toFixed(2)} · hand ${cfg.gHand||'auto'}`,`Last error: ${H.err||'none'}`].join('\n'),'j')};
+$('handBtn').onclick=()=>{if(!H.on)handOn(true);else if(H.armed&&!LIVE.on)handOff();else setArmed(!H.armed)};$('hoff').onclick=()=>handOff(true);
 addEventListener('resize',()=>{H.x=Math.min(H.x,innerWidth);H.y=Math.min(H.y,innerHeight)});
 
 /* ---------- live data: weather, web, music ---------- */
@@ -845,10 +1000,10 @@ const webOn=()=>!!apiKey&&cfg.web!==false&&!sample&&cfg.brain!=='offline';
 /* ---------- widget grid ---------- */
 const WT={console:{t:'Console',w:4,h:7,b:'wb-console'},clock:{t:'Time',w:3,h:2,b:'wb-clock'},weather:{t:'Weather',w:3,h:5,b:'wb-weather'},
  music:{t:'Music',w:4,h:6,b:'wb-music'},timers:{t:'Timers',w:3,h:4,b:'wb-timers'},tasks:{t:'Tasks',w:3,h:4,b:'wb-tasks'},memory:{t:'Memory',w:3,h:4,b:'wb-memory'},
- fab:{t:'Fabrication',w:7,h:7,b:'p-fab'},scan:{t:'Vision',w:4,h:6,b:'p-scan'},docscan:{t:'Document scanner',w:5,h:8,b:'wb-docscan'},gmail:{t:'Gmail',w:4,h:6,b:'wb-gmail'},messages:{t:'Messages',w:4,h:6,b:'wb-messages'},
+ fab:{t:'Fabrication',w:7,h:7,b:'p-fab'},scan:{t:'Vision',w:4,h:6,b:'p-scan'},docscan:{t:'Document scanner',w:5,h:8,b:'wb-docscan'},live:{t:'Live explain',w:6,h:7,b:'wb-live'},gmail:{t:'Gmail',w:4,h:6,b:'wb-gmail'},messages:{t:'Messages',w:4,h:6,b:'wb-messages'},
  proto:{t:'Protocols',w:5,h:4,b:'p-proto'},know:{t:'Knowledge',w:4,h:8,b:'p-know'},diag:{t:'Diagnostics',w:4,h:4,b:'wb-diag'},
  model:{t:'3D model',w:5,h:6,multi:1},photo:{t:'Photo',w:4,h:6,multi:1},note:{t:'Note',w:3,h:3,multi:1}};
-const WDESC={core:'The living figure',console:'Conversation',clock:'Local time',weather:'Live forecast',music:'Apple Music search & player',timers:'Countdowns',tasks:'To-do list',memory:'Things JARVIS remembers',fab:'Code & live builds',scan:'Ask about a photo or file',docscan:'Auto-crop documents into PDFs',gmail:'Your inbox',messages:'Write texts for Messages/WhatsApp',proto:'House Party, Stealth…',know:'About you, modes, files',diag:'System scan',model:'View a 3D scan or model',photo:'Crop, rotate, filter',note:'Sticky note'};
+const WDESC={live:'Identify items in your hand',core:'The living figure',console:'Conversation',clock:'Local time',weather:'Live forecast',music:'Apple Music search & player',timers:'Countdowns',tasks:'To-do list',memory:'Things JARVIS remembers',fab:'Code & live builds',scan:'Ask about a photo or file',docscan:'Auto-crop documents into PDFs',gmail:'Your inbox',messages:'Write texts for Messages/WhatsApp',proto:'House Party, Stealth…',know:'About you, modes, files',diag:'System scan',model:'View a 3D scan or model',photo:'Crop, rotate, filter',note:'Sticky note'};
 const DEF_LAYOUT=[['console',5,7],['clock',3,2],['weather',4,5],['music',4,5],['timers',3,4],['tasks',3,4],['fab',7,7],['proto',5,4],['docscan',5,7],['memory',3,4],['know',4,7]];
 let layout=store.get('layout',null);if(!Array.isArray(layout)||!layout.length)layout=DEF_LAYOUT.map(([type,w,h])=>({id:type,type,w,h,v:'grid'}));
 layout=layout.filter(it=>WT[it.type]&&it.type!=='core');layout.forEach(it=>{if(!it.v)it.v='grid'});
@@ -980,7 +1135,7 @@ function gridTile(){const cs=getComputedStyle(document.documentElement),c=cs.get
   if(st==='blueprint')b+=`<g stroke="${c}" stroke-opacity=".75" stroke-width="2"><path d="M0 0H8M0 0V8M192 0H200M200 0V8M0 192V200M0 200H8M192 200H200M200 192V200"/></g><circle cx="100" cy="100" r="1.3" fill="${c}" fill-opacity=".6"/>`;
   if(st==='dots')for(let x=0;x<200;x+=40)for(let y=0;y<200;y+=40)b+=`<circle cx="${x}" cy="${y}" r="1" fill="${c}" fill-opacity="${x%200||y%200?.18:.5}"/>`;
   space.style.backgroundImage=st==='none'?'none':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${b}</svg>`)}")`}
-function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);mountTab(v);document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
+function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);mountTab(v);if(v==='model')model3dMount();document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
 $('viewSeg').onclick=e=>{const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);b.scrollIntoView({inline:'nearest',block:'nearest'})}};
 function spaceCenter(Wd,Ht){const r=space.getBoundingClientRect();const n=layout.filter(x=>x.v==='space').length%6;return{x:Math.round(((r.width/2-SV.x)/SV.z-Wd/2+n*28)/10)*10,y:Math.round(((r.height*.45-SV.y)/SV.z-Ht/2+n*28)/10)*10}}
 function placeF(el,it){el.classList.add('f');el.style.gridColumn=el.style.gridRow='';el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=it.W+'px';el.style.height=it.H+'px';el.style.zIndex=it.zi||1}
@@ -1025,10 +1180,10 @@ assignInfo();
 
 /* ---------- floating neural core dock ---------- */
 const BD={x:null,y:null,w:340,h:420,min:false,...store.get('bdock',{})};const bdock=$('bdock');
-const BT=brainTarget($('bdCv'),()=>!BD.min&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
+const BT=brainTarget($('bdCv'),()=>!BD.min&&!BD.off&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
 function placeDock(){const vw=innerWidth,vh=innerHeight,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60;BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
   const x=BD.x==null?vw-BD.w-16:Math.max(4,Math.min(vw-BD.w-4,BD.x)),y=BD.y==null?top+14:Math.max(top+4,Math.min(vh-BD.h-4,BD.y));
-  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});document.documentElement.style.setProperty('--dockR',(!BD.min&&vw>900&&x>vw*.5)?(vw-x+12)+'px':'0px');bdock.hidden=BD.min;const o=$('bOrb');o.hidden=!BD.min;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
+  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});document.documentElement.style.setProperty('--dockR',(!BD.min&&!BD.off&&vw>900&&x>vw*.5)?(vw-x+12)+'px':'0px');bdock.hidden=BD.min||BD.off;const o=$('bOrb');o.hidden=!BD.min||BD.off;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
 const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);
 let BDD=null;
 $('bdh').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=bdock.getBoundingClientRect();BDD={m:'m',x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};try{$('bdh').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -1038,7 +1193,7 @@ const bdUp=()=>{if(BDD){BDD=null;saveDock()}};
 for(const el of[$('bdh'),$('bdR')]){el.addEventListener('pointermove',bdMove);el.addEventListener('pointerup',bdUp);el.addEventListener('pointercancel',bdUp)}
 function bzoom(f,px,py){const W=BT.w,H=BT.h;if(px==null&&f>1&&BT.PX&&BR.info?.length){let sx=0,sy=0,n=0;for(const o of BR.info){const i=o.i;if(BT.PX[i*3+2]<-.1)continue;const x=BT.PX[i*3],y=BT.PX[i*3+1];if(x<0||y<0||x>W||y>H)continue;sx+=x;sy+=y;n++}if(n){px=W/2+(sx/n-W/2)*.6;py=H/2+(sy/n-H/2)*.6}}px=px??W/2;py=py??H/2;const z=Math.max(.7,Math.min(7,BT.z*f)),k=z/BT.z;BT.panX=(px-W/2)-(px-W/2-BT.panX)*k;BT.panY=(py-H/2)-(py-H/2-BT.panY)*k;BT.z=z;if(z<=1.02){BT.panX*=.5;BT.panY*=.5}}
 function bReset(){BT.z=1;BT.panX=BT.panY=0;BR.yaw=-.35;BR.pitch=.12;$('bdPop').hidden=true}
-bdock.addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;sfx.blip();const a=b.dataset.bd;if(a==='in')bzoom(1.35);if(a==='out')bzoom(1/1.35);if(a==='reset')bReset();if(a==='min'){BD.min=true;placeDock();saveDock()}});
+bdock.addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;sfx.blip();const a=b.dataset.bd;if(a==='in')bzoom(1.35);if(a==='out')bzoom(1/1.35);if(a==='reset')bReset();if(a==='min'){BD.min=true;placeDock();saveDock()}if(a==='off')brainToggle(false);});
 $('bOrb').onclick=()=>{BD.min=false;placeDock();saveDock();sfx.power();brainBurst(80)};
 const BP=new Map();let bg=null;const bxy=e=>{const r=$('bdCv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 $('bdCv').addEventListener('pointerdown',e=>{const[x,y]=bxy(e);BP.set(e.pointerId,{x,y});try{$('bdCv').setPointerCapture(e.pointerId)}catch(_){}
@@ -1054,12 +1209,14 @@ function bInfoTap(x,y){const PX=BT.PX;if(!PX)return false;let best=null,bd=18*18
   const e=best.e,p=$('bdPop');p.hidden=false;p.innerHTML=`<b>${KTAG[e.k]||'NOTE'}</b><small>${new Date(e.t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small><p>${esc(e.x)}</p><div class="row">${e.k==='cmd'?'<button type="button" class="btn" data-np="again">Ask again</button>':''}<button type="button" class="btn" data-np="forget">Forget</button><button type="button" class="btn" data-np="close">Close</button></div>`;p._e=e;
   BR.N[best.i].h=1;for(let j=0;j<10;j++)fire(best.i,.05);sfx.chirp();return true}
 $('bdPop').onclick=e=>{const b=e.target.closest('[data-np]');if(!b)return;const p=$('bdPop'),en=p._e;p.hidden=true;if(b.dataset.np==='again')ask(en.x);if(b.dataset.np==='forget'){nlog=nlog.filter(x=>x!==en);store.set('nlog',nlog);assignInfo()}};
-setInterval(()=>{if(BD.min)return;$('bdStats').innerHTML=`<span><i class="lg b"></i>${BR.N.length.toLocaleString()} neurons</span><span><i class="lg w"></i>${BR.info.length} memories</span><span>${BR.P.length} signals</span><span>×${BT.z.toFixed(1)}${BT.z<1.6?' · zoom in to read':''}</span>`;$('bdMode').textContent=BR.mode?{speak:'SPEAKING',think:'PROCESSING',listen:'LISTENING',idle:'STANDBY'}[BR.mode]:'STANDBY'},400);
+setInterval(()=>{if(BD.min||BD.off)return;$('bdStats').innerHTML=`<span><i class="lg b"></i>${BR.N.length.toLocaleString()} neurons</span><span><i class="lg w"></i>${BR.info.length} memories</span><span>${BR.P.length} signals</span><span>×${BT.z.toFixed(1)}${BT.z<1.6?' · zoom in to read':''}</span>`;$('bdMode').textContent=BR.mode?{speak:'SPEAKING',think:'PROCESSING',listen:'LISTENING',idle:'STANDBY'}[BR.mode]:'STANDBY'},400);
 
 /* ---------- dedicated tabs: Console, Scan, Build, Apps ---------- */
-const VIEWS=['space','grid','console','scan','fab','apps'];
+const VIEWS=['space','grid','console','scan','fab','code','lab','journal','apps','model'];
+const TABNAME={space:'Space',grid:'Grid',console:'Console',scan:'Scan',fab:'Build',code:'Code',lab:'Lab',journal:'Journal',apps:'Apps',model:'3D'};
+$('viewSeg').innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v}">${TABNAME[v]}</button>`).join('');
 let WVIEW=store.get('wview',VIEW==='grid'?'grid':'space');
-const TABS={console:[['wb-console','tvc-console']],scan:[['wb-docscan','tvc-docscan'],['p-scan','tvc-scan']],fab:[['p-fab','tvc-fab']]};
+const TABS={console:[['wb-console','tvc-console']],scan:[['wb-live','tvc-live'],['wb-docscan','tvc-docscan'],['p-scan','tvc-scan']],fab:[['p-fab','tvc-fab']]};
 const APPS=[['gmail','Gmail','Inbox, summaries, drafts'],['messages','Messages','Write & send texts'],['weather','Weather','Live forecast'],['music','Music','Apple Music'],['timers','Timers','Countdowns'],['tasks','Tasks','To-do list'],['memory','Memory','What JARVIS remembers'],['clock','Clock','Local time'],['proto','Protocols','House Party, Stealth…'],['know','Knowledge','About you, modes, files'],['diag','Diagnostics','System scan']];
 let mounted=[],curApp=store.get('app','gmail');
 function homeOf(id){const it=layout.find(x=>WT[x.type]?.b===id);const w=it&&wEl(it.id);return w?w.querySelector('.wb'):$('park')}
@@ -1150,7 +1307,7 @@ MAKERS.model=(it,wb,el)=>{wb.style.padding='0';wb.innerHTML=`<div class="mv"><ca
       if(L==='GLTFLoader')obj=await new Promise((res,rej)=>new T.GLTFLoader().parse(buf,'',g=>res(g.scene),rej));
       else if(L==='OBJLoader')obj=new T.OBJLoader().parse(new TextDecoder().decode(buf));
       else{const geo=new T[L]().parse(buf);geo.computeVertexNormals?.();obj=geo.attributes.color?new T.Mesh(geo,new T.MeshStandardMaterial({vertexColors:true,roughness:.8})):new T.Mesh(geo,new T.MeshStandardMaterial({color:0xd8dee4,roughness:.6,metalness:.1}));if(L==='PLYLoader'&&!geo.index&&!geo.attributes.normal)obj=new T.Points(geo,new T.PointsMaterial({size:.01,vertexColors:!!geo.attributes.color}))}
-      if(dead)return;R?.stop();R=stage3(cv,obj);hint.textContent=name+' · drag to rotate, pinch or scroll to zoom';it.title=name;el.querySelector('.wh .t').textContent=name;saveLayout()}
+      if(dead)return;R?.stop();R=stage3(cv,obj);hint.textContent=name+' · drag to rotate, pinch or scroll to zoom';it.title=name;const tt=el.querySelector('.wh .t');if(tt)tt.textContent=name;saveLayout()}
     catch(e){hint.textContent='Could not open: '+(e.message||e)}}
   inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;idbSet('w.'+it.id,{blob:f,name:f.name});view(f,f.name)};
   idbGet('w.'+it.id).then(r=>{if(r?.blob)view(r.blob,r.name)})};
@@ -1164,7 +1321,8 @@ function stage3(cv,obj){const T=THREE,rn=new T.WebGLRenderer({canvas:cv,antialia
   cv.onpointermove=e=>{const p=pts.get(e.pointerId);if(!p)return;if(pts.size===1){ry+=(e.clientX-p.x)*.01;rx=Math.max(-1.5,Math.min(1.5,rx+(e.clientY-p.y)*.01))}else{const a=[...pts.values()];const d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y);if(pd)dist=Math.max(size*.2,Math.min(size*6,dist*pd/d));pd=d}p.x=e.clientX;p.y=e.clientY};
   cv.onpointerup=cv.onpointercancel=e=>{pts.delete(e.pointerId);pd=0};cv.onwheel=e=>{e.preventDefault();dist=Math.max(size*.2,Math.min(size*6,dist*(1+e.deltaY*.001)))};
   (function loop(){if(!run)return;requestAnimationFrame(loop);if(auto)ry+=.004;cam.position.set(Math.sin(ry)*Math.cos(rx)*dist,-Math.sin(rx)*dist,Math.cos(ry)*Math.cos(rx)*dist);cam.lookAt(0,0,0);rn.render(sc,cam)})();
-  return{stop(){run=false;ro.disconnect();rn.dispose()}}}
+  const api={stop(){run=false;ro.disconnect();rn.dispose()},rotate(dx,dy){auto=false;ry+=dx;rx=Math.max(-1.5,Math.min(1.5,rx+dy))},zoomBy(f){auto=false;dist=Math.max(size*.2,Math.min(size*6,dist*f))},zoomTo(d0,f){auto=false;dist=Math.max(size*.2,Math.min(size*6,d0*f))},getDist:()=>dist};cv._st=api;return api}
+const stageOf=el=>{const c=el?.closest?.('.mv')?.querySelector('canvas')||el?.querySelector?.('.mv canvas');return c?._st||null};
 
 /* ---------- photo editor widget ---------- */
 function imgFromBlob(b){return new Promise((res,rej)=>{const u=URL.createObjectURL(b),im=new Image();im.onload=()=>{res(im)};im.onerror=()=>rej(new Error('Unreadable image'));im.src=u})}
@@ -1289,6 +1447,214 @@ $('gmList').onclick=async e=>{const l=e.target.closest('[data-gm]');if(!l)return
 $('gmView').onclick=e=>{const b=e.target.closest('[data-gma]');if(!b)return;const r=$('gmView')._mail;if(b.dataset.gma==='close'){$('gmView').hidden=true;return}
   const att={text:`From: ${r.from}\nSubject: ${r.subject}\nDate: ${r.date}\n\n${r.body}`,name:'email'};ask(b.dataset.gma==='sum'?'Summarise this email in a few lines and tell me if it needs action.':'Draft a reply to this email and save it with gmail_draft. Show me the text.',att)};
 
+/* ---------- brain text helper (no chat history, optional image) ---------- */
+async function brainText(prompt,{blob,b64,max=600}={}){const b=pickBrain();
+  if(b==='claude'){if(blob&&canSee===false)throw new Error('Vision is not available in this session');const o={cache:false,modelTier:'quick'};if(blob)o.images=[blob];return(await sample([{role:'user',content:prompt}],o)).text}
+  if(b==='api'){const content=b64?[{type:'image',source:{type:'base64',media_type:'image/jpeg',data:b64}},{type:'text',text:prompt}]:prompt;
+    const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:max,messages:[{role:'user',content}]})});
+    const j=await r.json();if(!r.ok)throw new Error(j?.error?.message||'HTTP '+r.status);return j.content.filter(c=>c.type==='text').map(c=>c.text).join('')}
+  if(b==='local'&&!blob){const r=await LLM.eng.chat.completions.create({messages:[{role:'user',content:prompt}],max_tokens:Math.min(max,700),temperature:.5});return r.choices?.[0]?.message?.content||''}
+  throw new Error(blob?'Seeing images needs the Claude brain or an API key':'No brain connected')}
+
+/* ---------- Live Explain (shared camera · objects in your hand) ---------- */
+const LIVE={on:false,rear:false,det:null,loading:false,lastDet:0,tgt:null,prev:null,n:0,lastName:'',lastT:0,busy:false,hist:store.get('lvhist',[])};
+const COCO_SKIP=new Set(['person','dining table','bed','couch','chair','tv','refrigerator','oven','toilet','sink','bench']);
+async function liveDetLoad(){if(LIVE.det||LIVE.loading)return;LIVE.loading=true;try{if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}
+  LIVE.det=await H.mod.ObjectDetector.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',delegate:H.delegate||'GPU'},runningMode:'VIDEO',scoreThreshold:.3,maxResults:8})}
+  catch(e){LIVE.detErr=e.message||String(e)}LIVE.loading=false}
+async function liveStart(){if(VIEW!=='scan'){setView('scan')}scanSub('live');if(LIVE.on)return;LIVE.on=true;$('lvStart').textContent='Stop live view';$('lvStart').classList.remove('go');$('lvMsg').textContent='Starting camera…';
+  const ok=H.on?true:await handOn(false);if(!ok){LIVE.on=false;$('lvStart').textContent='Start live view';$('lvStart').classList.add('go');$('lvMsg').textContent=window.claude?'Camera blocked inside Claude — use your own app':'Camera unavailable';return}
+  $('lvVid').srcObject=H.stream;$('lvVid').play().catch(()=>{});$('lvView').classList.toggle('mir',!LIVE.rear);$('lvMsg').textContent='Hold an item up in your hand';sfx.power();liveDetLoad();
+  $('lvGest').textContent=H.armed?'Gestures are ON — close your fist twice to pause them while you show items':'Gestures paused — close your fist twice to turn them on'}
+function liveStop(quiet){LIVE.on=false;$('lvStart').textContent='Start live view';$('lvStart').classList.add('go');$('lvMsg').textContent='Camera off';const o=$('lvOv');o.getContext('2d').clearRect(0,0,o.width,o.height);if(!quiet&&!H.armed)handOff(true)}
+function handBox(p){let x0=1,y0=1,x1=0,y1=0;for(const q of p){x0=Math.min(x0,q.x);y0=Math.min(y0,q.y);x1=Math.max(x1,q.x);y1=Math.max(y1,q.y)}const w=x1-x0,h=y1-y0,e=Math.max(w,h)*.65;return{x0:x0-e,y0:y0-e,x1:x1+e,y1:y1+e}}
+function liveFrame(v,hands,now){if(!LIVE.on||now-LIVE.lastDet<110)return;LIVE.lastDet=now;const W=v.videoWidth,Hh=v.videoHeight;if(!W)return;
+  const hb=hands.map(handBox);let dets=[];if(LIVE.det){try{dets=(LIVE.det.detectForVideo(v,now).detections||[]).map(d=>({name:d.categories?.[0]?.categoryName||'object',score:d.categories?.[0]?.score||0,x0:d.boundingBox.originX/W,y0:d.boundingBox.originY/Hh,x1:(d.boundingBox.originX+d.boundingBox.width)/W,y1:(d.boundingBox.originY+d.boundingBox.height)/Hh}))}catch(e){}}
+  const inHand=dets.filter(d=>!COCO_SKIP.has(d.name)&&hb.some(b=>d.x0<b.x1&&d.x1>b.x0&&d.y0<b.y1&&d.y1>b.y0)&&(d.x1-d.x0)<.85).sort((a,b)=>b.score-a.score);
+  let t=inHand[0]||null;if(!t&&hb.length){const b=hb[0];t={name:'',score:0,x0:Math.max(0,b.x0),y0:Math.max(0,b.y0),x1:Math.min(1,b.x1),y1:Math.min(1,b.y1),hand:true}}LIVE.tgt=t;
+  const mv=t&&LIVE.prev?Math.hypot((t.x0+t.x1)/2-(LIVE.prev.x0+LIVE.prev.x1)/2,(t.y0+t.y1)/2-(LIVE.prev.y0+LIVE.prev.y1)/2):1;
+  LIVE.n=t&&mv<.03&&(t.name===(LIVE.prev?.name||''))?LIVE.n+1:0;LIVE.prev=t;
+  liveDraw(t,hb,dets);
+  $('lvMsg').textContent=!hands.length?'Hold an item up in your hand':t?.name?`Scanning: ${t.name} ${Math.round(t.score*100)}%`+(LIVE.n>3?' · hold still…':''):'Hand found · hold the item still';
+  if($('lvAuto').checked&&t&&LIVE.n>=9&&!LIVE.busy&&(t.name?t.name!==LIVE.lastName||now-LIVE.lastT>20000:now-LIVE.lastT>15000)){LIVE.n=0;liveExplain(false)}}
+function liveDraw(t,hb,dets){const o=$('lvOv'),v=$('lvVid'),r=o.getBoundingClientRect(),d=Math.min(2,devicePixelRatio||1);if(!r.width)return;o.width=r.width*d;o.height=r.height*d;const g=o.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);
+  const W=v.videoWidth||640,Hh=v.videoHeight||480,k=Math.min(r.width/W,r.height/Hh),w=W*k,h=Hh*k,X0=(r.width-w)/2,Y0=(r.height-h)/2,mir=!LIVE.rear;
+  const R=b=>{let x0=b.x0,x1=b.x1;if(mir){[x0,x1]=[1-b.x1,1-b.x0]}return[X0+x0*w,Y0+b.y0*h,(x1-x0)*w,(b.y1-b.y0)*h]};
+  const col=getComputedStyle(document.documentElement).getPropertyValue('--brain2').trim()||'#9fe6ff';
+  g.setLineDash([4,6]);g.strokeStyle='#ffffff55';g.lineWidth=1;for(const b of hb){const[x,y,ww,hh]=R(b);g.strokeRect(x,y,ww,hh)}g.setLineDash([]);
+  if(!t)return;const[x,y,ww,hh]=R(t),c=14;g.strokeStyle=col;g.lineWidth=2.5;g.beginPath();for(const[a,b2,sx,sy]of[[x,y,1,1],[x+ww,y,-1,1],[x,y+hh,1,-1],[x+ww,y+hh,-1,-1]]){g.moveTo(a,b2+sy*c);g.lineTo(a,b2);g.lineTo(a+sx*c,b2)}g.stroke();
+  const sl=(performance.now()/900%1);g.globalAlpha=.55;g.fillStyle=col;g.fillRect(x,y+sl*hh,ww,2);g.globalAlpha=.08;g.fillRect(x,y,ww,hh);g.globalAlpha=1;
+  const lab=LIVE.busy?'ANALYSING…':t.name?t.name.toUpperCase()+' '+Math.round(t.score*100)+'%':'ITEM IN HAND';g.font='600 12px "JetBrains Mono",monospace';const tw=g.measureText(lab).width;g.fillStyle='#000c';g.fillRect(x,y-22,tw+14,20);g.fillStyle=col;g.fillText(lab,x+7,y-8);
+  // mirror the box in the gesture camera window too
+  const pc=$('hcan'),pg=pc.getContext('2d');pg.strokeStyle=col;pg.lineWidth=4;pg.strokeRect(t.x0*pc.width,t.y0*pc.height,(t.x1-t.x0)*pc.width,(t.y1-t.y0)*pc.height)}
+async function liveExplain(manual){if(LIVE.busy)return;const v=$('lvVid').videoWidth?$('lvVid'):$('hvid');if(!H.on||!v.videoWidth){$('lvText').textContent='Start live view first.';return}
+  LIVE.busy=true;const t=LIVE.tgt,W=v.videoWidth,Hh=v.videoHeight;let b=t||{x0:0,y0:0,x1:1,y1:1};if(t?.name&&!t.hand){const e=.12;b={x0:Math.max(0,t.x0-e),y0:Math.max(0,t.y0-e),x1:Math.min(1,t.x1+e),y1:Math.min(1,t.y1+e)}}
+  const sw=(b.x1-b.x0)*W,sh=(b.y1-b.y0)*Hh,k=Math.min(1,768/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(32,Math.round(sw*k));c.height=Math.max(32,Math.round(sh*k));c.getContext('2d').drawImage(v,b.x0*W,b.y0*Hh,sw,sh,0,0,c.width,c.height);
+  const url=c.toDataURL('image/jpeg',.85),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));$('lvThumb').src=url;$('lvThumb').hidden=false;$('lvName').textContent=t?.name?`Looking at: ${t.name}…`:'Analysing…';$('lvText').textContent='';sfx.scan();brainBurst(60,'occipital');
+  let res;try{const hint=t?.name||'';const pr=`You are J.A.R.V.I.S. looking through the user's camera. The user is holding up an item${hint?` (on-device detector guess: "${hint}", which may be wrong)`:''}. Identify the item in their hand, ignoring the person and background. Reply ONLY with JSON: {"name":"short precise name","explain":"2-3 short sentences: what it is, what it is used for, and one useful or interesting fact"}. If you are not sure, say what it most likely is and that you are not certain.`;
+    if(pickBrain()==='local'||!pickBrain()){res=hint?{name:hint,explain:pickBrain()==='local'?(await brainText(`In two short sentences, explain what a ${hint} is and what it is used for.`,{max:150})).trim():'On-device guess. Connect a brain (Claude or an API key) for a full explanation.'}:{name:'Not sure',explain:'I need the Claude brain or an API key to identify this item. On-device detection only knows common objects.'}}
+    else{const txt=await brainText(pr,{blob,b64:url.split(',')[1],max:300}),m=txt.match(/\{[\s\S]*\}/);try{res=JSON.parse(m[0])}catch(e){res={name:hint||'Item',explain:txt.slice(0,320)}}}}
+  catch(e){res={name:t?.name||'Unavailable',explain:e.message}}
+  LIVE.busy=false;LIVE.lastName=t?.name||res.name;LIVE.lastT=performance.now();$('lvName').textContent=res.name;$('lvText').textContent=res.explain;
+  LIVE.hist.unshift({name:res.name,explain:res.explain,t:Date.now()});LIVE.hist=LIVE.hist.slice(0,15);store.set('lvhist',LIVE.hist);lvHistDraw();neuro('scan','Identified '+res.name);
+  if($('lvSpeak').checked)speak(`${res.name}. ${res.explain}`);subtitle(res.name+' — '+res.explain)}
+function lvHistDraw(){$('lvHist').innerHTML=LIVE.hist.map((h,i)=>`<li data-lh="${i}"><span><b style="color:#fff;font-weight:500">${esc(h.name)}</b><br><small style="color:var(--dim)">${esc(h.explain.slice(0,110))}</small></span></li>`).join('')||'<li class="empty">Identified items appear here.</li>'}
+lvHistDraw();$('lvHist').onclick=e=>{const l=e.target.closest('[data-lh]');if(!l)return;const h=LIVE.hist[+l.dataset.lh];$('lvName').textContent=h.name;$('lvText').textContent=h.explain};
+$('lvStart').onclick=()=>LIVE.on?liveStop():liveStart();$('lvAsk').onclick=()=>{if(!LIVE.on){liveStart().then(()=>setTimeout(()=>liveExplain(true),2500))}else liveExplain(true)};
+$('lvFlip').onclick=async()=>{LIVE.rear=!LIVE.rear;$('lvFlip').textContent=LIVE.rear?'Front camera':'Rear camera';if(H.on){await getCam();$('lvView').classList.toggle('mir',!LIVE.rear)}};
+function scanSub(s){store.set('scanSub',s);$('ss-live').hidden=s!=='live';$('ss-docs').hidden=s!=='live'?false:true;document.querySelectorAll('#scanSeg button').forEach(b=>b.classList.toggle('on',b.dataset.ss===s))}
+$('scanSeg').onclick=e=>{const b=e.target.closest('[data-ss]');if(b){scanSub(b.dataset.ss);sfx.blip()}};
+
+/* ---------- radial menu ---------- */
+const RITEMS=[['Live explain',()=>liveStart()],['Voice mode',()=>vmToggle(true)],['Spotlight',()=>spotToggle()],['Focus 25',()=>{addTimer(1500,'Focus 25');fx('FOCUS','25:00 ON THE CLOCK')}],['Music',()=>openApp('music')],['New note',()=>addW('note')],['Brain',()=>brainToggle()],['Scan doc',()=>{setView('scan');scanSub('docs')}]];
+let RAD=null;
+function radialOpen(x,y){x=Math.max(130,Math.min(innerWidth-130,x));y=Math.max(130,Math.min(innerHeight-130,y));const r=$('radial');r.style.left=x+'px';r.style.top=y+'px';
+  r.innerHTML='<div class="rdc">×</div>'+RITEMS.map(([n],i)=>{const a=i/RITEMS.length*6.283-1.571;return`<button type="button" class="rdi" data-ri="${i}" style="left:${Math.cos(a)*108}px;top:${Math.sin(a)*108}px">${esc(n)}</button>`}).join('');r.hidden=false;RAD={x,y,sel:-1};H.radial=RAD;sfx.whoosh()}
+function radialHover(x,y){if(!RAD)return;const dx=x-RAD.x,dy=y-RAD.y,d=Math.hypot(dx,dy);let s=-1;if(d>48){let a=Math.atan2(dy,dx)+1.571;if(a<0)a+=6.283;s=Math.round(a/(6.283/RITEMS.length))%RITEMS.length}if(s!==RAD.sel){RAD.sel=s;document.querySelectorAll('.rdi').forEach((b,i)=>b.classList.toggle('on',i===s));if(s>=0)sfx.tick()}}
+function radialPick(){const s=RAD?.sel;radialClose();if(s>=0){sfx.blip();RITEMS[s][1]()}}
+function radialClose(){$('radial').hidden=true;RAD=null;H.radial=null}
+$('radial').addEventListener('click',e=>{const b=e.target.closest('.rdi');if(b){RAD.sel=+b.dataset.ri;radialPick()}else radialClose()});
+$('radBtn').onclick=()=>radialOpen(innerWidth/2,innerHeight/2);
+let LP=null;const lpStart=e=>{if(e.target.closest('.w,.bdh,button'))return;LP={x:e.clientX,y:e.clientY,t:setTimeout(()=>{if(SD)SD=null;bg=null;radialOpen(LP.x,LP.y);LP.open=true},560)}};
+const lpMove=e=>{if(!LP)return;if(LP.open){radialHover(e.clientX,e.clientY);return}if(Math.hypot(e.clientX-LP.x,e.clientY-LP.y)>10){clearTimeout(LP.t);LP=null}};
+const lpEnd=()=>{if(!LP)return;clearTimeout(LP.t);if(LP.open&&RAD&&RAD.sel>=0)radialPick();LP=null};
+for(const el of[space,$('bdCv')]){el.addEventListener('pointerdown',lpStart);el.addEventListener('pointermove',lpMove);el.addEventListener('pointerup',lpEnd);el.addEventListener('pointercancel',()=>{if(LP){clearTimeout(LP.t);LP=null}})}
+
+/* ---------- focus spotlight ---------- */
+let SPOT=null,lastTap=null;document.addEventListener('pointerdown',e=>{const t=e.target.closest('.w,.tvp,.bdock');if(t)lastTap=t},true);
+function spotToggle(on){if(SPOT&&on!==true){SPOT.classList.remove('spot');document.body.classList.remove('spotOn');SPOT=null;zpill('SPOTLIGHT OFF');return}
+  const t=(H.on&&H.armed?document.elementFromPoint(H.x,H.y)?.closest('.w,.tvp,.bdock'):null)||lastTap||document.querySelector('.tabview.on .tvp')||document.querySelector('.w');if(!t)return;SPOT?.classList.remove('spot');SPOT=t;t.classList.add('spot');document.body.classList.add('spotOn');zpill('SPOTLIGHT · RADIAL OR THUMBS DOWN TO EXIT');sfx.whoosh()}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'){if(SPOT)spotToggle();radialClose();if(VM.on)vmToggle(false)}});
+
+/* ---------- brain panel on / off ---------- */
+function brainToggle(on){const show=on??(BD.off||BD.min);BD.off=!show;BD.min=false;placeDock();saveDock();zpill(show?'NEURAL CORE ON':'NEURAL CORE HIDDEN · + MENU TO RESTORE');if(show){sfx.power();brainBurst(80)}else sfx.down()}
+
+/* ---------- voice-only conversation mode ---------- */
+const VM={on:false,rec:null,listening:false};const VMT=brainTarget($('vmCv'),()=>VM.on,false);VMT.z=1.25;
+function vmToggle(on){on=on??!VM.on;VM.on=on;$('vmode').hidden=!on;$('vmBtn').classList.toggle('on',on);if(on){sfx.power();$('vmJ').textContent=lastReply?speakable(lastReply).slice(0,240):'';vmListen()}else{try{VM.rec?.abort()}catch(e){}VM.listening=false;sfx.down()}}
+function vmState(t){$('vmSt').textContent=t}
+function vmListen(){if(!VM.on||busy||speaking||VM.listening)return;
+  if(SR){try{const r=VM.rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;let fin='';
+      r.onstart=()=>{VM.listening=true;vmState('Listening…');document.body.classList.add('listen')};
+      r.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else im+=x[0].transcript}$('vmU').textContent=(fin+im)||'…'};
+      r.onerror=e=>{VM.listening=false;document.body.classList.remove('listen');if(/not-allowed|service-not-allowed/.test(e.error)){vmState('Microphone blocked here. Tap the mic and use keyboard dictation, or open your own JARVIS app.');VM.noMic=true}};
+      r.onend=()=>{VM.listening=false;document.body.classList.remove('listen');const q=fin.trim();if(!VM.on)return;if(!q){if(!VM.noMic)setTimeout(vmListen,400);else vmState('Tap the mic to talk');return}
+        if(/^(exit|stop|close)( voice mode)?$/i.test(q)){vmToggle(false);return}vmState('Thinking…');ask(q)};r.start();return}catch(e){}}
+  if(dict){vmState('Tap the mic to talk');return}vmState('Voice input is not available here — tap ✕ and type instead.')}
+$('vmMic').onclick=()=>{if(dict&&!SR){dBase='';dict.start().catch(()=>{});vmState('Listening…');return}VM.noMic=false;vmListen()};
+$('vmX').onclick=()=>vmToggle(false);$('vmBtn').onclick=()=>vmToggle();
+
+/* ---------- explain my screen (paste a screenshot) ---------- */
+async function pasteShot(blob){if(!blob)return;const f=new File([blob],'screenshot.png',{type:blob.type||'image/png'});att=await prepImage(f);$('shot').src=att.url;$('shot').hidden=false;$('dropMsg').hidden=true;$('drop').classList.add('loaded');setView('scan');scanSub('docs');sfx.power();zpill('SCREENSHOT LOADED')}
+$('scPaste').onclick=async()=>{try{const items=await navigator.clipboard.read();for(const it of items){const t=it.types.find(x=>x.startsWith('image/'));if(t){await pasteShot(await it.getType(t));return}}zpill('NO IMAGE ON CLIPBOARD')}catch(e){zpill('TAP THE BOX TO UPLOAD INSTEAD')}};
+document.addEventListener('paste',async e=>{const f=[...(e.clipboardData?.items||[])].find(i=>i.type.startsWith('image/'));if(f&&!e.target.closest?.('textarea,input')){e.preventDefault();await pasteShot(f.getAsFile())}});
+
+/* ---------- Code playground ---------- */
+const SNIPS0=[{name:'Drone thrust (Python)',lang:'py',code:'# Static thrust estimate for a small quad\nimport math\nkv, cells, prop_in, motors = 3800, 4, 3, 4\nV = cells * 3.7\nrpm = kv * V * 0.8\nn = rpm / 60\nD = prop_in * 0.0254\nT = 0.11 * 1.225 * n**2 * D**4          # newtons per motor\nprint(f"RPM: {rpm:,.0f}")\nprint(f"Thrust per motor: {T/9.81*1000:.0f} g")\nprint(f"Total thrust: {motors*T/9.81*1000:.0f} g")'},
+ {name:'FizzBuzz (JavaScript)',lang:'js',code:'for (let i = 1; i <= 20; i++) {\n  console.log(i % 15 === 0 ? "FizzBuzz" : i % 3 === 0 ? "Fizz" : i % 5 === 0 ? "Buzz" : i);\n}'},
+ {name:'Neon clock (HTML)',lang:'html',code:'<style>body{margin:0;height:100vh;display:grid;place-items:center;background:#000;color:#9fe6ff;font:700 18vw monospace;text-shadow:0 0 30px #2f62ff}</style>\n<div id="c"></div>\n<script>setInterval(()=>c.textContent=new Date().toLocaleTimeString([], {hour:"2-digit",minute:"2-digit",second:"2-digit"}),250)<\/script>'}];
+let snips=store.get('snips',null)||SNIPS0,cur=store.get('snipCur',0),pyo=null;
+const cdOut=(t,cls='')=>{const o=$('cdOut');o.insertAdjacentHTML('beforeend',`<span class="${cls}">${esc(t)}</span>\n`);o.scrollTop=1e9};
+function cdDraw(){$('cdSnip').innerHTML=snips.map((s,i)=>`<option value="${i}">${esc(s.name)}</option>`).join('');cur=Math.min(cur,snips.length-1);$('cdSnip').value=cur;$('cdEd').value=snips[cur].code;$('cdLang').value=snips[cur].lang}
+$('cdSnip').onchange=()=>{cur=+$('cdSnip').value;store.set('snipCur',cur);cdDraw()};
+$('cdLang').onchange=()=>{snips[cur].lang=$('cdLang').value;store.set('snips',snips)};
+let cdT;$('cdEd').oninput=()=>{snips[cur].code=$('cdEd').value;clearTimeout(cdT);cdT=setTimeout(()=>store.set('snips',snips),400)};
+$('cdEd').addEventListener('keydown',e=>{if(e.key==='Tab'){e.preventDefault();const t=e.target,s=t.selectionStart;t.setRangeText('  ',s,t.selectionEnd,'end')}});
+$('cdNew').onclick=()=>{snips.push({name:'Snippet '+(snips.length+1),lang:$('cdLang').value,code:''});cur=snips.length-1;store.set('snips',snips);cdDraw();$('cdEd').focus()};
+$('cdSave').onclick=()=>{const first=$('cdEd').value.split('\n')[0].replace(/^[#/<!\-\s]+/,'').slice(0,40);if(first)snips[cur].name=first;store.set('snips',snips);cdDraw();zpill('SAVED')};
+addEventListener('message',e=>{if(e.data?.cd)cdOut(e.data.a,e.data.t==='error'?'err':e.data.t==='warn'?'warn':'')});
+async function cdRun(){const code=$('cdEd').value,lang=$('cdLang').value;$('cdOut').textContent='';$('cdFrame').hidden=lang!=='html';$('cdOut').hidden=lang==='html';neuro('build','Ran '+(snips[cur]?.name||'code'));
+  if(lang==='html'){$('cdFrame').srcdoc=code;return}
+  if(lang==='js'){const safe=code.replace(/<\/script/gi,'<\\/script');$('cdFrame').srcdoc=`<script>const S=(t,a)=>parent.postMessage({cd:1,t,a:a.map(x=>{try{return typeof x==='object'?JSON.stringify(x,null,1):String(x)}catch(e){return String(x)}}).join(' ')},'*');['log','info','warn','error'].forEach(k=>{console[k]=(...a)=>S(k,a)});window.onerror=(m,s,l)=>{S('error',[m+' (line '+l+')'])};<\/script><script>${safe}<\/script><script>S('info',['— finished —'])<\/script>`;return}
+  try{if(!pyo){cdOut('Loading Python (first time only, ~10 MB)…','warn');await loadScript('https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');pyo=await loadPyodide({indexURL:'https://cdn.jsdelivr.net/pyodide/v0.26.4/full/'})}
+    pyo.setStdout({batched:s=>cdOut(s)});pyo.setStderr({batched:s=>cdOut(s,'err')});await pyo.runPythonAsync(code);cdOut('— finished —','warn')}catch(e){cdOut(String(e.message||e).split('\n').slice(-6).join('\n'),'err')}}
+$('cdRun').onclick=cdRun;
+$('cdAsk').onclick=()=>{const out=$('cdOut').textContent.slice(-2000);ask('Explain this code, point out bugs, and suggest improvements.'+(out?'\n\nOutput/errors:\n'+out:''),{text:$('cdEd').value,name:'code.'+$('cdLang').value})};
+function codeLoad(lang,code,run=true){setView('code');snips.push({name:'From JARVIS '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}),lang,code});cur=snips.length-1;store.set('snips',snips);cdDraw();if(run)cdRun();return{ok:true}}
+cdDraw();
+
+/* ---------- Lab: live simulators ---------- */
+const SIMS={
+ drone:{n:'Drone lift',P:[['m','All-up weight',50,1500,10,250,'g'],['kv','Motor KV',800,6000,100,3800,''],['c','Battery cells',1,6,1,4,'S'],['d','Prop size',2,7,.5,3,'in'],['mah','Battery',300,3000,50,650,'mAh'],['thr','Throttle',0,100,1,50,'%']],
+  init:()=>({y:0,v:0}),step(s,P,dt){const R=droneCalc(P),T=R.Ttot*(P.thr/100)**2*9.81/1000,W=P.m*9.81/1000;let a=(T-W)/(P.m/1000)-s.v*1.2;s.v+=a*dt;s.y+=s.v*dt;if(s.y<0){s.y=0;s.v=Math.max(0,s.v)}if(s.y>40){s.y=40;s.v=0}},
+  draw(g,W,H,s,P){const gy=H-40,py=gy-30-s.y/40*(gy-90);g.strokeStyle='#ffffff22';g.beginPath();g.moveTo(0,gy);g.lineTo(W,gy);g.stroke();const cx=W/2,sp=Date.now()/30*(P.thr/50);
+   g.strokeStyle=css('--brain2');g.lineWidth=3;g.beginPath();g.moveTo(cx-60,py);g.lineTo(cx+60,py);g.stroke();g.fillStyle=css('--brain');g.fillRect(cx-16,py-8,32,16);
+   for(const dx of[-60,60]){g.save();g.translate(cx+dx,py-8);g.scale(Math.cos(sp+dx),1);g.fillStyle=css('--brain2');g.globalAlpha=.6;g.fillRect(-28,-2,56,4);g.restore();g.globalAlpha=1}
+   if(P.thr>0){g.globalAlpha=.25;g.fillStyle=css('--brain');for(const dx of[-60,60])for(let i=0;i<6;i++)g.fillRect(cx+dx-20+Math.random()*40,py+4+i*10+Math.random()*6,2,6);g.globalAlpha=1}
+   g.fillStyle='#fff';g.font='12px monospace';g.fillText('Altitude '+s.y.toFixed(1)+' m',14,24)},
+  info(P){const R=droneCalc(P);return`<b>${(R.Ttot).toFixed(0)} g</b> max thrust · <b>${R.twr.toFixed(2)}</b> thrust-to-weight<br>Hover throttle ≈ <b>${Math.min(100,R.hover*100).toFixed(0)}%</b> · hover current ≈ <b>${R.Ih.toFixed(1)} A</b><br>Estimated hover time ≈ <b>${R.time.toFixed(1)} min</b>${R.twr<1.4?'<br><span class="err">Too heavy — TWR below 1.4 will struggle to fly.</span>':R.twr>6?'<br><span class="warn">Very high TWR — twitchy, may waste battery.</span>':''}<br><small>Simplified physics estimate (Ct 0.11, Cp 0.05). Real props vary ±30%.</small>`}},
+ proj:{n:'Projectile',P:[['v','Launch speed',1,80,1,25,'m/s'],['a','Angle',5,85,1,45,'°'],['g','Gravity',1.6,24.8,.1,9.8,'m/s²'],['k','Air drag',0,.1,.005,0,'']],
+  init:()=>({t:0,pts:[],x:0,y:0,vx:0,vy:0,run:false}),step(s,P,dt){if(!s.run){const r=P.a*Math.PI/180;Object.assign(s,{x:0,y:0,vx:P.v*Math.cos(r),vy:P.v*Math.sin(r),pts:[],run:true,t:0,mh:0})}
+   for(let i=0;i<4;i++){const h=dt/4,sp=Math.hypot(s.vx,s.vy);s.vx-=P.k*sp*s.vx*h;s.vy-=(P.g+P.k*sp*s.vy)*h;s.x+=s.vx*h;s.y+=s.vy*h;s.t+=h;s.mh=Math.max(s.mh,s.y)}s.pts.push([s.x,s.y]);if(s.y<0){s.land=s.x;s.tf=s.t;Object.assign(s,{run:false})}},
+  draw(g,W,H,s,P){const R=P.v*P.v/P.g*1.05,M=P.v*P.v/(2*P.g)*1.1,k=Math.min((W-40)/Math.max(1,R),(H-60)/Math.max(1,M));g.strokeStyle='#ffffff22';g.beginPath();g.moveTo(20,H-30);g.lineTo(W,H-30);g.stroke();
+   g.strokeStyle=css('--brain2');g.lineWidth=2;g.beginPath();s.pts.forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](20+x*k,H-30-Math.max(0,y)*k));g.stroke();const L=s.pts[s.pts.length-1];if(L){g.fillStyle='#fff';g.beginPath();g.arc(20+L[0]*k,H-30-Math.max(0,L[1])*k,5,0,7);g.fill()}},
+  info(P,s){const r=P.a*Math.PI/180,R=P.v*P.v*Math.sin(2*r)/P.g,Hm=(P.v*Math.sin(r))**2/(2*P.g),T=2*P.v*Math.sin(r)/P.g;return`No-drag range <b>${R.toFixed(1)} m</b> · max height <b>${Hm.toFixed(1)} m</b> · flight <b>${T.toFixed(2)} s</b>${s.land!=null?`<br>Simulated landing: <b>${s.land.toFixed(1)} m</b> after <b>${s.tf.toFixed(2)} s</b>`:''}<br><small>Range = v² sin 2θ / g</small>`}},
+ orbit:{n:'Orbit',P:[['M','Planet mass',.1,5,.1,1,'× Earth'],['r','Orbit radius',7000,40000,500,12000,'km'],['f','Launch speed',.5,1.45,.01,1,'× circular']],
+  init:()=>({}),step(s,P,dt){const GM=3.986e14*P.M,r0=P.r*1000;if(s.key!==JSON.stringify(P)){const vc=Math.sqrt(GM/r0);Object.assign(s,{key:JSON.stringify(P),x:r0,y:0,vx:0,vy:vc*P.f,tr:[],vc})}
+   const h=dt*400;for(let i=0;i<20;i++){const r=Math.hypot(s.x,s.y),a=-GM/(r*r*r);s.vx+=a*s.x*h/20;s.vy+=a*s.y*h/20;s.x+=s.vx*h/20;s.y+=s.vy*h/20}s.tr.push([s.x,s.y]);if(s.tr.length>900)s.tr.shift();s.crash=Math.hypot(s.x,s.y)<6371e3*Math.cbrt(P.M)},
+  draw(g,W,H,s,P){const k=Math.min(W,H)/2/(P.r*1000*2.2),cx=W/2,cy=H/2,pr=6371e3*Math.cbrt(P.M)*k;const gr=g.createRadialGradient(cx-pr/3,cy-pr/3,pr*.1,cx,cy,pr);gr.addColorStop(0,css('--brain2'));gr.addColorStop(1,css('--brain'));g.fillStyle=gr;g.beginPath();g.arc(cx,cy,pr,0,7);g.fill();
+   g.strokeStyle='#ffffff55';g.lineWidth=1;g.beginPath();(s.tr||[]).forEach(([x,y],i)=>g[i?'lineTo':'moveTo'](cx+x*k,cy-y*k));g.stroke();if(s.x!=null){g.fillStyle='#fff';g.beginPath();g.arc(cx+s.x*k,cy-s.y*k,4,0,7);g.fill()}},
+  info(P,s){const GM=3.986e14*P.M,r=P.r*1000,vc=Math.sqrt(GM/r),ve=vc*Math.SQRT2,T=2*Math.PI*Math.sqrt(r**3/GM);return`Circular speed <b>${(vc/1000).toFixed(2)} km/s</b> · escape speed <b>${(ve/1000).toFixed(2)} km/s</b><br>Circular period <b>${(T/3600).toFixed(2)} h</b>${P.f>=1.414?'<br><span class="warn">Above escape speed — it will leave orbit.</span>':''}${s.crash?'<br><span class="err">Crashed into the planet.</span>':''}<br><small>v = √(GM/r), T = 2π√(r³/GM)</small>`}},
+ pend:{n:'Pendulum',P:[['L','Length',.1,5,.05,1,'m'],['a','Start angle',5,170,1,40,'°'],['g','Gravity',1.6,24.8,.1,9.8,'m/s²'],['b','Damping',0,.5,.01,.02,'']],
+  init:()=>({}),step(s,P,dt){if(s.key!==JSON.stringify([P.L,P.a,P.g])){Object.assign(s,{key:JSON.stringify([P.L,P.a,P.g]),th:P.a*Math.PI/180,w:0,t:0})}for(let i=0;i<8;i++){const h=dt/8;s.w+=(-P.g/P.L*Math.sin(s.th)-P.b*s.w)*h;s.th+=s.w*h}s.t+=dt},
+  draw(g,W,H,s,P){const cx=W/2,cy=40,k=(H-100)/5.2,x=cx+Math.sin(s.th)*P.L*k,y=cy+Math.cos(s.th)*P.L*k;g.strokeStyle='#ffffffaa';g.lineWidth=2;g.beginPath();g.moveTo(cx,cy);g.lineTo(x,y);g.stroke();g.fillStyle=css('--brain2');g.beginPath();g.arc(x,y,14,0,7);g.fill();g.fillStyle='#fff';g.fillRect(cx-30,cy-3,60,3)},
+  info(P,s){const T=2*Math.PI*Math.sqrt(P.L/P.g);return`Small-angle period <b>${T.toFixed(2)} s</b> · angle now <b>${(s.th*180/Math.PI||0).toFixed(0)}°</b><br><small>T = 2π√(L/g); large angles swing a bit slower.</small>`}}};
+function droneCalc(P){const V=P.c*3.7,rpm=P.kv*V*.8,n=rpm/60,D=P.d*.0254,T=.11*1.225*n*n*D**4,Pw=.05*1.225*n**3*D**5,Ttot=4*T/9.81*1000,twr=Ttot/P.m,hover=Math.sqrt(Math.min(1,1/twr)),Ph=4*Pw*Math.pow(Math.min(1,1/twr),1.5)/.75,Ih=Ph/V,time=(P.mah/1000*V*.8)/Math.max(1,Ph)*60;return{Ttot,twr,hover,Ih,time}}
+const css=k=>getComputedStyle(document.documentElement).getPropertyValue(k).trim()||'#9fe6ff';
+let SIM='drone',LBP={},LBS={};
+function labDraw(){const s=SIMS[SIM];$('labNav').innerHTML=Object.entries(SIMS).map(([k,v])=>`<button type="button" class="chip${k===SIM?' on':''}" data-sim="${k}">${esc(v.n)}</button>`).join('');
+  LBP=store.get('sim.'+SIM,null)||Object.fromEntries(s.P.map(p=>[p[0],p[5]]));LBS=s.init();
+  $('labCtl').innerHTML=s.P.map(([id,l,mn,mx,st])=>`<label class="sl"><span>${esc(l)}</span><input type="range" data-sp="${id}" min="${mn}" max="${mx}" step="${st}" value="${LBP[id]}"><em id="sv-${id}">${LBP[id]} ${esc(s.P.find(p=>p[0]===id)[6])}</em></label>`).join('')+`<button type="button" class="btn" id="labReset">Restart</button>`;$('labReset').onclick=()=>{LBS=SIMS[SIM].init()}}
+$('labNav').onclick=e=>{const b=e.target.closest('[data-sim]');if(b){SIM=b.dataset.sim;labDraw();sfx.blip()}};
+$('labCtl').addEventListener('input',e=>{const id=e.target.dataset.sp;if(!id)return;LBP[id]=+e.target.value;$('sv-'+id).textContent=LBP[id]+' '+SIMS[SIM].P.find(p=>p[0]===id)[6];store.set('sim.'+SIM,LBP);if(SIM==='proj')LBS.run=false});
+let labT=0;(function labLoop(ts){requestAnimationFrame(labLoop);if(VIEW!=='lab')return;const c=$('labCv'),r=c.getBoundingClientRect();if(!r.width)return;const d=Math.min(2,devicePixelRatio||1);if(c.width!==Math.round(r.width*d)){c.width=r.width*d;c.height=r.height*d}
+  const g=c.getContext('2d');g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,r.width,r.height);const dt=Math.min(.05,(ts-(labT||ts))/1000);labT=ts;const s=SIMS[SIM];try{s.step(LBS,LBP,dt);s.draw(g,r.width,r.height,LBS,LBP);if(Math.round(ts/250)!==labLoop.k){labLoop.k=Math.round(ts/250);$('labInfo').innerHTML=s.info(LBP,LBS)}}catch(e){}})(0);
+labDraw();
+
+/* ---------- Journal ---------- */
+let jn=store.get('journal',[]),jcur=null;
+const jSave=()=>store.set('journal',jn);
+function jDraw(){const q=$('jnSearch').value.trim().toLowerCase(),L=jn.filter(e=>!q||(e.title+e.text).toLowerCase().includes(q)).sort((a,b)=>b.date-a.date);
+  $('jnList').innerHTML=L.map(e=>`<li data-jn="${e.id}" class="${e.id===jcur?'on':''}"><span><b style="color:#fff;font-weight:500">${esc(e.mood?.split(' ')[0]||'')} ${esc(e.title||'Untitled')}</b><br><small style="color:var(--dim)">${new Date(e.date).toLocaleDateString([],{weekday:'short',day:'numeric',month:'short'})} · ${esc((e.text||'').slice(0,70))}</small></span></li>`).join('')||'<li class="empty">No entries yet. Write one, or let JARVIS draft today from what you did.</li>';
+  const e=jn.find(x=>x.id===jcur);$('jnTitle').value=e?.title||'';$('jnText').value=e?.text||'';$('jnMood').value=e?.mood||'🙂 Good';$('jnInfo').textContent=e?'Saved '+new Date(e.date).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'}):''}
+function jNew(title,text,mood){const e={id:Date.now(),date:Date.now(),title:title||new Date().toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'}),text:text||'',mood:mood||'🙂 Good'};jn.push(e);jcur=e.id;jSave();jDraw();neuro('mem','Journal: '+e.title);return e}
+$('jnNew').onclick=()=>{jNew();$('jnText').focus()};$('jnSearch').oninput=jDraw;
+$('jnList').onclick=e=>{const l=e.target.closest('[data-jn]');if(l){jcur=+l.dataset.jn;jDraw()}};
+let jT;const jEdit=()=>{let e=jn.find(x=>x.id===jcur);if(!e)e=jNew();e.title=$('jnTitle').value;e.text=$('jnText').value;e.mood=$('jnMood').value;clearTimeout(jT);jT=setTimeout(()=>{jSave();jDraw()},500)};
+$('jnTitle').oninput=$('jnText').oninput=$('jnMood').onchange=jEdit;
+$('jnDel').onclick=async()=>{if(!jcur||!await confirmBox('Delete this journal entry?'))return;jn=jn.filter(x=>x.id!==jcur);jcur=null;jSave();jDraw()};
+async function jAuto(){const d0=new Date();d0.setHours(0,0,0,0);const ev=nlog.filter(e=>e.t>=d0.getTime()).map(e=>`${new Date(e.t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})} ${KTAG[e.k]||e.k}: ${e.x}`);
+  $('jnAuto').textContent='Writing…';let text;try{text=pickBrain()?await brainText(`Write a short personal journal entry (first person, as the user, warm and honest, 120-200 words) about their day, based only on these app events. Don't invent events; you may reflect on them. Events:\n${ev.join('\n')||'(no events recorded today)'}`,{max:500}):null}catch(e){text=null}
+  if(!text)text='Today in JARVIS:\n'+(ev.map(x=>'• '+x).join('\n')||'• Nothing recorded yet.');jNew(null,text.trim());$('jnAuto').textContent='Write today with JARVIS';setView('journal');return{ok:true}}
+$('jnAuto').onclick=jAuto;
+$('jnWeek').onclick=async()=>{const wk=jn.filter(e=>Date.now()-e.date<7*864e5);if(!wk.length){zpill('NO ENTRIES THIS WEEK');return}$('jnWeek').textContent='Summarising…';
+  let t;try{t=await brainText('Summarise this week from these journal entries in 5 bullet points, then one encouraging line:\n\n'+wk.map(e=>`${new Date(e.date).toDateString()} (${e.mood}): ${e.text}`).join('\n\n'),{max:500})}catch(e){t=wk.map(e=>'• '+e.title+': '+e.text.slice(0,80)).join('\n')}
+  jNew('Week summary · '+new Date().toLocaleDateString([],{day:'numeric',month:'short'}),t.trim(),'🙂 Good');$('jnWeek').textContent='Weekly summary'};
+jDraw();
+
+/* ---------- 3D tab ---------- */
+let M3D=null;function model3dMount(){if(M3D)return;M3D={id:'tab3d',type:'model',v:'tab'};MAKERS.model(M3D,$('tvc-model'),$('tv-model'))}
+
+/* ---------- glue: snippets, lab, brain toggle, gesture settings ---------- */
+$('cdDel').onclick=async()=>{if(snips.length<2){zpill('KEEP AT LEAST ONE SNIPPET');return}if(!await confirmBox('Delete the snippet "'+snips[cur].name+'"?'))return;snips.splice(cur,1);cur=Math.max(0,cur-1);store.set('snips',snips);store.set('snipCur',cur);cdDraw()};
+function labSet(sim,params){setView('lab');SIM=SIMS[sim]?sim:'drone';if(params&&typeof params==='object'){const base=store.get('sim.'+SIM,null)||Object.fromEntries(SIMS[SIM].P.map(p=>[p[0],p[5]]));for(const[k,v]of Object.entries(params)){const d=SIMS[SIM].P.find(p=>p[0]===k);if(d&&isFinite(+v))base[k]=Math.max(d[2],Math.min(d[3],+v))}store.set('sim.'+SIM,base)}labDraw();
+  return{ok:true,settings:LBP,readout:SIMS[SIM].info(LBP,LBS).replace(/<br>/g,'\n').replace(/<[^>]+>/g,'')}}
+$('labAsk').onclick=()=>{const s=SIMS[SIM];ask(`In my ${s.n} simulator I have: ${s.P.map(p=>p[1]+' = '+LBP[p[0]]+(p[6]?' '+p[6]:'')).join(', ')}. The readout says: ${$('labInfo').innerText.replace(/\s+/g,' ')}. Explain what is happening and how I could improve it.`)};
+const wBrainLbl=()=>{$('wBrain').textContent=BD.off?'Show neural core':'Remove neural core'};
+$('wBrain').onclick=()=>{brainToggle();wBrainLbl()};$('addW').addEventListener('click',wBrainLbl);
+$('gHand').value=cfg.gHand||'auto';$('gHand').onchange=()=>{cfg.gHand=$('gHand').value;store.set('cfg',cfg);zpill(cfg.gHand==='left'?'LEFT-HAND MODE':cfg.gHand==='right'?'RIGHT HAND':'AUTO HAND')};
+const gSm=()=>{const s=cfg.gSmooth??50,mc=1.6-s/100*1.4;H.fx.mc=H.fy.mc=mc;H.fx.b=H.fy.b=.006+(100-s)/100*.016;$('gSmoothV').textContent=s<25?'Fast':s<60?'Balanced':s<85?'Smooth':'Ultra smooth'};
+$('gSmooth').value=cfg.gSmooth??50;$('gSmooth').oninput=()=>{cfg.gSmooth=+$('gSmooth').value;store.set('cfg',cfg);gSm()};gSm();
+const showGuide=()=>{const el=$('hguide');el.hidden=false;el.dataset.g='';gGuide(H.on&&!H.armed?'paused':H.g)};
+$('gTrain').onclick=()=>{$('sheet').hidden=true;trainStart()};
+$('gGuideBtn').onclick=async()=>{$('sheet').hidden=true;if(!H.on)await handOn(true);showGuide()};
+$('gResetT').onclick=()=>{delete cfg.gPinch;delete cfg.gExt;store.set('cfg',cfg);zpill('GESTURE TUNING RESET')};
+
+const LOCAL_TOOLS=['get_weather','wikipedia','play_music','music_control','set_timer','add_task','complete_task','remember','open_tab','add_widget','run_protocol','calculate','get_datetime','live_explain','code_playground','journal_today','run_simulation','voice_mode','spotlight','toggle_brain','gestures','compose_message','save_knowledge'];
+const toolHint=()=>LOCAL_TOOLS.map(n=>{const t=tools.find(x=>x.name===n);if(!t)return'';const ps=t.inputSchema?.properties||{};return`${n}(${Object.entries(ps).map(([k,v])=>k+(v.enum?':'+v.enum.join('|'):'')).join(', ')}) — ${t.description.split('. ')[0].slice(0,90)}`}).filter(Boolean).join('\n');
+const parseActions=txt=>{const acts=[];const clean=txt.replace(/```(?:json)?\s*(ACTION:[^`]*)```/gi,'$1').replace(/^\s*ACTION:\s*(\{.*\})\s*$/gmi,(m,j)=>{try{const o=JSON.parse(j);if(o&&o.tool)acts.push(o)}catch(e){}return''}).trim();return{acts,clean}};
+async function runActions(acts){const res=[];for(const a of acts.slice(0,4)){if(!LOCAL_TOOLS.includes(a.tool)){res.push({tool:a.tool,error:'not allowed offline'});continue}const t=tools.find(x=>x.name===a.tool);try{res.push({tool:a.tool,result:await t.execute(a.args||{})})}catch(e){res.push({tool:a.tool,error:String(e.message||e)})}}return res}
+
 /* ---------- tools ---------- */
 const tools=[
  {name:'render',description:'Build and display a live, runnable creation in the Fabrication Bay: web page, app, game, 3D model (three.js), simulation, chart, diagram or animation. Pass ONE complete self-contained HTML document.',inputSchema:{type:'object',properties:{title:{type:'string'},html:{type:'string'}},required:['title','html']},execute:({title,html})=>{setFab({title,lang:'html',code:html});return{ok:true,displayed:true}}},
@@ -1313,14 +1679,22 @@ const tools=[
  {name:'music_search',description:'Search Apple Music songs and return matches (title, artist, album, year, link) without playing.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>musicSearch(query,8).then(r=>r.map(({preview,art,...x})=>x))},
  {name:'music_control',description:'Control the Apple Music preview player.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['pause','resume','stop']}},required:['action']},execute:({action})=>{if(action==='pause')pv.pause();else if(action==='resume')pv.play().catch(()=>{});else{pv.pause();pvTrack=null;drawAm()}return{ok:true}}},
  {name:'add_widget',description:'Open or focus a widget on the user\'s grid screen.',inputSchema:{type:'object',properties:{type:{type:'string',enum:Object.keys(WT)}},required:['type']},execute:({type})=>{addW(type,0);return{ok:true}}},
- {name:'open_tab',description:'Switch the main screen tab: space (free canvas), grid (widget grid), console (chat), scan (document scanner + vision), fab (build/fabrication bay), apps (Gmail, Messages, Weather, Music, Timers, Tasks...).',inputSchema:{type:'object',properties:{tab:{type:'string',enum:['space','grid','console','scan','fab','apps']},app:{type:'string',description:'when tab=apps: gmail, messages, weather, music, timers, tasks, memory, clock, proto, know, diag'}},required:['tab']},execute:({tab,app})=>{if(tab==='apps'&&app)openApp(app);else setView(tab);return{ok:true}}},
+ {name:'open_tab',description:'Switch the main screen tab: space (free canvas), grid (widget grid), console (chat), scan (Live explain camera + document scanner + vision), fab (build/fabrication bay), code (code playground), lab (live physics simulators), journal (personal journal), apps (Gmail, Messages, Weather, Music, Timers, Tasks...), model (3D model viewer).',inputSchema:{type:'object',properties:{tab:{type:'string',enum:['space','grid','console','scan','fab','code','lab','journal','apps','model']},app:{type:'string',description:'when tab=apps: gmail, messages, weather, music, timers, tasks, memory, clock, proto, know, diag'}},required:['tab']},execute:({tab,app})=>{if(tab==='apps'&&app)openApp(app);else setView(tab);return{ok:true}}},
  {name:'compose_message',description:'Put a text message into the Messages app, ready for the user to send via Messages or WhatsApp. JARVIS cannot send or read texts itself.',inputSchema:{type:'object',properties:{to:{type:'string',description:'phone number with country code, optional'},body:{type:'string'}},required:['body']},execute:({to,body})=>composeMessage(to,body)},
  {name:'gmail_search',description:'Search the user\'s Gmail (Gmail search syntax, e.g. "is:unread", "from:school newer_than:7d"). Returns id, from, subject, date, snippet.',inputSchema:{type:'object',properties:{query:{type:'string'},max:{type:'number'}}},execute:({query,max})=>gmSearch(query||'in:inbox',max||10)},
  {name:'gmail_read',description:'Read one Gmail message in full by id.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:({id})=>gmRead(id)},
  {name:'gmail_draft',description:'Save an email as a Gmail draft (safe default).',inputSchema:{type:'object',properties:{to:{type:'string'},subject:{type:'string'},body:{type:'string'}},required:['to','subject','body']},execute:({to,subject,body})=>gmDraft(to,subject,body)},
  {name:'gmail_send',description:'Send an email. The app shows the user a confirmation first. Only use when the user clearly asked to send.',inputSchema:{type:'object',properties:{to:{type:'string'},subject:{type:'string'},body:{type:'string'}},required:['to','subject','body']},execute:({to,subject,body})=>gmSend(to,subject,body)},
  {name:'save_knowledge',description:'Save a note, spec, summary or reference into the user\'s Knowledge Core project files so it is remembered long-term. Use when the user says save this, add to my notes/knowledge, etc.',inputSchema:{type:'object',properties:{title:{type:'string'},text:{type:'string'}},required:['title','text']},execute:({title,text})=>{kb.files.unshift({id:Date.now(),title,text,pin:false});saveKB();return{ok:true}}},
- {name:'forget',description:'Delete a stored memory by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{notes.splice(index,1);renderNotes();return{ok:true}}}
+ {name:'forget',description:'Delete a stored memory by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{notes.splice(index,1);renderNotes();return{ok:true}}},
+ {name:'live_explain',description:'Open the camera Live Explain view and identify the item the user is holding in their hand. Use for "what is this", "what am I holding", "scan this".',inputSchema:{type:'object',properties:{}},execute:async()=>{await liveStart();if(!LIVE.on)return{error:'The camera is not available here (it only works in the user\'s own JARVIS app, not inside Claude).'};setTimeout(()=>liveExplain(true),2200);return{ok:true,note:'Camera opened; the identification appears on screen and is spoken. Just tell the user to hold the item still.'}}},
+ {name:'code_playground',description:'Put code into the Code tab and run it. lang js, py (Python) or html. Use when the user wants to run, test or try a short program.',inputSchema:{type:'object',properties:{lang:{type:'string',enum:['js','py','html']},code:{type:'string'},run:{type:'boolean'}},required:['lang','code']},execute:({lang,code,run})=>codeLoad(lang,code,run!==false)},
+ {name:'journal_today',description:'Write today\'s personal journal entry from what the user did in the app (no text), or save a journal entry with the given text.',inputSchema:{type:'object',properties:{title:{type:'string'},text:{type:'string'},mood:{type:'string',enum:['😄 Great','🙂 Good','😐 Okay','😕 Low','😫 Rough']}}},execute:async({title,text,mood})=>{if(text){jNew(title,text,mood);setView('journal');return{ok:true}}return jAuto()}},
+ {name:'run_simulation',description:'Open the Lab tab live simulator and optionally set parameters. sim: drone (params m grams, kv, c battery cells, d prop inches, mah, thr throttle %), proj (v m/s, a degrees, g, k drag), orbit (M Earth masses, r km, f × circular speed), pend (L m, a degrees, g, b damping). Returns the readout.',inputSchema:{type:'object',properties:{sim:{type:'string',enum:['drone','proj','orbit','pend']},params:{type:'object'}},required:['sim']},execute:({sim,params})=>labSet(sim,params)},
+ {name:'voice_mode',description:'Turn the full-screen voice-only conversation mode on or off.',inputSchema:{type:'object',properties:{on:{type:'boolean'}}},execute:({on})=>{vmToggle(on!==false);return{ok:true}}},
+ {name:'spotlight',description:'Focus spotlight: dim everything except the panel in use, or turn it off.',inputSchema:{type:'object',properties:{on:{type:'boolean'}}},execute:({on})=>{if(on===false){if(SPOT)spotToggle()}else spotToggle(true);return{ok:true}}},
+ {name:'toggle_brain',description:'Show or remove the floating neural core (3D brain) panel.',inputSchema:{type:'object',properties:{show:{type:'boolean'}}},execute:({show})=>{brainToggle(show);return{ok:true,showing:!BD.off}}},
+ {name:'gestures',description:'Hand gesture control: on, off, pause (camera stays on for Live explain), guide (show gesture list) or train (tune to the user\'s hand).',inputSchema:{type:'object',properties:{action:{type:'string',enum:['on','off','pause','guide','train']}},required:['action']},execute:async({action})=>{if(action==='off'){handOff(true);return{ok:true}}if(action==='train'){trainStart();return{ok:true}}if(!H.on&&!await handOn(action!=='pause'))return{error:'Camera unavailable here'};if(action==='pause')setArmed(false);if(action==='on')setArmed(true);if(action==='guide')showGuide();return{ok:true}}}
 ];
 const TRAITS=[
  {id:'humor',name:'Humour',lv:['Off — strictly professional','Bone-dry, very rare','Dry wit now and then','Witty and playful','Full banter, quips galore'],
@@ -1347,7 +1721,7 @@ Replies are shown on screen AND read aloud. Use light markdown only when it genu
 ${PERSONA()}
 You can do everything a top AI can: answer questions, teach, explain, maths, physics and engineering, write and edit text, translate, brainstorm, plan, summarise files, analyse images.
 ENGINEERING: when asked to build, code, design, visualise, simulate, model or render something that can run in a browser (app, game, 3D model, physics sim, chart, diagram, drone or vehicle visual, HUD widget), call render with ONE complete self-contained HTML document: polished, dark holographic styling unless asked otherwise, responsive, touch-friendly for iPad. Libraries ONLY from https://cdnjs.cloudflare.com, e.g. three.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js (global THREE; write your own orbit controls with pointer events). No external images, fonts or network requests; draw everything in code. For other languages call show_code. To change or debug the current build, call get_current_code first, then render the full updated document. After a tool, say in one or two sentences what you did.
-SCREEN: tabs are Space (free canvas with floating widgets), Grid, Console, Scan, Build (fabrication) and Apps (Gmail, Messages, Weather, Music, Timers, Tasks, Memory…); current tab: ${VIEW}. Use open_tab to switch. Widgets on Space/Grid: ${layout.map(x=>x.type).join(', ')}. Use add_widget to bring up the right one when it helps (music, weather, docscan for scanning documents into PDFs, photo, model for 3D files, gmail, note).
+SCREEN: tabs are Space (free canvas with floating widgets), Grid, Console, Scan (Live explain camera for items in the user's hand + document scanner), Build (fabrication), Code (playground: JS/Python/HTML), Lab (live simulators: drone lift, projectile, orbit, pendulum), Journal, Apps (Gmail, Messages, Weather, Music, Timers, Tasks, Memory…) and 3D (model viewer); the floating neural core can be removed or restored with toggle_brain. Voice-only mode: voice_mode. Neural core is ${BD.off?'removed':'showing'}; current tab: ${VIEW}. Use open_tab to switch. Widgets on Space/Grid: ${layout.map(x=>x.type).join(', ')}. Use add_widget to bring up the right one when it helps (music, weather, docscan for scanning documents into PDFs, photo, model for 3D files, gmail, note).
 GMAIL: ${gmReady()?'connected; use gmail_search and gmail_read; prefer gmail_draft; only gmail_send when clearly asked (the app confirms with the user).':'not connected; if asked about email, tell the user to tap Connect in the Gmail widget (setup is in settings).'}
 PROTOCOLS: when the user says "initiate/engage/activate ... protocol" (house party, stealth, focus, silent running, diagnostics, clean slate), call run_protocol. Use the other tools for timers, tasks, memory, time and panels.
 Stored memories: ${notes.length?notes.map((n,i)=>i+'. '+n).join(' | '):'none'}
@@ -1438,7 +1812,7 @@ function KNOW(q,cap){const parts=[];const mode=allModes().find(m=>m.id===kb.mode
 
 /* ---------- offline brain (WebLLM, runs on-device) ---------- */
 const WL='https://cdn.jsdelivr.net/npm/@mlc-ai/web-llm@0.2.88/+esm';
-const LM_PREF=[{id:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',n:'Swift: Qwen 2.5 1.5B (about 1 GB)'},{id:'Llama-3.2-3B-Instruct-q4f16_1-MLC',n:'Balanced: Llama 3.2 3B (about 2 GB)'},{id:'Qwen2.5-3B-Instruct-q4f16_1-MLC',n:'Smart: Qwen 2.5 3B (about 2 GB)'},{id:'Llama-3.2-1B-Instruct-q4f16_1-MLC',n:'Tiny: Llama 3.2 1B (under 1 GB)'},{id:'Phi-3.5-mini-instruct-q4f16_1-MLC',n:'Max: Phi 3.5 mini (about 2.5 GB, needs lots of memory)'}];
+const LM_PREF=[{id:'Qwen2.5-1.5B-Instruct-q4f16_1-MLC',n:'Swift: Qwen 2.5 1.5B (about 1 GB)'},{id:'Llama-3.2-3B-Instruct-q4f16_1-MLC',n:'Balanced: Llama 3.2 3B (about 2 GB)'},{id:'Qwen2.5-3B-Instruct-q4f16_1-MLC',n:'Smart: Qwen 2.5 3B (about 2 GB)'},{id:'Llama-3.2-1B-Instruct-q4f16_1-MLC',n:'Tiny: Llama 3.2 1B (under 1 GB)'},{id:'Phi-3.5-mini-instruct-q4f16_1-MLC',n:'Max: Phi 3.5 mini (about 2.5 GB, needs lots of memory)'},{id:'Llama-3.1-8B-Instruct-q4f16_1-MLC',n:'Knowledge max: Llama 3.1 8B (about 5 GB · iPad Pro with 16 GB memory only)'}];
 const LLM={lib:null,eng:null,id:null,ready:false,loading:false,pct:0};
 $('lmSel').innerHTML=LM_PREF.map(m=>`<option value="${m.id}">${m.n}</option>`).join('');
 const lmInfo=(t,c)=>{$('lmInfo').textContent=t;$('lmInfo').style.color=c||''};
@@ -1468,13 +1842,27 @@ const SYS_LOCAL=()=>`You are ${P().name}, a personal AI assistant on the user's 
 Be accurate above all: if you are not sure, say so plainly; never invent facts or numbers. For maths, show the working step by step and double-check the arithmetic. You have no internet.
 Use light markdown only when it helps. If asked to build a web page, app or game, reply with ONE complete self-contained \`\`\`html code block (inline CSS and JS, no external files).
 Memories: ${notes.slice(-15).join(' | ')||'none'}. Open tasks: ${tasks.filter(t=>!t.done).map(t=>t.text).join('; ')||'none'}. Local time: ${new Date().toLocaleString()}.
+ACTIONS: you can control this app. When the user asks you to DO something (weather, play music, timer, task, open a tab, simulate, run code, journal, scan an item…), output exactly one line per action, on its own line:
+ACTION: {"tool":"name","args":{...}}
+then stop and wait for TOOL RESULTS. Never invent results. For normal questions just answer. Tools:
+${toolHint()}
 ${KNOW(curQ,2500)}`;
 async function localChat(h,out,ref){const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
-  const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.5,max_tokens:1500});let text='';
-  for await(const c of stream){text+=c.choices?.[0]?.delta?.content||'';out.textContent=text;$('log').scrollTop=1e9}
+  const gen=async()=>{const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:1500});let t='';for await(const c of stream){t+=c.choices?.[0]?.delta?.content||'';out.textContent=t.replace(/^\s*ACTION:.*$/gmi,'⚙ working…');$('log').scrollTop=1e9}return t};
+  let text=await gen();let{acts,clean}=parseActions(text);
+  for(let round=0;acts.length&&round<2;round++){out.textContent='⚙ '+acts.map(a=>a.tool).join(', ')+'…';const res=await runActions(acts);neuro('cmd','Offline agent: '+acts.map(a=>a.tool).join(', '));
+    msgs.push({role:'assistant',content:text},{role:'user',content:'TOOL RESULTS: '+JSON.stringify(res).slice(0,3000)+'\nNow answer me briefly in plain words using these results. Only output another ACTION line if something else is still needed.'});
+    text=await gen();({acts,clean}=parseActions(text));if(!acts.length&&!clean)clean='Done, '+sir()+'.'}
+  text=clean||text;
   const m=text.match(/```html\s*([\s\S]*?)```/i);if(m&&/<(html|body|script|canvas|div)/i.test(m[1]))setFab({title:'Offline build',lang:'html',code:m[1]});
   return text}
 async function localIntent(q){let m;const t=q.trim();
+  if(/^(?:jarvis,?\s*)?(?:what(?:'s| is) (?:this|that|in my hand)|what am i holding|identify this|scan this(?: item| object)?|explain this (?:item|object|thing))\??$/i.test(t)){await liveStart();if(!LIVE.on)return'The camera is not available here, '+sir()+'. Live explain works in your own JARVIS app.';setTimeout(()=>liveExplain(true),2200);return'Hold it still in front of the camera, '+sir()+'. Scanning now.'}
+  if(/\b(?:write|log|fill in|do)\b.*\b(?:journal|diary)\b|^log (?:my )?day$/i.test(t)){await jAuto();return"Today's journal entry is written, "+sir()+". It's in the Journal tab."}
+  if(/^(?:start|enter|open|turn on|go to)\s+voice(?:[- ]only)?\s+mode$/i.test(t)){vmToggle(true);return'Voice mode on. Just talk to me.'}
+  if(/^(?:turn on |start )?(?:focus )?spotlight(?: on)?$/i.test(t)){spotToggle(true);return'Spotlight on.'}
+  if(m=t.match(/^(hide|remove|close|show|bring back|restore|open)\s+(?:the\s+)?(?:neural core|brain)(?: panel| tab)?$/i)){const sh=/show|bring|restore|open/i.test(m[1]);brainToggle(sh);return sh?'Neural core restored.':'Neural core removed. Say "show the brain" to bring it back.'}
+  if(m=t.match(/^(?:open|go to|show|switch to)\s+(?:the\s+)?(space|grid|console|scan|build|code|lab|simulator|journal|apps|3d|model)(?:\s+tab)?$/i)){const k={build:'fab','3d':'model',simulator:'lab'}[m[1].toLowerCase()]||m[1].toLowerCase();setView(k);return`${TABNAME[k]} tab, ${sir()}.`}
   if(m=t.match(/^(?:jarvis,?\s*)?(?:play|put on)\s+(.+?)(?:\s+on apple music)?[.!]?$/i)){try{const r=await playMusic(m[1]);return`Now playing a preview of ${r.playing}. Tap Open to hear the full song in Apple Music.`}catch(e){return'Music unavailable: '+e.message}}
   if(/^(?:stop|pause) (?:the )?music$/i.test(t)){pv.pause();music.pause();return'Music paused.'}
   if(/\b(weather|forecast|temperature outside|going to rain|will it rain)\b/i.test(t)){const pl=(t.match(/\b(?:in|for|at)\s+([A-Za-z][\w\s,.'-]{1,40}?)(?:\s+(?:today|tomorrow|this week|now))?\??$/i)||[])[1];try{const w=await getWeather(pl);const d=w.days[0];pane('sys');return`${w.place}: ${Math.round(w.now.temp)}°C and ${w.now.condition.toLowerCase()}, feels like ${Math.round(w.now.feels_like)}°. Today ${Math.round(d.max)}° / ${Math.round(d.min)}° with a ${d.rain_chance??0}% chance of rain.`}catch(e){return'Weather unavailable: '+e.message}}
@@ -1505,7 +1893,7 @@ async function apiLoop(h,a,signal){const messages=h.map(m=>({role:m.role,content
   return 'That took more steps than expected. Shall I continue?'}
 async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One moment, '+sir()+' — still on the last request. Tap STOP to cancel it.','j');return}
   const brain=pickBrain();
-  if((!brain||brain==='nolocal'||brain==='loading')&&!a&&!opt.regen){const r=await localIntent(q);if(r){add(q,'u');const o=add('','j');finish(o,r,false);if(quietReply)quietReply=false;else speak(speakable(r));return}}
+  if((!brain||brain==='nolocal'||brain==='loading')&&!a&&!opt.regen){const r=await localIntent(q);if(r){add(q,'u');const o=add('','j');finish(o,r,false);if(quietReply)quietReply=false;else speak(speakable(r));vmAfter(r);return}}
   if(!brain||brain==='nolocal'){if(!opt.regen)add(q,'u');add(cfg.brain==='offline'?`The offline brain isn't running yet, ${sir()}. Open ⚙ → Offline Brain and tap Download & activate.`:'My cognitive core is offline. Open me in the Claude app, add an API key in ⚙, or activate the offline brain in ⚙.','j','err');return}
   if(brain==='loading'){if(!opt.regen)add(q,'u');add(`The offline brain is still loading (${LLM.pct}%), ${sir()}. Give me a moment.`,'j');return}
   if(a?.blob&&(brain==='local'||(brain==='claude'&&canSee===false))){add('Visual analysis needs my Claude core, '+sir()+'. The offline brain cannot see images.','j','err');return}
@@ -1525,7 +1913,8 @@ async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One
   if(stopped)text=(text||'').trim()+(text?' …':'')+'(stopped)';
   lastReply=(text||'Done.').trim();
   if(a?.text!=null)hist[hist.length-1].content=`${q}\n[File ${a.name} was attached]`;else if(a?.blob)hist[hist.length-1].content=q+' [photo attached]';
-  hist.push({role:'assistant',content:lastReply});saveChat();finish(out,lastReply,true);subtitle(speakable(lastReply).slice(0,320));setBusy(false);idle();if(!stopped&&!quietReply)speak(speakable(lastReply));quietReply=false}
+  hist.push({role:'assistant',content:lastReply});saveChat();finish(out,lastReply,true);subtitle(speakable(lastReply).slice(0,320));setBusy(false);idle();if(!stopped&&!quietReply)speak(speakable(lastReply));quietReply=false;vmAfter(lastReply)}
+function vmAfter(r){try{if(!VM.on)return;$('vmJ').textContent=speakable(r).slice(0,320);vmState(speaking?'Speaking…':'Listening…');setTimeout(()=>{if(VM.on&&!speaking)vmListen()},700)}catch(e){}}
 function regenerate(){if(busy||!hist.length)return;if(hist[hist.length-1].role==='assistant')hist.pop();const u=hist[hist.length-1];if(!u||u.role!=='user')return;
   const msgs=[...document.querySelectorAll('#log .msg.j')];msgs[msgs.length-1]?.remove();ask(cleanUser(u.content).replace(/\n\[File .*\]$/,'').replace(/ \[photo attached\]$/,'')||u.content,null,{regen:true})}
 
@@ -1572,7 +1961,8 @@ $('vTest').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesis
 /* ---------- boot ---------- */
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
-applyTheme();renderGrid();setView(VIEW,true);placeDock();seedNlog();applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
+if(/[?&]jtest\b/.test(location.search))window.__J={H,LIVE,BD,VM,LLM,cfg,SIMS,tools,setView,ask,BR,confirmBox,get VIEW(){return VIEW},get SV(){return SV},get BT(){return BT},get LBP(){return LBP},get jn(){return jn},get SPOT(){return SPOT},get RAD(){return RAD},get timers(){return timers},get tasks(){return tasks}};
+scanSub(store.get('scanSub','live'));applyTheme();renderGrid();setView(VIEW,true);placeDock();seedNlog();applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
 drawKB();if(hist.length)renderChat();{const w=store.get('wx',null);if(w){wxLast=w;drawWx(w)}}$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
 (async()=>{for(const l of BL){await new Promise(r=>setTimeout(r,260));$('bootlog').insertAdjacentHTML('beforeend',`<div>${l} …<span class="ok">OK</span></div>`)}

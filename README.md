@@ -69,3 +69,11 @@ Your keys, chats, tasks and memory are stored only in that browser on your iPad.
 | Vision scan, fabrication bay, protocols, keyboard | ✓ | ✓ |
 
 **Tip:** if an update doesn't appear, open Safari's settings for the site and clear its data. Note that this also clears your saved keys.
+
+## New in v8
+- **Gesture engine v3**: close your fist twice to pause/resume gestures (camera stays on for Live explain), steadier cursor (One Euro smoothing, dead zone, dropout grace), pinch-hold quick menu, fist rotate on the brain and 3D models, two-hand zoom/rotate, thumbs up/down, three-finger focus, rock = House Party, both palms = show/hide brain, gesture guide (?), training and left-hand mode (Settings → Gesture control).
+- **Live explain** (Scan tab): shows on screen what it is scanning and only scans items held in your hand.
+- **New tabs**: Code playground (JS, Python, HTML), Lab (drone lift, projectile, orbit, pendulum simulators), Journal, and 3D model (last tab).
+- **Neural core** can be removed (× on the panel) and restored (+ menu, quick menu, both palms, or "show the brain").
+- **Voice-only mode** (VOICE button), focus spotlight, radial quick menu, Explain my screen (paste a screenshot).
+- **Offline agent**: the on-device brain can now use tools (timers, tasks, weather, music, tabs, simulators, journal…). Optional Llama 3.1 8B "knowledge max" model for 16 GB iPads.
