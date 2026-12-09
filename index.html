@@ -70,7 +70,7 @@ body.think .status i{background:#fff;animation:breathe .6s infinite}body.listen 
 .ib:hover{border-color:var(--cy2)}.ib.on{border-color:var(--cy);color:var(--cy)}.ib.hot{border-color:var(--amb);color:var(--amb)}
 .ib svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
 @media(max-width:820px){.ticker{display:none}}
-.grid{--cols:12;--row:62px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--row);grid-auto-flow:row dense;gap:12px;padding:14px max(14px,2vw) calc(var(--dock) + 24px)}
+.grid{--cols:12;--row:62px;display:grid;grid-template-columns:repeat(var(--cols),minmax(0,1fr));grid-auto-rows:var(--row);grid-auto-flow:row dense;gap:12px;padding:14px max(14px,2vw,var(--dockR,0px)) calc(var(--dock) + 24px) max(14px,2vw)}
 @media(max-width:1100px){.grid{--cols:8}}@media(max-width:780px){.grid{--cols:4;--row:58px}}@media(max-width:480px){.grid{--cols:2}}
 .w{background:color-mix(in srgb,var(--panel) var(--panelA,100%),transparent);backdrop-filter:blur(var(--blur,0px));-webkit-backdrop-filter:blur(var(--blur,0px));border:1px solid var(--line);border-radius:var(--radius,16px);display:flex;flex-direction:column;overflow:hidden;position:relative;animation:inmsg .3s ease-out}
 .w.flash{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset}
@@ -91,7 +91,7 @@ body.think .status i{background:#fff;animation:breathe .6s infinite}body.listen 
 </style>
 <header class="topbar">
   <div class="brand"><h1 id="name">J.A.R.V.I.S.</h1><div class="status" aria-live="polite"><i></i><span id="status">Booting…</span></div></div>
-  <div class="seg" id="viewSeg"><button type="button" data-view="space">Space</button><button type="button" data-view="grid">Grid</button></div>
+  <div class="seg" id="viewSeg"><button type="button" data-view="space">Space</button><button type="button" data-view="grid">Grid</button><button type="button" data-view="console">Console</button><button type="button" data-view="scan">Scan</button><button type="button" data-view="fab">Build</button><button type="button" data-view="apps">Apps</button></div>
   <div class="ticker" id="ticker"></div>
   <div class="tools">
     <button class="ib" id="addW" aria-label="Add widget" title="Add widget"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
@@ -115,8 +115,10 @@ body.think .status i{background:#fff;animation:breathe .6s infinite}body.listen 
 .zoomctl span{min-width:44px;text-align:center}
 .sp-hud{position:absolute;left:16px;top:16px;font:500 10px var(--mono);letter-spacing:.24em;color:var(--dim);pointer-events:none;z-index:2}
 .space .sub{bottom:calc(var(--dock) + 10px);z-index:3}
-body[data-view=space] .grid,body[data-view=grid] .space{display:none}
-body[data-view=space]{overflow:hidden;height:100dvh}
+body:not([data-view=grid]) .grid,body:not([data-view=space]) .space{display:none}
+body:not([data-view=grid]){overflow:hidden;height:100dvh}
+.seg{overflow-x:auto;scrollbar-width:none;max-width:52vw}
+@media(max-width:820px){.seg{max-width:none;order:3;flex-basis:100%}.topbar{flex-wrap:wrap}}
 .sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--dim);flex-direction:row!important}
 .sw input{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0;background:none;cursor:pointer}
 #thColors{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
@@ -125,6 +127,27 @@ body[data-view=space]{overflow:hidden;height:100dvh}
 .hcur[data-g=palm]{width:54px;height:54px;margin:-27px 0 0 -27px;border-style:dashed}
 .hcur[data-g=fist]{border-radius:10px;width:30px;height:30px;margin:-15px 0 0 -15px}
 </style>
+<style>
+.tabview{position:fixed;top:var(--top,60px);left:0;right:0;bottom:0;overflow:auto;padding:16px max(14px,2vw,var(--dockR,0px)) calc(var(--dock,90px) + 20px) max(14px,2vw);display:none}
+.tabview.on{display:block}
+.tvp{background:color-mix(in srgb,var(--panel) var(--panelA,100%),transparent);backdrop-filter:blur(var(--blur,0px));-webkit-backdrop-filter:blur(var(--blur,0px));border:1px solid var(--line);border-radius:var(--radius,16px);padding:14px;display:flex;flex-direction:column;gap:10px;min-height:0}
+.tvp>h3{margin:0;font:500 10.5px var(--mono);letter-spacing:.2em;text-transform:uppercase;color:var(--dim)}
+.tvh{height:calc(100dvh - var(--top,60px) - var(--dock,90px) - 40px);min-height:420px}
+.tvp>div{flex:1;min-height:0;display:flex;flex-direction:column;gap:10px}
+#tvc-console{max-width:920px;width:100%;margin:0 auto}
+.tv2{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:14px}
+@media(max-width:900px){.tv2{grid-template-columns:1fr}.tv2 .tvh{height:auto;min-height:520px}}
+.apps{display:grid;grid-template-columns:230px minmax(0,1fr);gap:14px}
+#appNav{display:flex;flex-direction:column;gap:6px}
+#appNav button{text-align:left;padding:10px 12px;border-radius:12px;border:1px solid var(--line);background:color-mix(in srgb,var(--panel) var(--panelA,100%),transparent);cursor:pointer;display:flex;flex-direction:column;gap:1px}
+#appNav button b{font-weight:500;color:var(--ink)}#appNav button small{color:var(--dim);font-size:12.5px}
+#appNav button.on{border-color:var(--cy);box-shadow:0 0 0 1px var(--cy) inset}
+@media(max-width:760px){.apps{grid-template-columns:1fr}#appNav{flex-direction:row;overflow-x:auto}#appNav button{flex:none}#appNav small{display:none}}
+</style>
+<section class="tabview" id="tv-console"><div class="tvp tvh" id="tvc-console-wrap" style="max-width:920px;margin:0 auto"><h3>Console</h3><div id="tvc-console"></div></div></section>
+<section class="tabview" id="tv-scan"><div class="tv2"><div class="tvp tvh"><h3>Document scanner</h3><div id="tvc-docscan"></div></div><div class="tvp tvh"><h3>Vision</h3><div id="tvc-scan"></div></div></div></section>
+<section class="tabview" id="tv-fab"><div class="tvp tvh"><h3>Fabrication bay</h3><div id="tvc-fab"></div></div></section>
+<section class="tabview" id="tv-apps"><div class="apps"><nav id="appNav"></nav><div class="tvp tvh"><h3 id="appTitle">Apps</h3><div id="appBody"></div></div></div></section>
 <section class="space" id="space"><div id="world"></div>
   <div class="sp-hud" id="coremode2">STANDBY</div>
   <div class="zoomctl"><button class="ib" id="zOut" type="button" aria-label="Zoom out">−</button><span id="zLbl">100%</span><button class="ib" id="zIn" type="button" aria-label="Zoom in">+</button><button class="ib" id="zFit" type="button" aria-label="Fit widgets" title="Fit everything">⌖</button></div>
@@ -301,6 +324,14 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <div class="row"><button class="btn go" id="dsStart" type="button">Start camera</button><button class="btn" id="dsShot" type="button">Capture</button><label class="tog"><input type="checkbox" id="dsAuto" checked>Auto-capture</label><label class="btn">Import<input type="file" id="dsImp" accept="image/*" multiple hidden></label></div>
     <div class="row"><select id="dsFilt" class="fi" style="flex:0 0 auto;width:auto"><option value="enhance">Enhance</option><option value="bw">Black &amp; white</option><option value="none">Original</option></select><button class="btn" id="dsPdf" type="button">Make PDF</button><button class="btn" id="dsClear" type="button">Clear</button><span class="hint" id="dsCount"></span></div>
     <div class="pages" id="dsPages"></div>
+  </div>
+  <div id="wb-messages">
+    <p class="hint">Write a text yourself or with JARVIS, then open it in Messages or WhatsApp to send. (iPadOS doesn't let web apps read your messages.)</p>
+    <input class="fi" id="msgTo" placeholder="Phone number with country code (optional)" autocomplete="off" inputmode="tel">
+    <textarea class="fi" id="msgBody" rows="5" placeholder="Message…" style="height:auto;padding:10px 12px;resize:vertical"></textarea>
+    <div class="row"><button class="btn" id="msgAI" type="button">Write with JARVIS</button><a class="btn go" id="msgSms" href="sms:" style="text-decoration:none">Open in Messages</a><a class="btn" id="msgWa" href="https://wa.me/" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">WhatsApp</a><button class="btn" id="msgCopy" type="button">Copy</button></div>
+    <div class="lbl" style="margin-top:4px">Recent</div>
+    <ul id="msgHist"></ul>
   </div>
   <div id="wb-gmail">
     <div class="row"><button class="btn go" id="gmConn" type="button">Connect Gmail</button><button class="btn" id="gmRef" type="button" aria-label="Refresh">↻</button><span class="hint" id="gmInfo" style="flex:1"></span></div>
@@ -752,9 +783,9 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('h
   if(!releasing){H.x=H.fx.f(ax,now2);H.y=H.fy.f(ay,now2)}H.hist.push([now2,H.x,H.y]);while(H.hist.length&&now2-H.hist[0][0]>300)H.hist.shift();
   $('hcur').style.transform=`translate(${H.x}px,${H.y}px)`;$('hcur').dataset.g=H.g;
   if(H.g==='pinch'&&H.tgt&&!releasing){if(Math.hypot(H.x-H.down[0],H.y-H.down[1])>14)H.dragged=true;if(H.dragged)H.tgt.dispatchEvent(new PointerEvent('pointermove',hPE(H.x,H.y)))}
-  if(H.g==='palm'){const[px,py]=mp(palmC);if(H.pan){const dx=(px-H.pan[0]),dy=(py-H.pan[1]);if(VIEW==='space'){SV.x+=dx*1.4;SV.y+=dy*1.4;applySV()}else scrollBy(0,-dy*2)}H.pan=[px,py]}else H.pan=null;
+  if(H.g==='palm'){const[px,py]=mp(palmC);if(H.pan){const dx=(px-H.pan[0]),dy=(py-H.pan[1]);if(VIEW==='space'){SV.x+=dx*1.4;SV.y+=dy*1.4;applySV()}else(document.querySelector('.tabview.on')||window).scrollBy(0,-dy*2)}H.pan=[px,py]}else H.pan=null;
   if(H.g==='fist'&&H.fst&&!H.fst.done){const dx=H.x-H.fst.x,dy=H.y-H.fst.y,dt=now2-H.fst.t;
-    if(Math.abs(dx)>innerWidth*.16&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){H.fst.done=true;const views=['space','grid'],i=views.indexOf(VIEW),n=views[(i+(dx<0?1:-1)+views.length)%views.length];if(n!==VIEW){setView(n);hLabel('SWIPE → '+n.toUpperCase())}}
+    if(Math.abs(dx)>innerWidth*.16&&Math.abs(dx)>Math.abs(dy)*1.4&&dt<900){H.fst.done=true;const views=VIEWS,i=views.indexOf(VIEW),n=views[(i+(dx<0?1:-1)+views.length)%views.length];if(n!==VIEW){setView(n);hLabel('SWIPE → '+n.toUpperCase())}}
     else if(Math.abs(dy)>innerHeight*.18&&Math.abs(dy)>Math.abs(dx)*1.4&&dt<900){H.fst.done=true;if(VIEW==='space'){if(dy<0)$('zFit').click();else{SV.z=1;applySV()}}hLabel(dy<0?'SWIPE ↑ OVERVIEW':'SWIPE ↓ RESET')}}
   if(H.g==='point'||H.g==='pinch'){const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
   else if(H.hover){H.hover.classList.remove('hhover');H.hover=null}}
@@ -814,10 +845,10 @@ const webOn=()=>!!apiKey&&cfg.web!==false&&!sample&&cfg.brain!=='offline';
 /* ---------- widget grid ---------- */
 const WT={console:{t:'Console',w:4,h:7,b:'wb-console'},clock:{t:'Time',w:3,h:2,b:'wb-clock'},weather:{t:'Weather',w:3,h:5,b:'wb-weather'},
  music:{t:'Music',w:4,h:6,b:'wb-music'},timers:{t:'Timers',w:3,h:4,b:'wb-timers'},tasks:{t:'Tasks',w:3,h:4,b:'wb-tasks'},memory:{t:'Memory',w:3,h:4,b:'wb-memory'},
- fab:{t:'Fabrication',w:7,h:7,b:'p-fab'},scan:{t:'Vision',w:4,h:6,b:'p-scan'},docscan:{t:'Document scanner',w:5,h:8,b:'wb-docscan'},gmail:{t:'Gmail',w:4,h:6,b:'wb-gmail'},
+ fab:{t:'Fabrication',w:7,h:7,b:'p-fab'},scan:{t:'Vision',w:4,h:6,b:'p-scan'},docscan:{t:'Document scanner',w:5,h:8,b:'wb-docscan'},gmail:{t:'Gmail',w:4,h:6,b:'wb-gmail'},messages:{t:'Messages',w:4,h:6,b:'wb-messages'},
  proto:{t:'Protocols',w:5,h:4,b:'p-proto'},know:{t:'Knowledge',w:4,h:8,b:'p-know'},diag:{t:'Diagnostics',w:4,h:4,b:'wb-diag'},
  model:{t:'3D model',w:5,h:6,multi:1},photo:{t:'Photo',w:4,h:6,multi:1},note:{t:'Note',w:3,h:3,multi:1}};
-const WDESC={core:'The living figure',console:'Conversation',clock:'Local time',weather:'Live forecast',music:'Apple Music search & player',timers:'Countdowns',tasks:'To-do list',memory:'Things JARVIS remembers',fab:'Code & live builds',scan:'Ask about a photo or file',docscan:'Auto-crop documents into PDFs',gmail:'Your inbox',proto:'House Party, Stealth…',know:'About you, modes, files',diag:'System scan',model:'View a 3D scan or model',photo:'Crop, rotate, filter',note:'Sticky note'};
+const WDESC={core:'The living figure',console:'Conversation',clock:'Local time',weather:'Live forecast',music:'Apple Music search & player',timers:'Countdowns',tasks:'To-do list',memory:'Things JARVIS remembers',fab:'Code & live builds',scan:'Ask about a photo or file',docscan:'Auto-crop documents into PDFs',gmail:'Your inbox',messages:'Write texts for Messages/WhatsApp',proto:'House Party, Stealth…',know:'About you, modes, files',diag:'System scan',model:'View a 3D scan or model',photo:'Crop, rotate, filter',note:'Sticky note'};
 const DEF_LAYOUT=[['console',5,7],['clock',3,2],['weather',4,5],['music',4,5],['timers',3,4],['tasks',3,4],['fab',7,7],['proto',5,4],['docscan',5,7],['memory',3,4],['know',4,7]];
 let layout=store.get('layout',null);if(!Array.isArray(layout)||!layout.length)layout=DEF_LAYOUT.map(([type,w,h])=>({id:type,type,w,h,v:'grid'}));
 layout=layout.filter(it=>WT[it.type]&&it.type!=='core');layout.forEach(it=>{if(!it.v)it.v='grid'});
@@ -827,19 +858,21 @@ const gcols=()=>parseInt(getComputedStyle(grid).getPropertyValue('--cols'))||12;
 function sizeEl(el,it){el.style.gridColumn=`span ${Math.min(it.w,gcols())}`;el.style.gridRow=`span ${it.h}`}
 function mkW(it){const d=WT[it.type];const el=document.createElement('section');el.className='w '+(d.cls||'');el.dataset.id=it.id;
   el.innerHTML=`<div class="wh"><span class="t">${esc(it.title||d.t)}</span><button type="button" data-wx="min" aria-label="Smaller">−</button><button type="button" data-wx="max" aria-label="Bigger">+</button><button type="button" data-wx="close" aria-label="Remove widget">×</button></div><div class="wb"></div><div class="wr" aria-hidden="true"></div>`;
-  const wb=el.querySelector('.wb');if(d.b){const b=$(d.b);if(b)wb.append(b);else wb.textContent='Unavailable.'}else try{MAKERS[it.type]?.(it,wb,el)}catch(e){wb.textContent='Could not start: '+e.message}
+  const wb=el.querySelector('.wb');if(d.b){const b=$(d.b);if(b&&!(typeof mounted!=='undefined'&&mounted.includes(d.b)))wb.append(b);else if(!b)wb.textContent='Unavailable.';else wb.innerHTML='<p class="hint">Open in its own tab right now.</p>'}else try{MAKERS[it.type]?.(it,wb,el)}catch(e){wb.textContent='Could not start: '+e.message}
   if(it.v==='space')placeF(el,it);else sizeEl(el,it);return el}
 function renderGrid(){grid.innerHTML='';world.innerHTML='';for(const it of layout)(it.v==='space'?world:grid).append(mkW(it));zTop=Math.max(10,...layout.map(i=>i.zi||0))}
 function wEl(id){return document.querySelector(`.w[data-id="${CSS.escape(id)}"]`)}
 function focusEl(id){const el=wEl(id),it=layout.find(x=>x.id===id);if(!el||!it)return;if(it.v!==VIEW)setView(it.v,true);if(it.v==='space'){const r=space.getBoundingClientRect(),vx=(-SV.x)/SV.z,vy=(-SV.y)/SV.z,vw=r.width/SV.z,vh=r.height/SV.z;if(it.x<vx||it.y<vy||it.x+it.W>vx+vw||it.y+it.H>vy+vh*.8){SV.x=r.width/2-(it.x+it.W/2)*SV.z;SV.y=r.height*.45-(it.y+it.H/2)*SV.z;applySV()}it.zi=++zTop;el.style.zIndex=it.zi}else el.scrollIntoView({behavior:'smooth',block:'nearest'});el.classList.add('flash');setTimeout(()=>el.classList.remove('flash'),900)}
-function addW(type,at=0,silent){const d=WT[type];if(!d)return;const v=VIEW;
+function addW(type,at=0,silent){const d=WT[type];if(!d)return;const v=(VIEW==='space'||VIEW==='grid')?VIEW:WVIEW;if(v!==VIEW)setView(v,true);
   if(!d.multi){const ex=layout.find(x=>x.type===type);if(ex){if(ex.v!==v&&!silent)moveW(ex,v);else focusEl(ex.id);return ex}}
   const it={id:d.multi?type+Date.now():type,type,v,w:d.w,h:d.h};if(v==='space'){it.W=Math.round(d.w*78);it.H=Math.round(d.h*66);Object.assign(it,spaceCenter(it.W,it.H));it.zi=++zTop}
   layout.splice(at,0,it);neuro('open','Opened '+d.t);const el=mkW(it);if(v==='space')world.append(el);else grid.insertBefore(el,grid.children[at]||null);saveLayout();if(!silent)sfx.whoosh();setTimeout(()=>focusEl(it.id),60);return it}
-function moveW(it,v){const el=wEl(it.id),d=WT[it.type];neuro('open','Opened '+d.t);if(d.b){const b=$(d.b);if(b)$('park').append(b)}if(el){el.dispatchEvent(new Event('wclose'));el.remove()}it.v=v;
+function moveW(it,v){const el=wEl(it.id),d=WT[it.type];neuro('open','Opened '+d.t);if(d.b&&!mounted.includes(d.b)){const b=$(d.b);if(b)$('park').append(b)}if(el){el.dispatchEvent(new Event('wclose'));el.remove()}it.v=v;
   if(v==='space'){it.W=it.W||Math.round(it.w*78);it.H=it.H||Math.round(it.h*66);Object.assign(it,spaceCenter(it.W,it.H));it.zi=++zTop}(v==='space'?world:grid).append(mkW(it));saveLayout();sfx.whoosh();setTimeout(()=>focusEl(it.id),60)}
-function rmW(id){const i=layout.findIndex(x=>x.id===id);if(i<0)return;const it=layout[i],el=wEl(id);if(el){const d=WT[it.type];if(d.b){const b=$(d.b);if(b)$('park').append(b)}el.dispatchEvent(new Event('wclose'));el.remove()}layout.splice(i,1);saveLayout();if(WT[it.type].multi)store.del('w.'+id)}
-function pane(p){const t={sys:'weather'}[p]||p;if(WT[t])addW(t,0,true)}
+function rmW(id){const i=layout.findIndex(x=>x.id===id);if(i<0)return;const it=layout[i],el=wEl(id);if(el){const d=WT[it.type];if(d.b&&!mounted.includes(d.b)){const b=$(d.b);if(b)$('park').append(b)}el.dispatchEvent(new Event('wclose'));el.remove()}layout.splice(i,1);saveLayout();if(WT[it.type].multi)store.del('w.'+id)}
+function pane(p){const t={sys:'weather'}[p]||p;const tab={fab:'fab',scan:'scan',docscan:'scan',console:'console'}[t];const ex=layout.find(x=>x.type===t);
+  if(VIEWS.includes(p)&&!WT[p]){setView(p);return}if(VIEW!=='space'&&VIEW!=='grid'){if(tab)setView(tab);else if(APPS.some(a=>a[0]===t))openApp(t);return}
+  if(ex){focusEl(ex.id);return}if(tab){setView(tab);return}if(WT[t])addW(t,0,true)}
 const wClick=e=>{const b=e.target.closest('[data-wx]');if(!b)return;const el=b.closest('.w'),it=layout.find(x=>x.id===el.dataset.id);if(!it)return;sfx.blip();
   if(b.dataset.wx==='close'){rmW(it.id);return}if(it.v==='space'){const f=b.dataset.wx==='max'?1.15:.87;it.W=Math.max(200,Math.round(it.W*f));it.H=Math.max(140,Math.round(it.H*f));placeF(el,it);saveLayout();return}const k=b.dataset.wx==='max'?1:-1;it.w=Math.max(2,Math.min(gcols(),Math.min(it.w,gcols())+k));it.h=Math.max(2,Math.min(16,it.h+k));sizeEl(el,it);saveLayout()};
 grid.addEventListener('click',wClick);$('world').addEventListener('click',wClick);
@@ -947,8 +980,8 @@ function gridTile(){const cs=getComputedStyle(document.documentElement),c=cs.get
   if(st==='blueprint')b+=`<g stroke="${c}" stroke-opacity=".75" stroke-width="2"><path d="M0 0H8M0 0V8M192 0H200M200 0V8M0 192V200M0 200H8M192 200H200M200 192V200"/></g><circle cx="100" cy="100" r="1.3" fill="${c}" fill-opacity=".6"/>`;
   if(st==='dots')for(let x=0;x<200;x+=40)for(let y=0;y<200;y+=40)b+=`<circle cx="${x}" cy="${y}" r="1" fill="${c}" fill-opacity="${x%200||y%200?.18:.5}"/>`;
   space.style.backgroundImage=st==='none'?'none':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${b}</svg>`)}")`}
-function setView(v,quiet){VIEW=v;document.body.dataset.view=v;store.set('view',v);document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
-$('viewSeg').onclick=e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)};
+function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);mountTab(v);document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
+$('viewSeg').onclick=e=>{const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);b.scrollIntoView({inline:'nearest',block:'nearest'})}};
 function spaceCenter(Wd,Ht){const r=space.getBoundingClientRect();const n=layout.filter(x=>x.v==='space').length%6;return{x:Math.round(((r.width/2-SV.x)/SV.z-Wd/2+n*28)/10)*10,y:Math.round(((r.height*.45-SV.y)/SV.z-Ht/2+n*28)/10)*10}}
 function placeF(el,it){el.classList.add('f');el.style.gridColumn=el.style.gridRow='';el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=it.W+'px';el.style.height=it.H+'px';el.style.zIndex=it.zi||1}
 const BRS={px:0,py:0};
@@ -977,8 +1010,8 @@ $('zFit').onclick=()=>{const fl=layout.filter(x=>x.v==='space');const r=space.ge
 new ResizeObserver(()=>document.documentElement.style.setProperty('--top',document.querySelector('.topbar').offsetHeight+'px')).observe(document.querySelector('.topbar'));
 
 /* ---------- memory neurons: every command, action and memory lives on a neuron ---------- */
-const KREG={cmd:'frontal',open:'parietal',proto:'stem',music:'temporal',build:'motor',mem:'memory',task:'memory',timer:'memory',scan:'occipital',mail:'temporal',wx:'parietal',web:'frontal'};
-const KTAG={cmd:'CMD',open:'OPEN',proto:'PROTO',music:'MUSIC',build:'BUILD',mem:'MEMORY',task:'TASK',timer:'TIMER',scan:'SCAN',mail:'MAIL',wx:'WEATHER',web:'WEB'};
+const KREG={cmd:'frontal',open:'parietal',proto:'stem',music:'temporal',build:'motor',mem:'memory',task:'memory',timer:'memory',scan:'occipital',mail:'temporal',wx:'parietal',web:'frontal',msg:'temporal'};
+const KTAG={cmd:'CMD',open:'OPEN',proto:'PROTO',music:'MUSIC',build:'BUILD',mem:'MEMORY',task:'TASK',timer:'TIMER',scan:'SCAN',mail:'MAIL',wx:'WEATHER',web:'WEB',msg:'MSG'};
 let nlog=store.get('nlog',null);
 let needSeed=!Array.isArray(nlog);if(!Array.isArray(nlog))nlog=[];function seedNlog(){if(!needSeed)return;needSeed=false;try{for(const c of chats.slice(0,12))for(const m of c.hist.filter(m=>m.role==='user').slice(-8))nlog.push({t:c.t,k:'cmd',x:cleanUser(m.content).slice(0,80)});notes.forEach(n=>nlog.push({t:Date.now(),k:'mem',x:n}));tasks.forEach(t=>nlog.push({t:Date.now(),k:'task',x:t.text}))}catch(e){}store.set('nlog',nlog);assignInfo()}
 const hashS=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
@@ -995,7 +1028,7 @@ const BD={x:null,y:null,w:340,h:420,min:false,...store.get('bdock',{})};const bd
 const BT=brainTarget($('bdCv'),()=>!BD.min&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
 function placeDock(){const vw=innerWidth,vh=innerHeight,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60;BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
   const x=BD.x==null?vw-BD.w-16:Math.max(4,Math.min(vw-BD.w-4,BD.x)),y=BD.y==null?top+14:Math.max(top+4,Math.min(vh-BD.h-4,BD.y));
-  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});bdock.hidden=BD.min;const o=$('bOrb');o.hidden=!BD.min;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
+  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});document.documentElement.style.setProperty('--dockR',(!BD.min&&vw>900&&x>vw*.5)?(vw-x+12)+'px':'0px');bdock.hidden=BD.min;const o=$('bOrb');o.hidden=!BD.min;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
 const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);
 let BDD=null;
 $('bdh').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=bdock.getBoundingClientRect();BDD={m:'m',x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};try{$('bdh').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -1022,6 +1055,32 @@ function bInfoTap(x,y){const PX=BT.PX;if(!PX)return false;let best=null,bd=18*18
   BR.N[best.i].h=1;for(let j=0;j<10;j++)fire(best.i,.05);sfx.chirp();return true}
 $('bdPop').onclick=e=>{const b=e.target.closest('[data-np]');if(!b)return;const p=$('bdPop'),en=p._e;p.hidden=true;if(b.dataset.np==='again')ask(en.x);if(b.dataset.np==='forget'){nlog=nlog.filter(x=>x!==en);store.set('nlog',nlog);assignInfo()}};
 setInterval(()=>{if(BD.min)return;$('bdStats').innerHTML=`<span><i class="lg b"></i>${BR.N.length.toLocaleString()} neurons</span><span><i class="lg w"></i>${BR.info.length} memories</span><span>${BR.P.length} signals</span><span>×${BT.z.toFixed(1)}${BT.z<1.6?' · zoom in to read':''}</span>`;$('bdMode').textContent=BR.mode?{speak:'SPEAKING',think:'PROCESSING',listen:'LISTENING',idle:'STANDBY'}[BR.mode]:'STANDBY'},400);
+
+/* ---------- dedicated tabs: Console, Scan, Build, Apps ---------- */
+const VIEWS=['space','grid','console','scan','fab','apps'];
+let WVIEW=store.get('wview',VIEW==='grid'?'grid':'space');
+const TABS={console:[['wb-console','tvc-console']],scan:[['wb-docscan','tvc-docscan'],['p-scan','tvc-scan']],fab:[['p-fab','tvc-fab']]};
+const APPS=[['gmail','Gmail','Inbox, summaries, drafts'],['messages','Messages','Write & send texts'],['weather','Weather','Live forecast'],['music','Music','Apple Music'],['timers','Timers','Countdowns'],['tasks','Tasks','To-do list'],['memory','Memory','What JARVIS remembers'],['clock','Clock','Local time'],['proto','Protocols','House Party, Stealth…'],['know','Knowledge','About you, modes, files'],['diag','Diagnostics','System scan']];
+let mounted=[],curApp=store.get('app','gmail');
+function homeOf(id){const it=layout.find(x=>WT[x.type]?.b===id);const w=it&&wEl(it.id);return w?w.querySelector('.wb'):$('park')}
+function unmount(id){const b=$(id);if(b)homeOf(id).append(b);mounted=mounted.filter(x=>x!==id)}
+function mountTab(v){[...mounted].forEach(unmount);document.querySelectorAll('.tabview').forEach(t=>t.classList.toggle('on',t.id==='tv-'+v));
+  if(TABS[v])for(const[b,c]of TABS[v]){const el=$(b);if(el){$(c).append(el);mounted.push(b)}}if(v==='apps')showApp(curApp,true)}
+function showApp(t,quiet){if(!APPS.some(a=>a[0]===t))t='gmail';const prev=WT[curApp]?.b;if(prev&&mounted.includes(prev))unmount(prev);curApp=t;store.set('app',t);const id=WT[t].b,el=$(id);
+  if(el){$('appBody').append(el);mounted.push(id)}$('appTitle').textContent=WT[t].t;document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('on',b.dataset.app===t));if(!quiet)sfx.blip()}
+$('appNav').innerHTML=APPS.map(([k,n,d])=>`<button type="button" data-app="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('');
+$('appNav').onclick=e=>{const b=e.target.closest('[data-app]');if(b)showApp(b.dataset.app)};
+function openApp(t){if(VIEW!=='apps')setView('apps');showApp(t)}
+// Messages app (compose; iPadOS does not let web apps read Messages)
+const msgLinks=()=>{const to=$('msgTo').value.replace(/[^\d+]/g,''),body=$('msgBody').value,e=encodeURIComponent(body);$('msgSms').href=`sms:${to}${/iP(hone|ad|od)|Macintosh/.test(navigator.userAgent)?'&':'?'}body=${e}`;$('msgWa').href=`https://wa.me/${to.replace(/^\+/,'')}?text=${e}`};
+$('msgTo').oninput=$('msgBody').oninput=msgLinks;msgLinks();
+const msgLog=()=>{const h=store.get('msgs',[]);$('msgHist').innerHTML=h.length?h.slice().reverse().map((m,i)=>`<li data-mh="${h.length-1-i}"><span><b style="color:#fff;font-weight:500">${esc(m.to||'No number')}</b><br><small style="color:var(--dim)">${esc(m.body.slice(0,90))}</small></span></li>`).join(''):'<li class="empty">Sent drafts appear here.</li>'};msgLog();
+const msgSave=()=>{const b=$('msgBody').value.trim();if(!b)return;const h=store.get('msgs',[]);h.push({to:$('msgTo').value.trim(),body:b,t:Date.now()});store.set('msgs',h.slice(-30));neuro('msg',($('msgTo').value.trim()?$('msgTo').value.trim()+': ':'')+b);msgLog()};
+$('msgSms').onclick=msgSave;$('msgWa').onclick=msgSave;
+$('msgCopy').onclick=()=>{navigator.clipboard.writeText($('msgBody').value).then(()=>{$('msgCopy').textContent='Copied';setTimeout(()=>$('msgCopy').textContent='Copy',1200)}).catch(()=>{})};
+$('msgAI').onclick=()=>{const b=$('msgBody').value.trim();ask(`Write a short text message${$('msgTo').value.trim()?' to '+$('msgTo').value.trim():''}${b?' based on this: "'+b+'"':''}. Use the compose_message tool to put it in the Messages app.`)};
+$('msgHist').onclick=e=>{const l=e.target.closest('[data-mh]');if(!l)return;const m=store.get('msgs',[])[+l.dataset.mh];if(m){$('msgTo').value=m.to;$('msgBody').value=m.body;msgLinks()}};
+function composeMessage(to,body){openApp('messages');if(to!=null)$('msgTo').value=to;$('msgBody').value=body||'';msgLinks();return{ready:true,note:'The message is in the Messages app; the user taps "Open in Messages" or "WhatsApp" to send it.'}}
 
 for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>{if(e.target.closest?.('#space,#bdock'))e.preventDefault()},{passive:false});
 /* ---------- appearance editor ---------- */
@@ -1254,6 +1313,8 @@ const tools=[
  {name:'music_search',description:'Search Apple Music songs and return matches (title, artist, album, year, link) without playing.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>musicSearch(query,8).then(r=>r.map(({preview,art,...x})=>x))},
  {name:'music_control',description:'Control the Apple Music preview player.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['pause','resume','stop']}},required:['action']},execute:({action})=>{if(action==='pause')pv.pause();else if(action==='resume')pv.play().catch(()=>{});else{pv.pause();pvTrack=null;drawAm()}return{ok:true}}},
  {name:'add_widget',description:'Open or focus a widget on the user\'s grid screen.',inputSchema:{type:'object',properties:{type:{type:'string',enum:Object.keys(WT)}},required:['type']},execute:({type})=>{addW(type,0);return{ok:true}}},
+ {name:'open_tab',description:'Switch the main screen tab: space (free canvas), grid (widget grid), console (chat), scan (document scanner + vision), fab (build/fabrication bay), apps (Gmail, Messages, Weather, Music, Timers, Tasks...).',inputSchema:{type:'object',properties:{tab:{type:'string',enum:['space','grid','console','scan','fab','apps']},app:{type:'string',description:'when tab=apps: gmail, messages, weather, music, timers, tasks, memory, clock, proto, know, diag'}},required:['tab']},execute:({tab,app})=>{if(tab==='apps'&&app)openApp(app);else setView(tab);return{ok:true}}},
+ {name:'compose_message',description:'Put a text message into the Messages app, ready for the user to send via Messages or WhatsApp. JARVIS cannot send or read texts itself.',inputSchema:{type:'object',properties:{to:{type:'string',description:'phone number with country code, optional'},body:{type:'string'}},required:['body']},execute:({to,body})=>composeMessage(to,body)},
  {name:'gmail_search',description:'Search the user\'s Gmail (Gmail search syntax, e.g. "is:unread", "from:school newer_than:7d"). Returns id, from, subject, date, snippet.',inputSchema:{type:'object',properties:{query:{type:'string'},max:{type:'number'}}},execute:({query,max})=>gmSearch(query||'in:inbox',max||10)},
  {name:'gmail_read',description:'Read one Gmail message in full by id.',inputSchema:{type:'object',properties:{id:{type:'string'}},required:['id']},execute:({id})=>gmRead(id)},
  {name:'gmail_draft',description:'Save an email as a Gmail draft (safe default).',inputSchema:{type:'object',properties:{to:{type:'string'},subject:{type:'string'},body:{type:'string'}},required:['to','subject','body']},execute:({to,subject,body})=>gmDraft(to,subject,body)},
@@ -1286,7 +1347,7 @@ Replies are shown on screen AND read aloud. Use light markdown only when it genu
 ${PERSONA()}
 You can do everything a top AI can: answer questions, teach, explain, maths, physics and engineering, write and edit text, translate, brainstorm, plan, summarise files, analyse images.
 ENGINEERING: when asked to build, code, design, visualise, simulate, model or render something that can run in a browser (app, game, 3D model, physics sim, chart, diagram, drone or vehicle visual, HUD widget), call render with ONE complete self-contained HTML document: polished, dark holographic styling unless asked otherwise, responsive, touch-friendly for iPad. Libraries ONLY from https://cdnjs.cloudflare.com, e.g. three.js https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js (global THREE; write your own orbit controls with pointer events). No external images, fonts or network requests; draw everything in code. For other languages call show_code. To change or debug the current build, call get_current_code first, then render the full updated document. After a tool, say in one or two sentences what you did.
-SCREEN: the user's screen is a grid of widgets (${layout.map(x=>x.type).join(', ')}). Use add_widget to bring up the right one when it helps (music, weather, docscan for scanning documents into PDFs, photo, model for 3D files, gmail, note).
+SCREEN: tabs are Space (free canvas with floating widgets), Grid, Console, Scan, Build (fabrication) and Apps (Gmail, Messages, Weather, Music, Timers, Tasks, Memory…); current tab: ${VIEW}. Use open_tab to switch. Widgets on Space/Grid: ${layout.map(x=>x.type).join(', ')}. Use add_widget to bring up the right one when it helps (music, weather, docscan for scanning documents into PDFs, photo, model for 3D files, gmail, note).
 GMAIL: ${gmReady()?'connected; use gmail_search and gmail_read; prefer gmail_draft; only gmail_send when clearly asked (the app confirms with the user).':'not connected; if asked about email, tell the user to tap Connect in the Gmail widget (setup is in settings).'}
 PROTOCOLS: when the user says "initiate/engage/activate ... protocol" (house party, stealth, focus, silent running, diagnostics, clean slate), call run_protocol. Use the other tools for timers, tasks, memory, time and panels.
 Stored memories: ${notes.length?notes.map((n,i)=>i+'. '+n).join(' | '):'none'}
