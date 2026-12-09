@@ -286,7 +286,12 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <p class="hint" id="elInfo">Each reply uses ElevenLabs characters from your plan. The key stays in this browser.</p>
   </div>
   <label>Your name or title (how I address you)<input id="title" placeholder="sir"></label>
-  <label>Anthropic API key — only if you host this page yourself<input id="key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+  <div id="coreBox" style="display:flex;flex-direction:column;gap:8px;border:1px solid var(--line);border-radius:12px;padding:12px">
+    <div class="lbl" style="margin:0">ARC CORE · ANTHROPIC API KEY</div>
+    <input id="key" type="password" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="sk-ant-api03-…">
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="keyTest">⚡ Test core link</button><a class="btn" href="https://console.anthropic.com/settings/keys" target="_blank" rel="noopener" style="text-decoration:none;color:var(--ink)">Get a key ↗</a></div>
+    <p class="hint" id="keyInfo">Needed in your own app. Inside Claude no key is used.</p>
+  </div>
   <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
     <div class="lbl" style="margin:0">AUDIO</div>
     <div class="hint" id="songName">No startup song chosen</div>
@@ -677,12 +682,17 @@ $('elLoad').onclick=async()=>{const k=$('elKey').value.trim();if(!k){$('elInfo')
   catch(e){$('elInfo').textContent='Could not load voices: '+elWhy(e)+'.'}};
 $('elTest').onclick=async()=>{const o=elCfg();if(!o.elKey){$('elInfo').textContent='Enter your ElevenLabs API key first.';return}unlockAudio();$('elInfo').textContent='Synthesising…';
   try{await elSpeak(`Voice systems calibrated. Good to hear from you, ${$('title').value.trim()||'sir'}.`,o);$('elInfo').textContent='Voice test complete.'}catch(e){$('elInfo').textContent='Test failed: '+elWhy(e)+'.'}};
-$('gear').onclick=()=>{$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
+$('gear').onclick=()=>{$('gear').classList.remove('hot');$('keyInfo').style.color='';$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
   drawSliders(cfg);$('musicVol').value=Math.round((cfg.musicVol??.7)*100);$('sfxVol').value=Math.round((cfg.sfxVol??.8)*100);showSong();$('smalltalk').checked=cfg.smalltalk;$('encourage').checked=cfg.encourage;$('precision').checked=cfg.precision;
   $('engine').value=cfg.engine;$('elKey').value=cfg.elKey;$('elVoice').value=cfg.elVoice;$('elModel').value=cfg.elModel;if([...$('elList').options].some(o=>o.value===cfg.elVoice))$('elList').value=cfg.elVoice;engineUI();
   $('coreInfo').textContent=sample?'Core: connected to Claude through this page. No key needed.':apiKey?'Core: standalone, using your API key.':'Core: offline. Open inside the Claude app, or add a key if you host this page yourself. The key stays in this browser.';$('sheet').hidden=false};
 $('closeSet').onclick=()=>$('sheet').hidden=true;
-$('saveSet').onclick=()=>{mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
+async function testKey(k){const r=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':k,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:5,messages:[{role:'user',content:'ping'}]})});
+  if(r.ok)return'ok';let m='HTTP '+r.status;try{m=(await r.json()).error?.message||m}catch(e){}if(r.status===401)return'That key was rejected. Check you copied the whole key.';if(/credit|billing|balance/i.test(m))return'Key works, but the account has no API credit. Add credit at console.anthropic.com → Billing.';return m}
+$('keyTest').onclick=async()=>{const k=$('key').value.trim();const i=$('keyInfo');
+  if(!k){i.textContent='Paste your key first.';return}if(!k.startsWith('sk-ant-')){i.textContent='That does not look like an Anthropic key. It should start with sk-ant-. (ElevenLabs keys go in the ElevenLabs box.)';return}
+  i.textContent='Testing core link…';try{const r=await testKey(k);if(r==='ok'){i.textContent='✓ Arc core online. Tap Save.';i.style.color='#7dffb0';sfx.power()}else{i.textContent='✗ '+r;i.style.color='var(--amb)';sfx.down()}}catch(e){i.textContent='✗ Could not reach Anthropic ('+(e.message||e)+'). Check your internet.';i.style.color='var(--amb)'}};
+$('saveSet').onclick=()=>{const k0=$('key').value.trim();if(k0&&!k0.startsWith('sk-ant-')){$('keyInfo').textContent='That does not look like an Anthropic key (should start with sk-ant-). Not saved.';$('keyInfo').style.color='var(--amb)';return}mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
 
 $('songFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await songDB.set('song',{blob:f,name:f.name.replace(/\.[^.]+$/,'')});await loadSong();sfx.chirp()}catch(err){$('songName').textContent='Could not save that file on this device.'}};
 $('songDel').onclick=async()=>{music.pause();try{await songDB.set('song',null)}catch(e){}loadSong()};
@@ -701,7 +711,9 @@ const BL=['Arc core ignition','Neural link to Claude','Holographic interface','F
   await new Promise(r=>setTimeout(r,200));$('bootlog').insertAdjacentHTML('beforeend','<div style="color:#fff">All systems nominal.</div>');$('engage').hidden=false})();
 $('engage').onclick=()=>{actx();sfx.boot();if(music.src){music.currentTime=0;mv(cfg.musicVol??.7);music.play().catch(()=>{})}$('boot').classList.add('gone');setTimeout(()=>$('boot').remove(),900);
   const h=new Date().getHours(),g=`Good ${h<5?'evening':h<12?'morning':h<17?'afternoon':'evening'}, ${sir()}. ${cfg.persona==='friday'?'Friday online. What are we building?':'All systems are online. The fabrication bay is at your disposal.'}`;
-  setTimeout(()=>{if(!hist.length)add(g,'j');speak(g)},700)};
+  setTimeout(()=>{if(!hist.length)add(g,'j');speak(g);coreCheck()},700)};
+function coreCheck(){if(sample||apiKey)return;if(window.claude){setTimeout(()=>{if(!sample&&!apiKey)coreCheck2()},4000);return}coreCheck2()}
+function coreCheck2(){if(sample||apiKey)return;$('gear').classList.add('hot');add(`Arc core offline, ${sir()}. In your own app I need an Anthropic API key to think. Tap the glowing ⚙, paste your key into Arc Core, tap ⚡ Test core link, then Save. You can get a key at console.anthropic.com.`,'j','err')}
 if(window.claude?.use){setStatus('Linking to core…','think');
   claude.use('sample').then(async s=>{sample=s;idle();ticker();if(s)try{canSee=!!(await s.limits())?.images}catch(e){canSee=null}});
   claude.use('tts').then(t=>{tts=t});
