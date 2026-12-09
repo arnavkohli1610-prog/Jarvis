@@ -35,6 +35,7 @@ button,input,textarea,select{font:inherit;color:inherit}
 .btn.go{background:var(--cy);color:#021;border:0}.btn.on{color:var(--cy);border-color:var(--cy);box-shadow:0 0 12px color-mix(in srgb,var(--cy) 40%,transparent)}
 .btn.hot{background:var(--amb);color:#210;border-color:var(--amb);box-shadow:0 0 16px #ffb64899}
 .hint{font-size:14px;color:var(--dim);margin:0}
+.btn[hidden]{display:none}
 @keyframes spin{to{transform:rotate(360deg)}}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -286,6 +287,14 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
   </div>
   <label>Your name or title (how I address you)<input id="title" placeholder="sir"></label>
   <label>Anthropic API key — only if you host this page yourself<input id="key" type="password" autocomplete="off" placeholder="sk-ant-…"></label>
+  <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
+    <div class="lbl" style="margin:0">AUDIO</div>
+    <div class="hint" id="songName">No startup song chosen</div>
+    <div style="display:flex;gap:8px;flex-wrap:wrap"><label class="btn" style="flex-direction:row;color:var(--ink)">♪ Choose startup song<input type="file" id="songFile" accept="audio/*" hidden></label><button type="button" class="btn" id="songTest">▶ Play</button><button type="button" class="btn" id="songDel">Remove</button></div>
+    <p class="hint">Pick a song saved on your iPad (Files app). It is stored only on this device and plays every time JARVIS boots.</p>
+    <label class="sl"><span>Music volume</span><input type="range" id="musicVol" min="0" max="100" step="5"></label>
+    <label class="sl"><span>Effects volume</span><input type="range" id="sfxVol" min="0" max="100" step="5"></label>
+  </div>
   <p class="hint" id="coreInfo"></p>
   <div style="display:flex;gap:8px"><button class="btn go" id="saveSet">Save</button><button class="btn" id="closeSet">Close</button></div>
 </div></div>
@@ -305,6 +314,14 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 </style>
 <div class="hcur" id="hcur" hidden></div>
 <div class="hpip" id="hpip" hidden><video id="hvid" playsinline muted></video><canvas id="hcan"></canvas><b id="hlbl">HAND TRACKING</b><button id="hoff" aria-label="Stop hand control">×</button></div>
+<style>
+.np{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:93;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--cy2);background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cy) 25%,transparent);max-width:min(70vw,360px)}
+.np[hidden]{display:none}.np span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-weight:600}
+.np i{display:flex;gap:2px;align-items:flex-end;height:16px}.np i b{width:3px;background:var(--cy);animation:eq .8s ease-in-out infinite alternate}
+.np i b:nth-child(2){animation-delay:.2s}.np i b:nth-child(3){animation-delay:.4s}@keyframes eq{from{height:3px}to{height:16px}}
+.np button{width:36px;height:36px;border-radius:50%;border:0;background:var(--cy);color:#021;font-weight:900;cursor:pointer}
+</style>
+<div class="np" id="np" hidden><i><b></b><b></b><b></b></i><span id="npName"></span><button id="npStop" aria-label="Stop music">■</button></div>
 <div id="fx"></div>
 
 <script>
@@ -320,13 +337,46 @@ const P=()=>cfg.persona==='friday'?{name:'F.R.I.D.A.Y.',wake:/(friday|jarvis)/i}
 const sir=()=>cfg.title||'sir';
 
 /* ---------- sound ---------- */
-let ac=null;const actx=()=>{try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
-function tone(f,d=.08,type='sine',v=.04,at=0,f2){const a=actx();if(!a||!soundOn)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime+at;o.type=type;o.frequency.setValueAtTime(f,t);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.0001,t+d);o.connect(g).connect(a.destination);o.start(t);o.stop(t+d+.02)}
-const sfx={boot:()=>{tone(55,1.8,'sawtooth',.05,0,220);tone(440,.12,'sine',.05,1.6);tone(880,.25,'sine',.04,1.75)},chirp:()=>{tone(1200,.05,'sine',.025);tone(1800,.06,'sine',.02,.05)},blip:()=>tone(1500,.04,'sine',.02),
-  alarm:()=>{for(let i=0;i<6;i++)tone(i%2?660:880,.18,'square',.03,i*.22)},power:()=>{tone(120,.9,'sawtooth',.05,0,900);for(let i=0;i<8;i++)tone(600+i*120,.08,'triangle',.03,.9+i*.09)},down:()=>tone(600,.8,'sawtooth',.04,0,60)};
-
+let ac=null,master=null,verb=null,hum=null,nbuf=null,musicGain=null;
+const actx=()=>{try{if(!ac){ac=new (window.AudioContext||window.webkitAudioContext)();master=ac.createGain();master.gain.value=cfg.sfxVol??.8;master.connect(ac.destination);
+    try{musicGain=ac.createGain();musicGain.gain.value=cfg.musicVol??.7;ac.createMediaElementSource(music).connect(musicGain);musicGain.connect(ac.destination)}catch(e){musicGain=null}
+    const d=ac.createDelay(1),fb=ac.createGain(),lp=ac.createBiquadFilter(),wet=ac.createGain();d.delayTime.value=.17;fb.gain.value=.3;lp.type='lowpass';lp.frequency.value=3200;wet.gain.value=.25;
+    verb=ac.createGain();verb.connect(d);d.connect(lp);lp.connect(fb);fb.connect(d);lp.connect(wet);wet.connect(master)}
+  if(ac.state==='suspended')ac.resume()}catch(e){}return ac};
+function env(g,t,a,v,d){g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(Math.max(v,.0002),t+a);g.gain.exponentialRampToValueAtTime(.0001,t+a+d)}
+function osc(f,{type='sine',v=.05,a=.005,d=.1,at=0,f2,fx=true,det=0}={}){const A=actx();if(!A||!soundOn)return;const t=A.currentTime+at,o=A.createOscillator(),g=A.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.detune.value=det;if(f2)o.frequency.exponentialRampToValueAtTime(f2,t+a+d);env(g,t,a,v,d);o.connect(g);g.connect(master);if(fx)g.connect(verb);o.start(t);o.stop(t+a+d+.05)}
+function noise(dur,{type='bandpass',f=1000,f2,q=1,v=.05,a=.01,at=0,fx=true}={}){const A=actx();if(!A||!soundOn)return;if(!nbuf){nbuf=A.createBuffer(1,A.sampleRate*2,A.sampleRate);const d=nbuf.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=Math.random()*2-1}
+  const t=A.currentTime+at,s=A.createBufferSource(),fl=A.createBiquadFilter(),g=A.createGain();s.buffer=nbuf;s.loop=true;fl.type=type;fl.Q.value=q;fl.frequency.setValueAtTime(f,t);if(f2)fl.frequency.exponentialRampToValueAtTime(f2,t+a+dur);env(g,t,a,v,dur);s.connect(fl);fl.connect(g);g.connect(master);if(fx)g.connect(verb);s.start(t);s.stop(t+a+dur+.05)}
+const bell=(f,at=0,v=.04)=>{osc(f,{v,d:.7,at});osc(f*2.01,{v:v*.4,d:.4,at});osc(f*3.98,{v:v*.15,d:.22,at})};
+const sfx={
+ boot:()=>{noise(1.7,{type:'bandpass',f:150,f2:7000,q:2,v:.09,a:1.5});osc(42,{v:.3,a:.01,d:1.8,at:1.7,f2:26,fx:false});noise(.6,{type:'lowpass',f:900,f2:120,v:.14,at:1.7,fx:false});
+   [523.25,659.25,783.99,1046.5,1318.5].forEach((f,i)=>bell(f,1.8+i*.08,.03));[-9,9].forEach(det=>osc(130.8,{type:'sawtooth',v:.022,a:.5,d:2.6,at:1.75,det}))},
+ chirp:()=>{bell(1318.5,0,.022);bell(1975.5,.07,.018)},
+ blip:()=>{osc(2300,{v:.02,d:.03,fx:false});noise(.02,{type:'highpass',f:6000,v:.02,fx:false})},
+ key:()=>{osc(1600+Math.random()*400,{type:'triangle',v:.022,d:.045});noise(.015,{type:'highpass',f:7000,v:.03,fx:false})},
+ tick:()=>osc(3400,{v:.007,d:.015,fx:false}),
+ whoosh:()=>noise(.35,{type:'bandpass',f:400,f2:3800,q:1.4,v:.05,a:.12}),
+ alarm:()=>{for(let i=0;i<6;i++){osc(i%2?660:880,{type:'square',v:.03,a:.01,d:.16,at:i*.22});osc(i%2?663:884,{type:'sawtooth',v:.015,a:.01,d:.16,at:i*.22})}},
+ power:()=>{noise(.7,{type:'bandpass',f:250,f2:5200,q:3,v:.05,a:.3});osc(110,{type:'sawtooth',v:.035,a:.05,d:.7,f2:880});[0,1,2,3].forEach(i=>bell(880+i*220,.65+i*.06,.018))},
+ down:()=>{osc(700,{type:'sawtooth',v:.035,a:.02,d:.9,f2:45});noise(.9,{type:'lowpass',f:3000,f2:90,v:.04})},
+ scan:()=>{noise(1.3,{type:'bandpass',f:300,f2:4500,q:9,v:.06,a:.05});osc(220,{v:.02,d:1.3,f2:660});osc(4400,{v:.006,d:1.2,at:.1})},
+ clank:(at=0)=>{noise(.12,{type:'bandpass',f:1500+Math.random()*900,q:5,v:.12,at});osc(160+Math.random()*60,{type:'square',v:.025,d:.08,at,f2:80,fx:false})},
+ suit:()=>{sfx.power();for(let i=0;i<12;i++)sfx.clank(.35+i*.15+Math.random()*.05);noise(1.6,{type:'lowpass',f:180,f2:2400,v:.05,at:.25});osc(55,{v:.25,a:.02,d:1.3,at:2.2,f2:32,fx:false});bell(1046.5,2.3,.03)},
+ think:on=>{const A=actx();if(!A)return;
+   if(on&&!hum&&soundOn){const o1=A.createOscillator(),o2=A.createOscillator(),l=A.createOscillator(),lg=A.createGain(),g=A.createGain();o1.frequency.value=110;o2.frequency.value=164.8;l.frequency.value=2.5;lg.gain.value=.005;l.connect(lg);lg.connect(g.gain);g.gain.value=.01;o1.connect(g);o2.connect(g);g.connect(master);[o1,o2,l].forEach(o=>o.start());hum={g,os:[o1,o2,l]}}
+   else if(!on&&hum){const h=hum;hum=null;h.g.gain.setTargetAtTime(0,A.currentTime,.08);setTimeout(()=>h.os.forEach(o=>{try{o.stop()}catch(e){}}),500)}}};
+/* ---------- startup song (user's own file, stored on this device only) ---------- */
+const songDB={open(){return new Promise((res,rej)=>{const r=indexedDB.open('jarvis',1);r.onupgradeneeded=()=>r.result.createObjectStore('files');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)})},
+  async get(k){const db=await this.open();return new Promise((res,rej)=>{const q=db.transaction('files').objectStore('files').get(k);q.onsuccess=()=>res(q.result);q.onerror=()=>rej(q.error)})},
+  async set(k,v){const db=await this.open();return new Promise((res,rej)=>{const t=db.transaction('files','readwrite');v==null?t.objectStore('files').delete(k):t.objectStore('files').put(v,k);t.oncomplete=res;t.onerror=()=>rej(t.error)})}};
+const music=new Audio();music.playsInline=true;let musicUrl=null,songName='';
+async function loadSong(){try{const r=await songDB.get('song');if(musicUrl)URL.revokeObjectURL(musicUrl);musicUrl=null;songName='';music.removeAttribute('src');if(r?.blob){musicUrl=URL.createObjectURL(r.blob);music.src=musicUrl;songName=r.name;music.load()}}catch(e){}showSong()}
+function showSong(){const n=$('songName');if(n)n.textContent=songName?'♪ '+songName:'No startup song chosen';const np=$('np');if(np){np.hidden=!songName||music.paused;$('npName').textContent=songName}}
+function mv(v){if(musicGain){musicGain.gain.setTargetAtTime(v,ac.currentTime,.15);music.volume=1}else music.volume=v}
+function duck(on){if(music.src)mv((cfg.musicVol??.7)*(on?.25:1))}
+music.addEventListener('play',showSong);music.addEventListener('pause',showSong);music.addEventListener('ended',showSong);
 /* ---------- status & telemetry ---------- */
-function setStatus(s,mode){$('status').textContent=s;for(const c of['think','speak','listen'])document.body.classList.toggle(c,mode===c)}
+function setStatus(s,mode){$('status').textContent=s;sfx.think(mode==='think');for(const c of['think','speak','listen'])document.body.classList.toggle(c,mode===c)}
 function idle(){if(listening)setStatus(wake?'Listening for the wake word…':'Listening…','listen');else setStatus(sample||apiKey?'Online. Awaiting instructions.':'Core offline — open in Claude, or tap ⚙')}
 let fps=60,fr=0,fl=performance.now();(function loop(t){fr++;if(t-fl>=1000){fps=fr;fr=0;fl=t}requestAnimationFrame(loop)})(fl);
 function ticker(){const up=Math.floor((Date.now()-T0)/1000);const u=`${String(Math.floor(up/3600)).padStart(2,'0')}:${String(Math.floor(up%3600/60)).padStart(2,'0')}:${String(up%60).padStart(2,'0')}`;
@@ -349,12 +399,12 @@ function addTimer(sec,label){timers.push({end:Date.now()+sec*1000,label:label||f
 function add(text,who,cls='',img){const el=document.createElement('div');el.className=`msg ${who} ${cls}`;if(who==='j'){const b=document.createElement('b');b.textContent=P().name.replace(/\./g,'');el.append(b)}const t=document.createElement('span');t.textContent=text;el.append(t);if(img){const i=new Image();i.src=img;i.alt='';el.append(i)}$('log').append(el);$('log').scrollTop=1e9;if(who==='j')sfx.chirp();return t}
 
 /* ---------- FX ---------- */
-function fx(title,sub,c='var(--cy)',units=0){const box=$('fx');box.style.setProperty('--c',c);box.innerHTML=`<div class="flash"></div>${units?'<div class="ring"></div>':''}${Array.from({length:units},(_,i)=>{const a=i/units*Math.PI*2;return`<i class="unit" style="--x:${Math.cos(a)*70}vmax;--y:${Math.sin(a)*70}vmax;--r:${a*57.3-90}deg;animation-delay:${i*60}ms"></i>`}).join('')}<div class="banner">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;clearTimeout(fx.t);fx.t=setTimeout(()=>box.innerHTML='',3400)}
+function fx(title,sub,c='var(--cy)',units=0){sfx.whoosh();const box=$('fx');box.style.setProperty('--c',c);box.innerHTML=`<div class="flash"></div>${units?'<div class="ring"></div>':''}${Array.from({length:units},(_,i)=>{const a=i/units*Math.PI*2;return`<i class="unit" style="--x:${Math.cos(a)*70}vmax;--y:${Math.sin(a)*70}vmax;--r:${a*57.3-90}deg;animation-delay:${i*60}ms"></i>`}).join('')}<div class="banner">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;clearTimeout(fx.t);fx.t=setTimeout(()=>box.innerHTML='',3400)}
 function confirmBox(msg){return new Promise(r=>{$('cMsg').textContent=msg;$('confirm').hidden=false;$('cYes').onclick=()=>{$('confirm').hidden=true;r(true)};$('cNo').onclick=()=>{$('confirm').hidden=true;r(false)}})}
 
 /* ---------- right panes ---------- */
 function pane(p){document.querySelectorAll('.rt').forEach(b=>b.setAttribute('aria-selected',b.dataset.p===p));['fab','scan','proto','sys'].forEach(x=>$('p-'+x).hidden=x!==p)}
-document.querySelector('.rtabs').onclick=e=>{const b=e.target.closest('.rt');if(b){sfx.blip();pane(b.dataset.p)}};
+document.querySelector('.rtabs').onclick=e=>{const b=e.target.closest('.rt');if(b){sfx.whoosh();pane(b.dataset.p)}};
 
 /* ---------- fabrication ---------- */
 const PH=b=>`<!doctype html><html><body style="margin:0;height:100vh;display:grid;place-items:center;background:#02080d;color:#7fb3c4;font:17px system-ui;text-align:center;padding:24px">${b}</body></html>`;
@@ -379,11 +429,11 @@ $('file').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)r
   else{const text=await f.text();att={text:text.slice(0,60000),name:f.name};$('shot').hidden=true;$('dropMsg').hidden=false;$('dropMsg').innerHTML=`<div class="lbl">FILE LOADED</div>${esc(f.name)} · ${text.length.toLocaleString()} characters`;$('drop').classList.add('loaded')}};
 function prepImage(f){return new Promise((res,rej)=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const k=Math.min(1,1568/Math.max(im.width,im.height)),c=document.createElement('canvas');c.width=Math.round(im.width*k);c.height=Math.round(im.height*k);c.getContext('2d').drawImage(im,0,0,c.width,c.height);URL.revokeObjectURL(u);const url=c.toDataURL('image/jpeg',.85);c.toBlob(b=>b?res({blob:b,url,b64:url.split(',')[1],type:'image/jpeg'}):rej(),'image/jpeg',.85)};im.onerror=rej;im.src=u})}
 async function scan(q){if(!att){add('Load an image or file into the scanner first, '+sir()+'.','j');pane('scan');return}
-  $('drop').classList.add('scanning');try{await ask(q,att)}finally{$('drop').classList.remove('scanning')}}
+  $('drop').classList.add('scanning');sfx.scan();try{await ask(q,att)}finally{$('drop').classList.remove('scanning')}}
 
 /* ---------- protocols ---------- */
 const PROTOS=[
- {id:'house_party',name:'House Party',desc:'Deploy all units. Full system power-up.',run:()=>{sfx.power();fx('HOUSE PARTY PROTOCOL','ALL UNITS DEPLOYED','var(--amb)',16);return'House Party Protocol engaged. All units are inbound, '+sir()+'.'}},
+ {id:'house_party',name:'House Party',desc:'Deploy all units. Full system power-up.',run:()=>{sfx.suit();fx('HOUSE PARTY PROTOCOL','ALL UNITS DEPLOYED','var(--amb)',16);return'House Party Protocol engaged. All units are inbound, '+sir()+'.'}},
  {id:'stealth',name:'Stealth Mode',desc:'Red low-visibility HUD. Toggle.',run:()=>{const on=document.body.classList.toggle('stealth');store.set('stealth',on);on?sfx.down():sfx.power();fx(on?'STEALTH MODE':'STANDARD MODE',on?'RUNNING DARK':'SYSTEMS RESTORED',on?'#ff4d4d':'var(--cy)');return on?'Stealth mode engaged. Running dark.':'Stealth mode disengaged. Lights back on.'}},
  {id:'focus',name:'Focus',desc:'25-minute deep-work countdown.',run:()=>{addTimer(1500,'Focus Protocol');fx('FOCUS PROTOCOL','25:00 ON THE CLOCK');pane('sys');return'Focus Protocol active. Twenty-five minutes on the clock; I shall hold your calls.'}},
  {id:'silent',name:'Silent Running',desc:'Mute voice and sound effects. Toggle.',run:()=>{soundOn=!soundOn;store.set('voice',soundOn);setSound();if(!soundOn)stopTalk();return soundOn?'Audio restored.':'Silent running. I shall keep my remarks on screen.'}},
@@ -411,8 +461,8 @@ async function elSpeak(text,o=cfg){const r=await fetch(`https://api.elevenlabs.i
   await new Promise((res,rej)=>{elAudio.onended=res;elAudio.onerror=()=>rej(new Error('playback failed'));elAudio.play().catch(rej)})}
 const elWhy=e=>/fail|fetch|network/i.test(e.message)&&window.claude?'Pages hosted inside Claude are not allowed to reach ElevenLabs. Host this page yourself to use it':e.message;
 function stopTalk(){tts?.stop?.();try{speechSynthesis.cancel()}catch(e){}try{elAudio.pause()}catch(e){}}
-function doneSpeaking(){speaking=false;idle();if(wake&&!listening)setTimeout(()=>{if(wake&&!listening&&!speaking)startRec(true)},250)}
-function speak(text){if(!soundOn||!text)return;const clean=text.replace(/[*#_`>]/g,'').slice(0,1900);speaking=true;if(rec&&listening){try{rec.abort()}catch(e){}}if(dict&&listening)dict.stop().catch(()=>{});setStatus('Speaking…','speak');
+function doneSpeaking(){speaking=false;duck(false);idle();if(wake&&!listening)setTimeout(()=>{if(wake&&!listening&&!speaking)startRec(true)},250)}
+function speak(text){if(!soundOn||!text)return;const clean=text.replace(/[*#_`>]/g,'').slice(0,1900);speaking=true;duck(true);if(rec&&listening){try{rec.abort()}catch(e){}}if(dict&&listening)dict.stop().catch(()=>{});setStatus('Speaking…','speak');
   if(cfg.engine==='eleven'&&cfg.elKey){elSpeak(clean).then(doneSpeaking,e=>{if(!elWarned){elWarned=true;add(`ElevenLabs voice unavailable: ${elWhy(e)}. Using my standard voice for now.`,'j','err')}fallbackSpeak(clean)});return}
   fallbackSpeak(clean)}
 function fallbackSpeak(clean){
@@ -457,7 +507,7 @@ function press(k){if(k==='⌫')return back();if(k==='↵')return $('form').reque
   if(k==='⇧'){shift=!shift;return drawKb()}if(k==='123'){layer='sym';return drawKb()}if(k==='ABC'){layer='abc';return drawKb()}if(k==='#+='){layer='more';return drawKb()}
   if(k==='🎙')return micToggle();if(k==='⌨🎤')return setHolo(false,true);if(k==='▾')return setHolo(false);
   ins(shift?k.toUpperCase():k);if(shift){shift=false;drawKb()}}
-$('kb').addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();b.classList.add('act');sfx.blip();const k=b.dataset.k;press(k);if(k==='⌫'){clearTimeout(rep);rep=setTimeout(()=>{rep=setInterval(back,60)},380)}});
+$('kb').addEventListener('pointerdown',e=>{const b=e.target.closest('.k');if(!b)return;e.preventDefault();b.classList.add('act');sfx.key();const k=b.dataset.k;press(k);if(k==='⌫'){clearTimeout(rep);rep=setTimeout(()=>{rep=setInterval(back,60)},380)}});
 const up=()=>{clearTimeout(rep);clearInterval(rep);document.querySelectorAll('.k.act').forEach(b=>b.classList.remove('act'))};
 ['pointerup','pointercancel','pointerleave'].forEach(ev=>$('kb').addEventListener(ev,up));
 $('showkb').onclick=()=>setHolo(true);
@@ -524,7 +574,7 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('h
   else if(H.pinch&&ratio>.5)hRelease();
   if(H.pinch){if(Math.hypot(H.x-H.start.x,H.y-H.start.y)>28)H.dragged=true;if(H.dragged&&H.scrollEl){H.scrollEl.scrollTop-=(H.y-H.start.ly)*1.6}H.start.ly=H.y}
   const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select')||null;
-  if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');H.hover=hv}}
+  if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
 function hRelease(){H.pinch=false;$('hcur').classList.remove('pinch');if(!H.dragged)hTap(H.x,H.y)}
 $('handBtn').onclick=()=>H.on?handOff():handOn();$('hoff').onclick=handOff;
 addEventListener('resize',()=>{H.x=Math.min(H.x,innerWidth);H.y=Math.min(H.y,innerHeight)});
@@ -628,12 +678,19 @@ $('elLoad').onclick=async()=>{const k=$('elKey').value.trim();if(!k){$('elInfo')
 $('elTest').onclick=async()=>{const o=elCfg();if(!o.elKey){$('elInfo').textContent='Enter your ElevenLabs API key first.';return}unlockAudio();$('elInfo').textContent='Synthesising…';
   try{await elSpeak(`Voice systems calibrated. Good to hear from you, ${$('title').value.trim()||'sir'}.`,o);$('elInfo').textContent='Voice test complete.'}catch(e){$('elInfo').textContent='Test failed: '+elWhy(e)+'.'}};
 $('gear').onclick=()=>{$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
-  drawSliders(cfg);$('smalltalk').checked=cfg.smalltalk;$('encourage').checked=cfg.encourage;$('precision').checked=cfg.precision;
+  drawSliders(cfg);$('musicVol').value=Math.round((cfg.musicVol??.7)*100);$('sfxVol').value=Math.round((cfg.sfxVol??.8)*100);showSong();$('smalltalk').checked=cfg.smalltalk;$('encourage').checked=cfg.encourage;$('precision').checked=cfg.precision;
   $('engine').value=cfg.engine;$('elKey').value=cfg.elKey;$('elVoice').value=cfg.elVoice;$('elModel').value=cfg.elModel;if([...$('elList').options].some(o=>o.value===cfg.elVoice))$('elList').value=cfg.elVoice;engineUI();
   $('coreInfo').textContent=sample?'Core: connected to Claude through this page. No key needed.':apiKey?'Core: standalone, using your API key.':'Core: offline. Open inside the Claude app, or add a key if you host this page yourself. The key stays in this browser.';$('sheet').hidden=false};
 $('closeSet').onclick=()=>$('sheet').hidden=true;
-$('saveSet').onclick=()=>{cfg={persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
+$('saveSet').onclick=()=>{mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
 
+$('songFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await songDB.set('song',{blob:f,name:f.name.replace(/\.[^.]+$/,'')});await loadSong();sfx.chirp()}catch(err){$('songName').textContent='Could not save that file on this device.'}};
+$('songDel').onclick=async()=>{music.pause();try{await songDB.set('song',null)}catch(e){}loadSong()};
+$('songTest').onclick=()=>{if(!music.src)return;if(music.paused){mv($('musicVol').value/100);music.play().catch(()=>{})}else music.pause()};
+$('musicVol').oninput=e=>{mv(e.target.value/100)};
+$('sfxVol').oninput=e=>{if(master)master.gain.value=e.target.value/100};
+$('npStop').onclick=()=>{music.pause();music.currentTime=0};
+loadSong();
 /* ---------- boot ---------- */
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
@@ -642,7 +699,7 @@ if(hist.length){hist.slice(-6).forEach(m=>add(m.content.replace(/\n\n\[File:[\s\
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
 (async()=>{for(const l of BL){await new Promise(r=>setTimeout(r,260));$('bootlog').insertAdjacentHTML('beforeend',`<div>${l} …<span class="ok">OK</span></div>`)}
   await new Promise(r=>setTimeout(r,200));$('bootlog').insertAdjacentHTML('beforeend','<div style="color:#fff">All systems nominal.</div>');$('engage').hidden=false})();
-$('engage').onclick=()=>{actx();sfx.boot();$('boot').classList.add('gone');setTimeout(()=>$('boot').remove(),900);
+$('engage').onclick=()=>{actx();sfx.boot();if(music.src){music.currentTime=0;mv(cfg.musicVol??.7);music.play().catch(()=>{})}$('boot').classList.add('gone');setTimeout(()=>$('boot').remove(),900);
   const h=new Date().getHours(),g=`Good ${h<5?'evening':h<12?'morning':h<17?'afternoon':'evening'}, ${sir()}. ${cfg.persona==='friday'?'Friday online. What are we building?':'All systems are online. The fabrication bay is at your disposal.'}`;
   setTimeout(()=>{if(!hist.length)add(g,'j');speak(g)},700)};
 if(window.claude?.use){setStatus('Linking to core…','think');
