@@ -111,7 +111,7 @@ body.think .status i{background:#fff;animation:breathe .6s infinite}body.listen 
 #world{position:absolute;left:0;top:0;transform-origin:0 0;width:1px;height:1px}
 .w.f{position:absolute;margin:0;box-shadow:0 30px 60px -30px #000c}
 .w.sizing{outline:1px dashed var(--cy2)}
-.zoomctl{position:absolute;right:14px;top:12px;display:flex;align-items:center;gap:6px;z-index:5;font:11px var(--mono);color:var(--dim)}
+.zoomctl{position:absolute;left:14px;bottom:calc(var(--dock,90px) + 10px);background:color-mix(in srgb,var(--panel) 85%,transparent);border:1px solid var(--line);border-radius:12px;padding:4px;display:flex;align-items:center;gap:6px;z-index:5;font:11px var(--mono);color:var(--dim)}
 .zoomctl span{min-width:44px;text-align:center}
 .sp-hud{position:absolute;left:16px;top:16px;font:500 10px var(--mono);letter-spacing:.24em;color:var(--dim);pointer-events:none;z-index:2}
 .space .sub{bottom:calc(var(--dock) + 10px);z-index:3}
@@ -120,6 +120,8 @@ body[data-view=space]{overflow:hidden;height:100dvh}
 .sw{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:12px;color:var(--dim);flex-direction:row!important}
 .sw input{width:34px;height:34px;border:1px solid var(--line);border-radius:8px;padding:0;background:none;cursor:pointer}
 #thColors{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:8px}
+.zpill{position:fixed;left:50%;top:calc(var(--top,60px) + 16px);transform:translateX(-50%);z-index:97;padding:8px 16px;border-radius:999px;background:#000c;border:1px solid var(--cy2);font:500 11px var(--mono);letter-spacing:.18em;color:#fff;pointer-events:none}.zpill[hidden]{display:none}
+.hcur[data-g=zoom]{width:70px;height:70px;margin:-35px 0 0 -35px;border-style:dotted;border-width:2px}
 .hcur[data-g=palm]{width:54px;height:54px;margin:-27px 0 0 -27px;border-style:dashed}
 .hcur[data-g=fist]{border-radius:10px;width:30px;height:30px;margin:-15px 0 0 -15px}
 </style>
@@ -461,7 +463,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .hpip button{position:absolute;right:4px;top:2px;width:36px;height:36px;border:0;background:none;color:#fff;font-size:18px;cursor:pointer}
 .hhover{box-shadow:0 0 0 2px var(--cy),0 0 20px var(--cy)!important}
 </style>
-<div class="hcur" id="hcur" hidden></div>
+<div class="hcur" id="hcur" hidden></div><div class="zpill" id="zpill" hidden></div>
 <div class="hpip" id="hpip" hidden><video id="hvid" playsinline muted></video><canvas id="hcan"></canvas><b id="hlbl">HAND TRACKING</b><button id="hdiag" aria-label="Hand tracking diagnostics" style="right:40px">🩺</button><button id="hoff" aria-label="Stop hand control">×</button></div>
 <style>
 .np{position:fixed;left:max(14px,env(safe-area-inset-left));bottom:max(14px,env(safe-area-inset-bottom));z-index:93;display:flex;align-items:center;gap:10px;height:44px;padding:0 6px 0 14px;border-radius:999px;border:1px solid var(--cy2);background:color-mix(in srgb,var(--panel) 90%,transparent);box-shadow:0 0 18px color-mix(in srgb,var(--cy) 25%,transparent);max-width:min(70vw,360px)}
@@ -669,7 +671,7 @@ $('showkb').onclick=()=>setHolo(true);$('kbBtn').onclick=()=>{sfx.blip();setHolo
 
 /* ---------- hand tracking ---------- */
 class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=0;this.t=0}a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(.001,(t-this.t)/1000);this.t=t;const d=(x-this.x)/dt;this.dx+=this.a(1,dt)*(d-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}}
-const H={fx:new OneEuro(1.1,.006),fy:new OneEuro(1.1,.006),on:false,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lastFrame:0,lost:0,g:'none',cand:'',cc:0,hist:[],poff:null,pan:null,fst:null,tgt:null,down:[0,0],errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0};
+const H={fx:new OneEuro(1,.012),fy:new OneEuro(1,.012),zf:new OneEuro(1.6,1.2),on:false,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,pinch:false,start:null,dragged:false,scrollEl:null,hover:null,lastT:-1,lastFrame:0,lost:0,g:'none',cand:'',cc:0,hist:[],poff:null,pan:null,fst:null,tgt:null,down:[0,0],errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0};
 const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
 const BONES=[[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
@@ -695,7 +697,7 @@ async function handOn(){
   try{await getCam()}
   catch(e){handFail(window.claude?'Pages inside Claude are not allowed to use the camera. Hand control works in your self-hosted copy.':'Camera access was refused ('+(e.name||e.message)+').');return}
   hLabel('LOADING MODEL…');setStatus('Loading hand-tracking model…','think');
-  try{if(!H.lm){const first=isApple?'CPU':'GPU';try{await makeLM(first)}catch(e){H.err='init '+first+': '+(e.message||e);await makeLM(first==='GPU'?'CPU':'GPU')}}}
+  try{if(!H.lm){const first=cfg.hCPU?'CPU':'GPU';try{await makeLM(first)}catch(e){H.err='init '+first+': '+(e.message||e);await makeLM(first==='GPU'?'CPU':'GPU')}}}
   catch(e){H.err='load: '+(e.message||e);handFail('The hand-tracking model could not load ('+(e.message||e)+'). Check your internet connection, then tap ✋ again.');return}
   H.on=true;$('handBtn').classList.add('on');hLabel('TRACKING · '+H.delegate);$('hcur').hidden=false;idle();sfx.power();fx('GESTURE CONTROL','POINT · PINCH TO CLICK · PINCH-DRAG TO SCROLL');
   add(`Gesture control online, ${sir()}. Point with your index finger, pinch to click, pinch and drag to scroll.`,'j');
@@ -711,7 +713,7 @@ async function hRecover(why){
   H.fixing=false}
 $('hvid').addEventListener('pause',()=>{if(H.on)$('hvid').play().catch(()=>{})});
 document.addEventListener('visibilitychange',()=>{if(!document.hidden&&H.on)setTimeout(()=>hRecover('resume'),300)});
-async function toCPU(){if(H.busy)return;H.busy=true;H.triedCPU=true;hLabel('SWITCHING TO CPU…');try{await makeLM('CPU');hLabel('TRACKING · CPU')}catch(e){H.err='CPU init: '+(e.message||e);hLabel('TRACKER FAILED — TAP 🩺')}H.busy=false}
+async function toCPU(){if(H.busy)return;H.busy=true;cfg.hCPU=true;store.set('cfg',cfg);H.triedCPU=true;hLabel('SWITCHING TO CPU…');try{await makeLM('CPU');hLabel('TRACKING · CPU')}catch(e){H.err='CPU init: '+(e.message||e);hLabel('TRACKER FAILED — TAP 🩺')}H.busy=false}
 function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('hvid');const now=performance.now();
   if(v.paused&&!H.fixing)v.play().catch(()=>{});
   if(v.readyState<2||v.currentTime===H.lastT){if(now-H.lastFrame>1500)hRecover('stalled');return}
@@ -725,13 +727,18 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('h
   H.hits++;H.noHandSince=now;if(H.lost)hLabel('TRACKING · '+H.delegate);H.lost=0;$('hcur').style.opacity=1;
   const col=getComputedStyle(document.body).getPropertyValue('--cy').trim()||'#3fe0ff';g.strokeStyle=col;g.fillStyle='#fff';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=10;
   g.beginPath();for(const[a,b]of BONES){g.moveTo(p[a].x*c.width,p[a].y*c.height);g.lineTo(p[b].x*c.width,p[b].y*c.height)}g.stroke();for(const q of p){g.beginPath();g.arc(q.x*c.width,q.y*c.height,3,0,7);g.fill()}
-  {const pin=h=>dist(h[4],h[8])/Math.max(.01,dist(h[0],h[9]))<.32;
-   if(q2&&pin(p)&&pin(q2)){const mid=h=>({x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2}),a=mid(p),b=mid(q2),dd=Math.hypot(a.x-b.x,a.y-b.y);H.z2c=(H.z2c||0)+1;
-     if(H.z2c>=2){if(!H.z2){if(H.g==='pinch'){H.dragged=true;hRelease()}H.g='zoom';H.cand='zoom';const over=document.elementFromPoint(H.x,H.y);const tb=!!over?.closest('#bdock');const sr=space.getBoundingClientRect();
-         H.z2={d0:dd,t:tb?'brain':VIEW==='space'?'space':'none',z0:tb?BT.z:SV.z,cx:sr.width/2,cy:sr.height/2};hLabel('TWO-HAND ZOOM · '+(tb?'BRAIN':H.z2.t.toUpperCase()))}
-       const f=dd/Math.max(.01,H.z2.d0);if(H.z2.t==='brain'){BT.z=Math.max(.7,Math.min(7,H.z2.z0*f))}else if(H.z2.t==='space'){zoomAt(H.z2.cx,H.z2.cy,Math.max(.3,Math.min(2.5,H.z2.z0*f))/SV.z)}
-       $('hcur').dataset.g='zoom'}return}
-   H.z2c=0;if(H.z2){H.z2=null;H.g='none';H.cand='';hLabel('POINT · '+H.delegate)}}
+  {const pr=h=>dist(h[4],h[8])/Math.max(.01,dist(h[0],h[9])),thr=H.z2?.5:.32,both=!!q2&&pr(p)<thr&&pr(q2)<thr;
+   if(both){H.z2c=(H.z2c||0)+1;H.z2last=now}else if(!H.z2)H.z2c=0;
+   if(both&&(H.z2||H.z2c>=2)){const mid=h=>({x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2}),a=mid(p),b=mid(q2),dd=H.zf.f(Math.hypot(a.x-b.x,a.y-b.y),now);
+     const mx=(1-Math.min(1,Math.max(0,((a.x+b.x)/2-.15)/.7)))*innerWidth,my=Math.min(1,Math.max(0,((a.y+b.y)/2-.15)/.7))*innerHeight;
+     if(!H.z2){if(H.g==='pinch'){H.dragged=true;hRelease()}H.g='zoom';H.cand='zoom';const over=document.elementFromPoint(mx,my);const tb=!!over?.closest('#bdock')&&!BD.min;
+       H.z2={d0:dd,t:tb?'brain':VIEW==='space'?'space':'none',z0:tb?BT.z:SV.z};hLabel('TWO-HAND ZOOM · '+(tb?'BRAIN':H.z2.t==='space'?'SPACE':'GRID (no zoom)'));sfx.tick()}
+     const f=Math.pow(dd/Math.max(.005,H.z2.d0),1.4);
+     if(H.z2.t==='brain'){const tz=Math.max(.7,Math.min(7,H.z2.z0*f)),r=$('bdCv').getBoundingClientRect();bzoom(1+(tz/BT.z-1)*.5,Math.max(0,Math.min(r.width,mx-r.left)),Math.max(0,Math.min(r.height,my-r.top)));zpill('BRAIN ×'+BT.z.toFixed(1))}
+     else if(H.z2.t==='space'){const tz=Math.max(.3,Math.min(2.5,H.z2.z0*f)),r=space.getBoundingClientRect();zoomAt(mx-r.left,my-r.top,1+(tz/SV.z-1)*.5);zpill('SPACE '+Math.round(SV.z*100)+'%')}
+     else zpill('ZOOM WORKS IN SPACE OR ON THE BRAIN');
+     H.x=mx;H.y=my;$('hcur').style.transform=`translate(${mx}px,${my}px)`;$('hcur').dataset.g='zoom';return}
+   if(H.z2){if(now-(H.z2last||0)<300)return;H.z2=null;H.z2c=0;H.g='none';H.cand='';H.zf=new OneEuro(1.6,1.2);zpill('');hLabel('POINT · '+H.delegate)}}
   // ---- gesture engine: point = cursor, pinch = click/drag, open palm = pan, fist = swipe between views ----
   const now2=performance.now(),ext=(t,pp)=>dist(p[t],p[0])>dist(p[pp],p[0])*1.12,fx=[ext(8,6),ext(12,10),ext(16,14),ext(20,18)],nExt=fx.filter(Boolean).length;
   const pr=dist(p[4],p[8])/Math.max(.01,dist(p[0],p[9]));
@@ -751,6 +758,7 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('h
     else if(Math.abs(dy)>innerHeight*.18&&Math.abs(dy)>Math.abs(dx)*1.4&&dt<900){H.fst.done=true;if(VIEW==='space'){if(dy<0)$('zFit').click();else{SV.z=1;applySV()}}hLabel(dy<0?'SWIPE ↑ OVERVIEW':'SWIPE ↓ RESET')}}
   if(H.g==='point'||H.g==='pinch'){const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
   else if(H.hover){H.hover.classList.remove('hhover');H.hover=null}}
+let zpT;function zpill(t){const z=$('zpill');if(!t){z.hidden=true;return}z.textContent=t;z.hidden=false;clearTimeout(zpT);zpT=setTimeout(()=>z.hidden=true,900)}
 function hPE(x,y){return{bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,pointerId:77,pointerType:'touch',isPrimary:true,button:0,buttons:1}}
 function hGesture(g,prev,t){if(prev==='pinch')hRelease();H.g=g;hLabel({point:'POINT',pinch:'PINCH · CLICK',palm:'OPEN PALM · PAN',fist:'FIST · SWIPE'}[g]+' · '+H.delegate);
   if(g==='pinch'){const old=H.hist.find(h=>t-h[0]<=140)||[0,H.x,H.y];H.down=[old[1],old[2]];H.dragged=false;H.tgt=document.elementFromPoint(old[1],old[2]);if(H.tgt)H.tgt.dispatchEvent(new PointerEvent('pointerdown',hPE(old[1],old[2])));$('hcur').classList.add('pinch')}
@@ -946,7 +954,7 @@ function placeF(el,it){el.classList.add('f');el.style.gridColumn=el.style.gridRo
 const BRS={px:0,py:0};
 let SD=null;const SP=new Map();
 const sxy=e=>{const r=space.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
-function zoomAt(px,py,f){const z=Math.max(.3,Math.min(2.5,SV.z*f)),wx=(px-SV.x)/SV.z,wy=(py-SV.y)/SV.z;SV.z=z;SV.x=px-wx*z;SV.y=py-wy*z;applySV()}
+function zoomAt(px,py,f){if(!isFinite(f)||f<=0)return;const z=Math.max(.3,Math.min(2.5,SV.z*f)),wx=(px-SV.x)/SV.z,wy=(py-SV.y)/SV.z;SV.z=z;SV.x=px-wx*z;SV.y=py-wy*z;applySV()}
 space.addEventListener('pointerdown',e=>{const w=e.target.closest('.w');
   if(w){const it=layout.find(x=>x.id===w.dataset.id);if(!it)return;it.zi=++zTop;w.style.zIndex=it.zi;const r=e.target.closest('.wr'),h=e.target.closest('.wh');
     if(r)SD={m:'r',el:w,it,x:e.clientX,y:e.clientY,W:it.W,H:it.H};else if(h&&!e.target.closest('button'))SD={m:'m',el:w,it,x:e.clientX,y:e.clientY,ox:it.x,oy:it.y};else return;
@@ -958,7 +966,7 @@ space.addEventListener('pointermove',e=>{const[x,y]=sxy(e);BRS.px=x;BRS.py=y;if(
   if(SD.m==='m'){SD.it.x=Math.round((SD.ox+(e.clientX-SD.x)/SV.z)/10)*10;SD.it.y=Math.round((SD.oy+(e.clientY-SD.y)/SV.z)/10)*10;placeF(SD.el,SD.it)}
   else if(SD.m==='r'){SD.it.W=Math.max(200,Math.round((SD.W+(e.clientX-SD.x)/SV.z)/10)*10);SD.it.H=Math.max(140,Math.round((SD.H+(e.clientY-SD.y)/SV.z)/10)*10);placeF(SD.el,SD.it)}
   else if(SD.m==='p'){SV.x=SD.ox+x-SD.x;SV.y=SD.oy+y-SD.y;SD.moved=Math.max(SD.moved,Math.hypot(x-SD.x,y-SD.y));applySV()}
-  else if(SD.m==='z'&&SP.size===2){const a=[...SP.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z=Math.max(.3,Math.min(2.5,SD.z0*d/SD.d0)),wx=(SD.cx-SD.ox)/SD.z0,wy=(SD.cy-SD.oy)/SD.z0;SV.z=z;SV.x=SD.cx-wx*z;SV.y=SD.cy-wy*z;applySV()}});
+  else if(SD.m==='z'&&SP.size===2){const a=[...SP.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z=Math.max(.3,Math.min(2.5,SD.z0*d/Math.max(1,SD.d0))),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2,wx=(SD.cx-SD.ox)/SD.z0,wy=(SD.cy-SD.oy)/SD.z0;SV.z=z;SV.x=mx-wx*z;SV.y=my-wy*z;applySV();zpill('SPACE '+Math.round(z*100)+'%')}});
 const spEnd=e=>{SP.delete(e.pointerId);space.classList.remove('panning');if(!SD)return;if(SD.el)SD.el.classList.remove('drag','sizing');
 if(SD.m==='m'||SD.m==='r')saveLayout();if(SD.m!=='z'||SP.size===0)SD=null};
 space.addEventListener('pointerup',spEnd);space.addEventListener('pointercancel',spEnd);space.addEventListener('pointerleave',()=>{BRS.px=BRS.py=-1e4});
@@ -1004,7 +1012,7 @@ $('bdCv').addEventListener('pointerdown',e=>{const[x,y]=bxy(e);BP.set(e.pointerI
   if(BP.size===1)bg={m:'r',x,y,yaw:BR.yaw,pitch:BR.pitch,px:BT.panX,py:BT.panY,moved:0};else if(BP.size===2){const a=[...BP.values()];bg={m:'z',d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z0:BT.z,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2,px:BT.panX,py:BT.panY,moved:99}}});
 $('bdCv').addEventListener('pointermove',e=>{const[x,y]=bxy(e);BT.px=x;BT.py=y;if(!BP.has(e.pointerId)||!bg)return;BP.set(e.pointerId,{x,y});
   if(bg.m==='r'){bg.moved=Math.max(bg.moved,Math.hypot(x-bg.x,y-bg.y));if(BT.z>1.3&&e.shiftKey!==true&&BP.size===1&&bg.moved>4&&e.pointerType!=='mouse'){BT.panX=bg.px+x-bg.x;BT.panY=bg.py+y-bg.y}else{BR.drag={};BR.yaw=bg.yaw+(x-bg.x)*.008;BR.pitch=Math.max(-1,Math.min(1,bg.pitch+(y-bg.y)*.006))}}
-  else if(BP.size===2){const a=[...BP.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;BT.z=bg.z0;BT.panX=bg.px+(mx-bg.mx);BT.panY=bg.py+(my-bg.my);bzoom(d/bg.d0,mx,my)}});
+  else if(BP.size===2){const a=[...BP.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;BT.z=bg.z0;BT.panX=bg.px+(mx-bg.mx);BT.panY=bg.py+(my-bg.my);bzoom(d/Math.max(1,bg.d0),mx,my);zpill('BRAIN ×'+BT.z.toFixed(1))}});
 const bpEnd=e=>{BP.delete(e.pointerId);BR.drag=null;if(!bg)return;if(bg.m==='r'&&bg.moved<6&&BP.size===0){const[x,y]=bxy(e);if(!bInfoTap(x,y)){brainBurst(60);sfx.tick()}}if(BP.size===0)bg=null};
 $('bdCv').addEventListener('pointerup',bpEnd);$('bdCv').addEventListener('pointercancel',bpEnd);$('bdCv').addEventListener('pointerleave',()=>{BT.px=BT.py=-1e4});
 $('bdCv').addEventListener('wheel',e=>{e.preventDefault();const[x,y]=bxy(e);bzoom(Math.exp(-e.deltaY*(e.deltaMode===1?.05:.004)),x,y)},{passive:false});
@@ -1015,6 +1023,7 @@ function bInfoTap(x,y){const PX=BT.PX;if(!PX)return false;let best=null,bd=18*18
 $('bdPop').onclick=e=>{const b=e.target.closest('[data-np]');if(!b)return;const p=$('bdPop'),en=p._e;p.hidden=true;if(b.dataset.np==='again')ask(en.x);if(b.dataset.np==='forget'){nlog=nlog.filter(x=>x!==en);store.set('nlog',nlog);assignInfo()}};
 setInterval(()=>{if(BD.min)return;$('bdStats').innerHTML=`<span><i class="lg b"></i>${BR.N.length.toLocaleString()} neurons</span><span><i class="lg w"></i>${BR.info.length} memories</span><span>${BR.P.length} signals</span><span>×${BT.z.toFixed(1)}${BT.z<1.6?' · zoom in to read':''}</span>`;$('bdMode').textContent=BR.mode?{speak:'SPEAKING',think:'PROCESSING',listen:'LISTENING',idle:'STANDBY'}[BR.mode]:'STANDBY'},400);
 
+for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>{if(e.target.closest?.('#space,#bdock'))e.preventDefault()},{passive:false});
 /* ---------- appearance editor ---------- */
 const THEMES={
  neural:{name:'Neural blue',bg:'#000000',spacebg:'#0a0a0b',panel:'#0c0e12',line:'#1f242b',accent:'#dff3ff',brain:'#2f62ff',brain2:'#8fdcff',ink:'#e8ecf0',dim:'#7b858f',alert:'#ff453a',gridc:'#ffffff',radius:16,glass:78,blur:14,font:'Inter Tight',grid:'blueprint',dens:1},
