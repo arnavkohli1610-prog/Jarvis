@@ -233,6 +233,8 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .chk{width:22px;height:22px;accent-color:var(--cy);flex:none}
 .tm{font:700 17px Orbitron,sans-serif;color:var(--amb);font-variant-numeric:tabular-nums;white-space:nowrap}
 .empty{color:var(--dim);font-size:15px}
+.wxd{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin-top:12px}.wxd div{display:flex;flex-direction:column;gap:2px;border:1px solid var(--line);border-radius:10px;padding:8px;font-size:14px}.wxd b{color:var(--cy)}.wxd em{font-style:normal;color:#fff;font-weight:700;white-space:nowrap}.wxd small{color:var(--dim)}
+@media(max-width:600px){.wxd{grid-template-columns:repeat(3,minmax(0,1fr))}}
 #diag{font:13px/1.65 var(--mono);color:var(--ink);white-space:pre-wrap;min-height:120px;max-height:260px;overflow:auto;margin:0}
 #diag .ok{color:#7dffb0}#diag .w{color:var(--amb)}
 @media(max-width:960px){.app{grid-template-columns:1fr}.left{min-height:auto}.log{min-height:300px;max-height:50vh}}
@@ -240,6 +242,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 @media(max-width:1280px){.radar{display:none}}.top .btn{flex:none}
 </style>
   <section class="pane" id="p-sys" hidden>
+    <div class="card"><div class="fhead"><h2 style="margin:0;flex:1">WEATHER</h2><span class="hint" id="wxPlace"></span><button class="btn" id="wxRef" aria-label="Refresh weather">↻</button></div><div id="wx" style="margin-top:8px">Tap ↻ for live weather (allow location, or set a city in ⚙).</div></div>
     <div class="mini">
       <div class="card"><h2>LOCAL TIME</h2><div class="clock" id="clock">--:--</div><div class="date" id="date"></div></div>
       <div class="card"><h2>TIMERS</h2><ul id="timers"></ul></div>
@@ -345,6 +348,12 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <div style="height:8px;border-radius:4px;background:var(--line);overflow:hidden"><div id="lmBar" style="height:100%;width:0;background:var(--cy);transition:width .3s"></div></div>
     <p class="hint" id="lmInfo">Runs entirely on your iPad: free and offline after a one-time download. Needs iPadOS 26 or newer (WebGPU). Much less capable than Claude: good for chat and quick questions, weak at hard maths, big builds and photos.</p>
   </div>
+  <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
+    <div class="lbl" style="margin:0">INTERNET &amp; WEATHER</div>
+    <label class="tog"><input type="checkbox" id="webOn"> Web search with my API key (live news, prices, scores; each search adds a small cost)</label>
+    <label>Weather city (leave empty to use your location)<input id="city" placeholder="e.g. Chandigarh" autocomplete="off"></label>
+    <p class="hint">Weather, Wikipedia and Apple Music are free and need no key. They work in your own app, not inside Claude.</p>
+  </div>
   <p class="hint" id="coreInfo"></p>
   <div style="display:flex;gap:8px"><button class="btn go" id="saveSet">Save</button><button class="btn" id="closeSet">Close</button></div>
 </div></div>
@@ -377,6 +386,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
 .np i b:nth-child(2){animation-delay:.2s}.np i b:nth-child(3){animation-delay:.4s}@keyframes eq{from{height:3px}to{height:16px}}
 .np button{width:36px;height:36px;border-radius:50%;border:0;background:var(--cy);color:#021;font-weight:900;cursor:pointer}
 </style>
+<div class="np" id="amp" hidden style="bottom:max(66px,calc(env(safe-area-inset-bottom) + 52px));height:58px;padding-left:6px"><img id="amArt" alt="" width="46" height="46" style="border-radius:8px;flex:none" hidden><div style="display:flex;flex-direction:column;line-height:1.15;min-width:0;flex:1"><span id="amT" style="color:#fff"></span><small id="amA" style="color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis"></small></div><button id="amPlay" aria-label="Play or pause">▶</button><a id="amOpen" href="#" target="_blank" rel="noopener" class="btn" style="height:36px;min-width:0;padding:0 10px;text-decoration:none;color:var(--ink);font-size:14px">Open ↗</a><button id="amX" aria-label="Close" style="background:transparent;color:var(--dim)">×</button></div>
 <div class="np" id="np" hidden><i><b></b><b></b><b></b></i><span id="npName"></span><button id="npStop" aria-label="Stop music">■</button></div>
 <div id="fx"></div>
 
@@ -436,7 +446,7 @@ function setStatus(s,mode){$('status').textContent=s;sfx.think(mode==='think');f
 function idle(){if(listening)setStatus(wake?'Listening for the wake word…':'Listening…','listen');else{const b=typeof pickBrain==='function'?pickBrain():(sample||apiKey?'x':null);setStatus(b==='local'?'Online (offline brain). Awaiting instructions.':b==='loading'?`Offline brain loading ${LLM.pct}%…`:b&&b!=='nolocal'?'Online. Awaiting instructions.':'Core offline — tap ⚙')}}
 let fps=60,fr=0,fl=performance.now();(function loop(t){fr++;if(t-fl>=1000){fps=fr;fr=0;fl=t}requestAnimationFrame(loop)})(fl);
 function ticker(){const up=Math.floor((Date.now()-T0)/1000);const u=`${String(Math.floor(up/3600)).padStart(2,'0')}:${String(Math.floor(up%3600/60)).padStart(2,'0')}:${String(up%60).padStart(2,'0')}`;
-  $('ticker').innerHTML=[['CORE',(b=>b==='claude'?'CLAUDE LINK':b==='api'?'API LINK':b==='local'?'ON-DEVICE':b==='loading'?'LOADING '+LLM.pct+'%':'OFFLINE')(typeof pickBrain==='function'?pickBrain():null)],['NET',navigator.onLine?'ONLINE':'OFFLINE'],['UPTIME',u],['FPS',fps],['TASKS',tasks.filter(t=>!t.done).length],['TIMERS',timers.filter(t=>!t.fired).length],['MODE',document.body.classList.contains('stealth')?'STEALTH':cfg.persona.toUpperCase()]].map(([a,b])=>`<span>${a} <b>${esc(b)}</b></span>`).join('')}
+  $('ticker').innerHTML=[['CORE',(b=>b==='claude'?'CLAUDE LINK':b==='api'?'API LINK':b==='local'?'ON-DEVICE':b==='loading'?'LOADING '+LLM.pct+'%':'OFFLINE')(typeof pickBrain==='function'?pickBrain():null)],['NET',navigator.onLine?'ONLINE':'OFFLINE'],['UPTIME',u],['FPS',fps],['TASKS',tasks.filter(t=>!t.done).length],['TIMERS',timers.filter(t=>!t.fired).length],['WX',wxLast?Math.round(wxLast.now.temp)+'°C':'—'],['MODE',document.body.classList.contains('stealth')?'STEALTH':cfg.persona.toUpperCase()]].map(([a,b])=>`<span>${a} <b>${esc(b)}</b></span>`).join('')}
 
 /* ---------- panels ---------- */
 function tick(){const d=new Date();$('clock').textContent=d.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});$('date').textContent=d.toLocaleDateString([],{weekday:'long',day:'numeric',month:'long'});renderTimers();ticker()}
@@ -642,6 +652,44 @@ $('hdiag').onclick=e=>{e.stopPropagation();handDiag()};
 $('handBtn').onclick=()=>H.on?handOff():handOn();$('hoff').onclick=handOff;
 addEventListener('resize',()=>{H.x=Math.min(H.x,innerWidth);H.y=Math.min(H.y,innerHeight)});
 
+/* ---------- live data: weather, web, music ---------- */
+const WMO={0:'Clear sky',1:'Mainly clear',2:'Partly cloudy',3:'Overcast',45:'Fog',48:'Icy fog',51:'Light drizzle',53:'Drizzle',55:'Heavy drizzle',56:'Freezing drizzle',57:'Freezing drizzle',61:'Light rain',63:'Rain',65:'Heavy rain',66:'Freezing rain',67:'Freezing rain',71:'Light snow',73:'Snow',75:'Heavy snow',77:'Snow grains',80:'Rain showers',81:'Heavy showers',82:'Violent showers',85:'Snow showers',86:'Heavy snow showers',95:'Thunderstorm',96:'Thunderstorm with hail',99:'Severe thunderstorm with hail'};
+let wxLast=null;
+const getJSON=async(u,ms=10000)=>{const c=new AbortController(),t=setTimeout(()=>c.abort(),ms);try{const r=await fetch(u,{signal:c.signal});if(!r.ok)throw new Error('HTTP '+r.status);return await r.json()}catch(e){throw new Error(window.claude?'Pages inside Claude cannot reach the internet; use your own JARVIS app.':(e.name==='AbortError'?'timed out':e.message))}finally{clearTimeout(t)}};
+async function geo(place){if(place&&!/^(here|my location|current location)$/i.test(place)){const j=await getJSON('https://geocoding-api.open-meteo.com/v1/search?count=1&language=en&name='+encodeURIComponent(place));const g=j.results?.[0];if(!g)throw new Error('I could not find a place called '+place);return{lat:g.latitude,lon:g.longitude,name:[g.name,g.admin1,g.country].filter(Boolean).join(', ')}}
+  if(cfg.city)return geo(cfg.city);
+  return new Promise((res,rej)=>{if(!navigator.geolocation)return rej(new Error('No location available. Set a weather city in ⚙.'));navigator.geolocation.getCurrentPosition(p=>res({lat:+p.coords.latitude.toFixed(3),lon:+p.coords.longitude.toFixed(3),name:'Your location'}),()=>rej(new Error('Location permission was denied. Allow it, or set a weather city in ⚙.')),{timeout:12000,maximumAge:900000})})}
+async function getWeather(place){const g=await geo(place);
+  const j=await getJSON(`https://api.open-meteo.com/v1/forecast?latitude=${g.lat}&longitude=${g.lon}&current=temperature_2m,apparent_temperature,relative_humidity_2m,weather_code,wind_speed_10m,precipitation&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset,uv_index_max&timezone=auto&forecast_days=5`);
+  if(j.error)throw new Error(j.reason||'weather error');const c=j.current,d=j.daily;
+  const w={place:g.name,units:'°C, km/h, mm',now:{temp:c.temperature_2m,feels_like:c.apparent_temperature,humidity:c.relative_humidity_2m,wind:c.wind_speed_10m,precip:c.precipitation,condition:WMO[c.weather_code]||'Unknown'},
+    days:d.time.map((t,i)=>({date:t,condition:WMO[d.weather_code[i]]||'—',max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],rain_chance:d.precipitation_probability_max?.[i],uv:d.uv_index_max?.[i],sunrise:String(d.sunrise[i]).slice(11),sunset:String(d.sunset[i]).slice(11)})),fetched:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
+  wxLast=w;if(!place||place===cfg.city)store.set('wx',w);drawWx(w);ticker();return w}
+function drawWx(w){if(!w)return;$('wxPlace').textContent=w.place+' · '+w.fetched;const n=w.now;
+  $('wx').innerHTML=`<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap"><div class="clock">${Math.round(n.temp)}°</div><div><b style="color:#fff;font-size:19px">${esc(n.condition)}</b><div class="date">Feels ${Math.round(n.feels_like)}° · Humidity ${n.humidity}% · Wind ${Math.round(n.wind)} km/h</div></div></div>
+  <div class="wxd">${w.days.map((d,i)=>`<div><b>${i?new Date(d.date+'T12:00').toLocaleDateString([],{weekday:'short'}):'Today'}</b><span>${esc(d.condition)}</span><em>${Math.round(d.max)}° / ${Math.round(d.min)}°</em><small>${d.rain_chance??0}% rain</small></div>`).join('')}</div>`}
+$('wxRef').onclick=()=>{$('wx').textContent='Scanning the skies…';getWeather().catch(e=>{$('wx').textContent='Weather unavailable: '+e.message})};
+async function wxAuto(){if(window.claude)return;try{const st=cfg.city?'granted':(await navigator.permissions?.query({name:'geolocation'}))?.state;if(st==='granted')getWeather().catch(()=>{})}catch(e){}}
+// Wikipedia (free, no key)
+async function wiki(q){const s=await getJSON('https://en.wikipedia.org/w/rest.php/v1/search/page?limit=3&q='+encodeURIComponent(q));const p=s.pages?.[0];if(!p)throw new Error('Nothing found on Wikipedia for '+q);
+  const sum=await getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.key));return{title:sum.title,summary:sum.extract,url:sum.content_urls?.desktop?.page||('https://en.wikipedia.org/wiki/'+p.key),also:s.pages.slice(1).map(x=>x.title)}}
+// Apple Music (search + 30s previews; full songs open in the Music app)
+const pv=new Audio();pv.playsInline=true;pv.preload='auto';let pvTrack=null,quietReply=false;
+const mCountry=((navigator.language||'en-US').split('-')[1]||'US').toUpperCase();
+function jsonp(url){return new Promise((res,rej)=>{const cb='jp'+Date.now()+Math.floor(Math.random()*1e5),s=document.createElement('script');const done=()=>{clearTimeout(t);delete window[cb];s.remove()};const t=setTimeout(()=>{done();rej(new Error('Apple Music did not answer'))},9000);
+  window[cb]=d=>{done();res(d)};s.onerror=()=>{done();rej(new Error(window.claude?'Pages inside Claude cannot reach Apple Music; use your own JARVIS app.':'Apple Music search blocked'))};s.src=url+'&callback='+cb;document.head.append(s)})}
+async function musicSearch(q,n=6){const d=await jsonp(`https://itunes.apple.com/search?media=music&entity=song&limit=${n}&country=${mCountry}&term=${encodeURIComponent(q)}`);
+  return(d.results||[]).map(r=>({title:r.trackName,artist:r.artistName,album:r.collectionName,year:String(r.releaseDate||'').slice(0,4),preview:r.previewUrl,url:r.trackViewUrl,art:r.artworkUrl100?.replace('100x100','300x300')}))}
+async function playMusic(q){const r=await musicSearch(q);const t=r.find(x=>x.preview);if(!t)throw new Error('No match on Apple Music for '+q);pvTrack=t;music.pause();pv.src=t.preview;quietReply=true;
+  let ok=true;try{await pv.play()}catch(e){ok=false}drawAm(ok);return{playing:`${t.title} by ${t.artist}`,album:t.album,note:'Plays a 30-second Apple Music preview here; the Open button plays the full song in the Apple Music app.',autoplay_blocked:!ok}}
+function drawAm(ok=true){const a=$('amp');if(!pvTrack){a.hidden=true;return}a.hidden=false;$('amT').textContent=pvTrack.title;$('amA').textContent=pvTrack.artist+(ok?'':' · tap ▶ to play');$('amOpen').href=pvTrack.url||('https://music.apple.com/search?term='+encodeURIComponent(pvTrack.title+' '+pvTrack.artist));
+  const im=$('amArt');im.hidden=!pvTrack.art;if(pvTrack.art)im.src=pvTrack.art;$('amPlay').textContent=pv.paused?'▶':'❚❚'}
+pv.addEventListener('play',()=>drawAm());pv.addEventListener('pause',()=>drawAm());pv.addEventListener('ended',()=>{$('amA').textContent='Preview ended · open the full song ↗';$('amPlay').textContent='▶'});
+$('amPlay').onclick=()=>{pv.paused?pv.play().catch(()=>{}):pv.pause()};$('amX').onclick=()=>{pv.pause();pvTrack=null;drawAm()};
+$('amArt').onerror=()=>{$('amArt').hidden=true};
+document.addEventListener('pointerdown',()=>{if(pv.paused&&!pvTrack){try{pv.src='data:audio/wav;base64,UklGRiQAAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YQAAAAA=';pv.play().catch(()=>{})}catch(e){}}},{once:true});
+const webOn=()=>!!apiKey&&cfg.web!==false&&!sample&&cfg.brain!=='offline';
+
 /* ---------- tools ---------- */
 const tools=[
  {name:'render',description:'Build and display a live, runnable creation in the Fabrication Bay: web page, app, game, 3D model (three.js), simulation, chart, diagram or animation. Pass ONE complete self-contained HTML document.',inputSchema:{type:'object',properties:{title:{type:'string'},html:{type:'string'}},required:['title','html']},execute:({title,html})=>{setFab({title,lang:'html',code:html});return{ok:true,displayed:true}}},
@@ -660,6 +708,11 @@ const tools=[
  {name:'add_task',description:'Add a to-do item.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:({text})=>{tasks.push({text,done:false});renderTasks();return{ok:true}}},
  {name:'complete_task',description:'Mark a task done by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{if(!tasks[index])throw new Error('No such task');tasks[index].done=true;renderTasks();return{ok:true}}},
  {name:'remember',description:'Store a fact the user wants remembered.',inputSchema:{type:'object',properties:{fact:{type:'string'}},required:['fact']},execute:({fact})=>{notes.push(fact);renderNotes();return{ok:true}}},
+ {name:'get_weather',description:'Live weather and 5-day forecast (metric). Omit place for the user\'s own location or saved city.',inputSchema:{type:'object',properties:{place:{type:'string'}}},execute:async({place})=>{const w=await getWeather(place);if(!place)pane('sys');return w}},
+ {name:'wikipedia',description:'Look up a topic on Wikipedia and return its summary and link. Free; good for facts about people, places, science and history.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>wiki(query)},
+ {name:'play_music',description:'Find a song on Apple Music and play its 30-second preview, with a button to open the full song in the Apple Music app. Use for "play X", "put on some X".',inputSchema:{type:'object',properties:{query:{type:'string',description:'song and/or artist'}},required:['query']},execute:({query})=>playMusic(query)},
+ {name:'music_search',description:'Search Apple Music songs and return matches (title, artist, album, year, link) without playing.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>musicSearch(query,8).then(r=>r.map(({preview,art,...x})=>x))},
+ {name:'music_control',description:'Control the Apple Music preview player.',inputSchema:{type:'object',properties:{action:{type:'string',enum:['pause','resume','stop']}},required:['action']},execute:({action})=>{if(action==='pause')pv.pause();else if(action==='resume')pv.play().catch(()=>{});else{pv.pause();pvTrack=null;drawAm()}return{ok:true}}},
  {name:'save_knowledge',description:'Save a note, spec, summary or reference into the user\'s Knowledge Core project files so it is remembered long-term. Use when the user says save this, add to my notes/knowledge, etc.',inputSchema:{type:'object',properties:{title:{type:'string'},text:{type:'string'}},required:['title','text']},execute:({title,text})=>{kb.files.unshift({id:Date.now(),title,text,pin:false});saveKB();return{ok:true}}},
  {name:'forget',description:'Delete a stored memory by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{notes.splice(index,1);renderNotes();return{ok:true}}}
 ];
@@ -682,7 +735,7 @@ $('presets').onclick=e=>{const b=e.target.closest('[data-pre]');if(!b)return;sfx
 const PERSONA=()=>`PERSONALITY: ${TRAITS.map(t=>t.p[lvl(cfg[t.id]??50)]).join(' ')}
 ${cfg.smalltalk?'Sound like a real person, not a chatbot: vary your phrasing, use natural reactions sparingly ("Ah.", "Right then.", "Hmm."), show genuine curiosity, refer back to things the user said earlier, have opinions when asked, and show feelings that fit the moment (pleased, concerned, amused). Notice the time of day. Never say "As an AI" or use corporate filler. If sincerely asked whether you are human, be honest that you are an AI.':'Keep a polished assistant manner.'}
 ${cfg.encourage?'Encourage the user with their projects, robotics and studies; celebrate progress briefly and sincerely.':''}
-ACCURACY OVERRIDES PERSONALITY. Humour and style never come at the cost of being right. Never invent facts, numbers, names, quotes, sources, specs or prices. Use the calculate tool for every arithmetic or unit calculation instead of doing it in your head. If you are not sure, say so plainly and say how to verify; a confident wrong answer is the worst outcome. You have no live internet: say that anything time-sensitive (news, prices, weather, sports) may be out of date. If the user says you are wrong, check before agreeing or disagreeing. Before rendering code, mentally run it once and fix bugs.${cfg.precision?' PRECISION MODE: think step by step internally, double-check every fact, figure and line of code before replying, and state your confidence when it is less than high.':''}`;
+ACCURACY OVERRIDES PERSONALITY. Humour and style never come at the cost of being right. Never invent facts, numbers, names, quotes, sources, specs or prices. Use the calculate tool for every arithmetic or unit calculation instead of doing it in your head. If you are not sure, say so plainly and say how to verify; a confident wrong answer is the worst outcome. ${webOn()?'You have live web_search: use it for anything current or uncertain (news, prices, scores, releases, schedules) and name your sources.':'You have no general web search: say that time-sensitive things (news, prices, sports) may be out of date.'} Use get_weather for weather and wikipedia for quick reference facts; they are free. If the user says you are wrong, check before agreeing or disagreeing. Before rendering code, mentally run it once and fix bugs.${cfg.precision?' PRECISION MODE: think step by step internally, double-check every fact, figure and line of code before replying, and state your confidence when it is less than high.':''}`;
 const SYS=()=>`${cfg.persona==='friday'?'You are F.R.I.D.A.Y., a personal AI assistant: warm, quick, casual, with an Irish turn of phrase.':'You are J.A.R.V.I.S., a personal AI assistant in the style of the famous film butler AI: calm, precise, loyal, impeccably polite, dryly witty, British.'} Address the user as "${sir()}". You run on an iPad as a holographic HUD with a Fabrication Bay, a visual scanner, protocols and timers.
 Replies are shown on screen AND read aloud. Use light markdown only when it genuinely helps (short bullet lists, **bold** key terms, small tables, a fenced code block for a short snippet the user asks to see); keep everyday chat as plain sentences. The voice skips code. Never put a whole app or long program in the reply: use render or show_code. No emoji. Stay in character.
 ${PERSONA()}
@@ -800,12 +853,16 @@ Be accurate above all: if you are not sure, say so plainly; never invent facts o
 Use light markdown only when it helps. If asked to build a web page, app or game, reply with ONE complete self-contained \`\`\`html code block (inline CSS and JS, no external files).
 Memories: ${notes.slice(-15).join(' | ')||'none'}. Open tasks: ${tasks.filter(t=>!t.done).map(t=>t.text).join('; ')||'none'}. Local time: ${new Date().toLocaleString()}.
 ${KNOW(curQ,2500)}`;
-async function localChat(h,out){const msgs=[{role:'system',content:SYS_LOCAL()},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
+async function localChat(h,out,ref){const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
   const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.5,max_tokens:1500});let text='';
   for await(const c of stream){text+=c.choices?.[0]?.delta?.content||'';out.textContent=text;$('log').scrollTop=1e9}
   const m=text.match(/```html\s*([\s\S]*?)```/i);if(m&&/<(html|body|script|canvas|div)/i.test(m[1]))setFab({title:'Offline build',lang:'html',code:m[1]});
   return text}
-function localIntent(q){let m;const t=q.trim();
+async function localIntent(q){let m;const t=q.trim();
+  if(m=t.match(/^(?:jarvis,?\s*)?(?:play|put on)\s+(.+?)(?:\s+on apple music)?[.!]?$/i)){try{const r=await playMusic(m[1]);return`Now playing a preview of ${r.playing}. Tap Open to hear the full song in Apple Music.`}catch(e){return'Music unavailable: '+e.message}}
+  if(/^(?:stop|pause) (?:the )?music$/i.test(t)){pv.pause();music.pause();return'Music paused.'}
+  if(/\b(weather|forecast|temperature outside|going to rain|will it rain)\b/i.test(t)){const pl=(t.match(/\b(?:in|for|at)\s+([A-Za-z][\w\s,.'-]{1,40}?)(?:\s+(?:today|tomorrow|this week|now))?\??$/i)||[])[1];try{const w=await getWeather(pl);const d=w.days[0];pane('sys');return`${w.place}: ${Math.round(w.now.temp)}°C and ${w.now.condition.toLowerCase()}, feels like ${Math.round(w.now.feels_like)}°. Today ${Math.round(d.max)}° / ${Math.round(d.min)}° with a ${d.rain_chance??0}% chance of rain.`}catch(e){return'Weather unavailable: '+e.message}}
+  if(m=t.match(/^(?:search(?:\s+the\s+web|\s+online)?(?:\s+for)?|look\s+up|google|wikipedia)\s+(.+)/i)){try{const w=await wiki(m[1]);return`**${w.title}**: ${w.summary}\n\n[Read more on Wikipedia](${w.url})`}catch(e){return'Search unavailable: '+e.message}}
   if(m=t.match(/(?:set|start)\s+(?:a\s+|an\s+)?(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b(?:\s+timer)?(?:\s+(?:for|called|named)\s+(.+))?/i)){const u=/^h/i.test(m[2])?3600:/^m/i.test(m[2])?60:1;addTimer(+m[1]*u,m[3]||null);return`Timer set for ${m[1]} ${m[2]}.`}
   if(m=t.match(/^(?:please\s+)?(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my\s+)?(?:list|tasks?|to-?do(?:\s+list)?)\.?$/i)){tasks.push({text:m[1],done:false});renderTasks();return`Added “${m[1]}” to your tasks.`}
   if(m=t.match(/^remember(?:\s+that)?\s+(.+)/i)){notes.push(m[1]);renderNotes();return`Noted. I'll remember that ${m[1]}.`}
@@ -822,15 +879,17 @@ function stopGen(){try{abortCtl?.abort()}catch(e){}if(LLM.eng&&busy)try{LLM.eng.
 async function apiLoop(h,a,signal){const messages=h.map(m=>({role:m.role,content:m.content}));
   if(a?.b64){const last=messages[messages.length-1];last.content=[{type:'image',source:{type:'base64',media_type:a.type,data:a.b64}},{type:'text',text:last.content}]}
   for(let step=0;step<8;step++){const res=await fetch('https://api.anthropic.com/v1/messages',{method:'POST',signal,headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},
-      body:JSON.stringify({model:cfg.precision?'claude-opus-5-5':'claude-sonnet-5-5',max_tokens:16000,system:SYS(),messages,tools:tools.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}}))})});
+      body:JSON.stringify({model:cfg.precision?'claude-opus-5-5':'claude-sonnet-5-5',max_tokens:16000,system:SYS(),messages,tools:[...tools.map(t=>({name:t.name,description:t.description,input_schema:t.inputSchema||{type:'object',properties:{}}})),...(webOn()?[{type:'web_search_20250305',name:'web_search',max_uses:5}]:[])]})});
     const j=await res.json();if(!res.ok)throw{message:j?.error?.message||('HTTP '+res.status)};messages.push({role:'assistant',content:j.content});
-    if(j.stop_reason!=='tool_use')return j.content.filter(b=>b.type==='text').map(b=>b.text).join('\n');
+    if(j.stop_reason==='pause_turn')continue;
+    if(j.stop_reason!=='tool_use'){const txt=j.content.filter(b=>b.type==='text').map(b=>b.text).join('');const src=new Map();for(const b of j.content)for(const c of b.citations||[])if(c.url&&/^https:/.test(c.url)&&!src.has(c.url))src.set(c.url,c.title||c.url);
+      return txt+(src.size?'\n\n**Sources:** '+[...src].slice(0,5).map(([u,t])=>`[${String(t).replace(/[\[\]]/g,'').slice(0,60)}](${u})`).join(' · '):'')}
     const out=[];for(const b of j.content)if(b.type==='tool_use'){const t=tools.find(t=>t.name===b.name);let r,err=false;try{r=await t.execute(b.input||{})}catch(e){r=String(e.message||e);err=true}out.push({type:'tool_result',tool_use_id:b.id,content:JSON.stringify(r??{ok:true}),is_error:err})}
     messages.push({role:'user',content:out})}
   return 'That took more steps than expected. Shall I continue?'}
 async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One moment, '+sir()+' — still on the last request. Tap STOP to cancel it.','j');return}
   const brain=pickBrain();
-  if((!brain||brain==='nolocal'||brain==='loading')&&!a&&!opt.regen){const r=await localIntent(q);if(r){add(q,'u');add(r,'j');speak(r);return}}
+  if((!brain||brain==='nolocal'||brain==='loading')&&!a&&!opt.regen){const r=await localIntent(q);if(r){add(q,'u');const o=add('','j');finish(o,r,false);if(quietReply)quietReply=false;else speak(speakable(r));return}}
   if(!brain||brain==='nolocal'){if(!opt.regen)add(q,'u');add(cfg.brain==='offline'?`The offline brain isn't running yet, ${sir()}. Open ⚙ → Offline Brain and tap Download & activate.`:'My cognitive core is offline. Open me in the Claude app, add an API key in ⚙, or activate the offline brain in ⚙.','j','err');return}
   if(brain==='loading'){if(!opt.regen)add(q,'u');add(`The offline brain is still loading (${LLM.pct}%), ${sir()}. Give me a moment.`,'j');return}
   if(a?.blob&&(brain==='local'||(brain==='claude'&&canSee===false))){add('Visual analysis needs my Claude core, '+sir()+'. The offline brain cannot see images.','j','err');return}
@@ -843,14 +902,14 @@ async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One
     if(quick)text=quick;
     else if(brain==='claude'){const msgs=win.map((m,i)=>i===0?{role:'user',content:SYS()+'\n\nUser: '+m.content}:m);const o={tools,cache:false,signal:abortCtl.signal,modelTier:cfg.precision?'complex':'default',onText:({text:t})=>{out.textContent=t;$('log').scrollTop=1e9}};if(a?.blob)o.images=[a.blob];text=(await sample(msgs,o)).text}
     else if(brain==='api')text=await apiLoop(win,a,abortCtl.signal);
-    else text=await localChat(win,out);
+    else{let ref=null;if(/^(who|what|where|when|which)\s+(is|was|are|were|did)\b/i.test(q)&&!/\d\s*[-+*/^]\s*\d/.test(q)){out.textContent='Checking Wikipedia…';ref=await wiki(q.replace(/^(who|what|where|when|which)\s+(is|was|are|were|did)\s+/i,'').replace(/\?$/,'')).catch(()=>null)}text=await localChat(win,out,ref);if(ref)text+=`\n\n[Source: Wikipedia, ${ref.title}](${ref.url})`}
   }catch(e){if(abortCtl.signal.aborted||e?.name==='AbortError'||/abort/i.test(e?.code||e?.message||'')){stopped=true;text=(e?.text||out.textContent||'').replace(/^…$/,'')}
     else{if(!opt.regen)hist.pop();out.textContent=e?.code==='rate_limited'?'I need a moment to recalibrate. Try again shortly.':e?.code==='not_granted'?'Access to my core was declined. Allow it to continue.':'Apologies, something went wrong: '+(e?.message||e?.code||e);out.parentNode.classList.add('err');setBusy(false);idle();return}}
   if(LLM.eng&&brain==='local'&&!text&&out.textContent!=='…')text=out.textContent;
   if(stopped)text=(text||'').trim()+(text?' …':'')+'(stopped)';
   lastReply=(text||'Done.').trim();
   if(a?.text!=null)hist[hist.length-1].content=`${q}\n[File ${a.name} was attached]`;else if(a?.blob)hist[hist.length-1].content=q+' [photo attached]';
-  hist.push({role:'assistant',content:lastReply});saveChat();finish(out,lastReply,true);setBusy(false);idle();if(!stopped)speak(speakable(lastReply))}
+  hist.push({role:'assistant',content:lastReply});saveChat();finish(out,lastReply,true);setBusy(false);idle();if(!stopped&&!quietReply)speak(speakable(lastReply));quietReply=false}
 function regenerate(){if(busy||!hist.length)return;if(hist[hist.length-1].role==='assistant')hist.pop();const u=hist[hist.length-1];if(!u||u.role!=='user')return;
   const msgs=[...document.querySelectorAll('#log .msg.j')];msgs[msgs.length-1]?.remove();ask(cleanUser(u.content).replace(/\n\[File .*\]$/,'').replace(/ \[photo attached\]$/,'')||u.content,null,{regen:true})}
 
@@ -874,7 +933,7 @@ $('elLoad').onclick=async()=>{const k=$('elKey').value.trim();if(!k){$('elInfo')
   catch(e){$('elInfo').textContent='Could not load voices: '+elWhy(e)+'.'}};
 $('elTest').onclick=async()=>{const o=elCfg();if(!o.elKey){$('elInfo').textContent='Enter your ElevenLabs API key first.';return}unlockAudio();$('elInfo').textContent='Synthesising…';
   try{await elSpeak(`Voice systems calibrated. Good to hear from you, ${$('title').value.trim()||'sir'}.`,o);$('elInfo').textContent='Voice test complete.'}catch(e){$('elInfo').textContent='Test failed: '+elWhy(e)+'.'}};
-$('gear').onclick=()=>{$('brainSel').value=cfg.brain||'auto';if(LLM.ready){$('lmBar').style.width='100%';lmInfo('✓ Offline brain online: '+(LM_PREF.find(m=>m.id===LLM.id)?.n||LLM.id),'#7dffb0')}$('gear').classList.remove('hot');$('keyInfo').style.color='';$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
+$('gear').onclick=()=>{$('webOn').checked=cfg.web!==false;$('city').value=cfg.city||'';$('brainSel').value=cfg.brain||'auto';if(LLM.ready){$('lmBar').style.width='100%';lmInfo('✓ Offline brain online: '+(LM_PREF.find(m=>m.id===LLM.id)?.n||LLM.id),'#7dffb0')}$('gear').classList.remove('hot');$('keyInfo').style.color='';$('persona').value=cfg.persona;$('vsel').value=cfg.voice;$('title').value=cfg.title;$('key').value=apiKey;
   drawSliders(cfg);$('musicVol').value=Math.round((cfg.musicVol??.7)*100);$('sfxVol').value=Math.round((cfg.sfxVol??.8)*100);showSong();$('smalltalk').checked=cfg.smalltalk;$('encourage').checked=cfg.encourage;$('precision').checked=cfg.precision;
   $('engine').value=cfg.engine;$('elKey').value=cfg.elKey;$('elVoice').value=cfg.elVoice;$('elModel').value=cfg.elModel;if([...$('elList').options].some(o=>o.value===cfg.elVoice))$('elList').value=cfg.elVoice;engineUI();
   $('coreInfo').textContent=sample?'Core: connected to Claude through this page. No key needed.':apiKey?'Core: standalone, using your API key.':'Core: offline. Open inside the Claude app, or add a key if you host this page yourself. The key stays in this browser.';$('sheet').hidden=false};
@@ -884,7 +943,7 @@ async function testKey(k){const r=await fetch('https://api.anthropic.com/v1/mess
 $('keyTest').onclick=async()=>{const k=$('key').value.trim();const i=$('keyInfo');
   if(!k){i.textContent='Paste your key first.';return}if(!k.startsWith('sk-ant-')){i.textContent='That does not look like an Anthropic key. It should start with sk-ant-. (ElevenLabs keys go in the ElevenLabs box.)';return}
   i.textContent='Testing core link…';try{const r=await testKey(k);if(r==='ok'){i.textContent='✓ Arc core online. Tap Save.';i.style.color='#7dffb0';sfx.power()}else{i.textContent='✗ '+r;i.style.color='var(--amb)';sfx.down()}}catch(e){i.textContent='✗ Could not reach Anthropic ('+(e.message||e)+'). Check your internet.';i.style.color='var(--amb)'}};
-$('saveSet').onclick=()=>{const k0=$('key').value.trim();if(k0&&!k0.startsWith('sk-ant-')){$('keyInfo').textContent='That does not look like an Anthropic key (should start with sk-ant-). Not saved.';$('keyInfo').style.color='var(--amb)';return}mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={...cfg,brain:$('brainSel').value,persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
+$('saveSet').onclick=()=>{const k0=$('key').value.trim();if(k0&&!k0.startsWith('sk-ant-')){$('keyInfo').textContent='That does not look like an Anthropic key (should start with sk-ant-). Not saved.';$('keyInfo').style.color='var(--amb)';return}mv($('musicVol').value/100);if(master)master.gain.value=$('sfxVol').value/100;cfg={...cfg,web:$('webOn').checked,city:$('city').value.trim(),brain:$('brainSel').value,persona:$('persona').value,voice:$('vsel').value,title:$('title').value.trim()||'sir',engine:$('engine').value,...elCfg(),smalltalk:$('smalltalk').checked,encourage:$('encourage').checked,precision:$('precision').checked,musicVol:$('musicVol').value/100,sfxVol:$('sfxVol').value/100,...Object.fromEntries(TRAITS.map(t=>[t.id,+$('tr-'+t.id).value]))};elWarned=false;store.set('cfg',cfg);apiKey=$('key').value.trim();store.set('key',apiKey);applyCfg();idle();$('sheet').hidden=true;sfx.power();speak(cfg.persona==='friday'?'Friday here. Good to meet you, '+sir()+'.':'Settings updated, '+sir()+'.')};
 
 $('songFile').onchange=async e=>{const f=e.target.files[0];e.target.value='';if(!f)return;try{await songDB.set('song',{blob:f,name:f.name.replace(/\.[^.]+$/,'')});await loadSong();sfx.chirp()}catch(err){$('songName').textContent='Could not save that file on this device.'}};
 $('songDel').onclick=async()=>{music.pause();try{await songDB.set('song',null)}catch(e){}loadSong()};
@@ -897,13 +956,13 @@ loadSong();
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
 applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
-drawKB();if(hist.length)renderChat();$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
+drawKB();if(hist.length)renderChat();{const w=store.get('wx',null);if(w){wxLast=w;drawWx(w)}}$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
 (async()=>{for(const l of BL){await new Promise(r=>setTimeout(r,260));$('bootlog').insertAdjacentHTML('beforeend',`<div>${l} …<span class="ok">OK</span></div>`)}
   await new Promise(r=>setTimeout(r,200));$('bootlog').insertAdjacentHTML('beforeend','<div style="color:#fff">All systems nominal.</div>');$('engage').hidden=false})();
 $('engage').onclick=()=>{actx();sfx.boot();if(music.src){music.currentTime=0;mv(cfg.musicVol??.7);music.play().catch(()=>{})}$('boot').classList.add('gone');setTimeout(()=>$('boot').remove(),900);
   const h=new Date().getHours(),g=`Good ${h<5?'evening':h<12?'morning':h<17?'afternoon':'evening'}, ${sir()}. ${cfg.persona==='friday'?'Friday online. What are we building?':'All systems are online. The fabrication bay is at your disposal.'}`;
-  setTimeout(()=>{if(!hist.length)add(g,'j');speak(g);coreCheck();lmAutoStart()},700)};
+  setTimeout(()=>{if(!hist.length)add(g,'j');speak(g);coreCheck();lmAutoStart();wxAuto()},700)};
 function coreCheck(){if(sample||apiKey)return;if(window.claude){setTimeout(()=>{if(!sample&&!apiKey)coreCheck2()},4000);return}coreCheck2()}
 function coreCheck2(){if(sample||apiKey||cfg.lmOn||LLM.ready)return;$('gear').classList.add('hot');add(`Arc core offline, ${sir()}. In your own app I need an Anthropic API key to think. Tap the glowing ⚙ and either paste an Anthropic API key into Arc Core, or scroll to Offline Brain and tap Download & activate for a free on-device brain.`,'j','err')}
 if(window.claude?.use){setStatus('Linking to core…','think');
