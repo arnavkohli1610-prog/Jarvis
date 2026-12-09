@@ -123,7 +123,7 @@ body[data-view=space]{overflow:hidden;height:100dvh}
 .hcur[data-g=palm]{width:54px;height:54px;margin:-27px 0 0 -27px;border-style:dashed}
 .hcur[data-g=fist]{border-radius:10px;width:30px;height:30px;margin:-15px 0 0 -15px}
 </style>
-<section class="space" id="space"><canvas id="brainBg"></canvas><div id="world"></div>
+<section class="space" id="space"><div id="world"></div>
   <div class="sp-hud" id="coremode2">STANDBY</div>
   <div class="zoomctl"><button class="ib" id="zOut" type="button" aria-label="Zoom out">−</button><span id="zLbl">100%</span><button class="ib" id="zIn" type="button" aria-label="Zoom in">+</button><button class="ib" id="zFit" type="button" aria-label="Fit widgets" title="Fit everything">⌖</button></div>
   <div class="sub" id="sub2"></div>
@@ -420,6 +420,32 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
   <ul id="chatList" style="max-height:55dvh"></ul>
   <button class="btn" id="closeChats">Close</button>
 </div></div>
+<style>
+.bdock{position:fixed;z-index:22;display:flex;flex-direction:column;background:color-mix(in srgb,#000 84%,transparent);border:1px solid var(--line);border-radius:var(--radius,16px);backdrop-filter:blur(var(--blur,12px));-webkit-backdrop-filter:blur(var(--blur,12px));overflow:hidden;box-shadow:0 40px 90px -40px #000,0 0 0 1px #ffffff08 inset}
+.bdock[hidden]{display:none}
+.bdh{display:flex;align-items:center;gap:2px;height:34px;flex:none;padding:0 4px 0 12px;border-bottom:1px solid var(--line);cursor:grab;touch-action:none;user-select:none;-webkit-user-select:none;font:500 10px var(--mono);letter-spacing:.2em;color:var(--dim)}
+.bdh .bdt{color:var(--ink)}.bdh .bdm{flex:1;margin-left:10px;color:var(--brain2)}
+.bdh button{width:28px;height:28px;border:0;background:none;color:var(--dim);border-radius:7px;cursor:pointer;font-size:14px}.bdh button:hover{color:#fff;background:#ffffff10}
+.bdc{position:relative;flex:1;min-height:0}
+.bdc canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:grab}
+.bdc::before,.bdc::after{content:"";position:absolute;width:14px;height:14px;pointer-events:none;border-color:color-mix(in srgb,var(--brain2) 60%,transparent);border-style:solid}
+.bdc::before{left:8px;top:8px;border-width:1px 0 0 1px}.bdc::after{right:8px;bottom:8px;border-width:0 1px 1px 0}
+.bdc .sub{bottom:12px;font-size:14px;left:4%;right:4%}
+.bdf{display:flex;flex-wrap:wrap;gap:4px 12px;padding:7px 12px;border-top:1px solid var(--line);font:400 10px var(--mono);letter-spacing:.06em;color:var(--dim);flex:none}
+.lg{display:inline-block;width:6px;height:6px;border-radius:50%;margin-right:5px;vertical-align:middle}.lg.b{background:var(--brain)}.lg.w{background:#fff}
+.bdr{right:0;bottom:0}
+.bdpop{position:absolute;left:10px;right:10px;bottom:10px;background:color-mix(in srgb,var(--panel) 94%,transparent);border:1px solid var(--line);border-radius:12px;padding:10px 12px;font-size:14px;z-index:2}
+.bdpop b{font:500 10px var(--mono);letter-spacing:.2em;color:var(--brain2)}.bdpop small{float:right;color:var(--dim);font-size:11px}.bdpop p{margin:6px 0 8px;color:#fff}
+.borb{position:fixed;z-index:22;width:54px;height:54px;border-radius:50%;border:1px solid color-mix(in srgb,var(--brain2) 50%,transparent);background:radial-gradient(circle,var(--brain2) 0 8%,var(--brain) 30%,#000 72%);box-shadow:0 0 30px color-mix(in srgb,var(--brain) 60%,transparent);cursor:pointer;animation:breathe 2.4s infinite}
+.borb[hidden]{display:none}
+</style>
+<div class="bdock" id="bdock">
+  <div class="bdh" id="bdh"><span class="bdt">NEURAL CORE</span><span class="bdm" id="bdMode">STANDBY</span><button type="button" data-bd="out" aria-label="Zoom out">−</button><button type="button" data-bd="in" aria-label="Zoom in">+</button><button type="button" data-bd="reset" aria-label="Reset view" title="Reset view">⟲</button><button type="button" data-bd="min" aria-label="Minimise" title="Minimise">▁</button></div>
+  <div class="bdc"><canvas id="bdCv"></canvas><div class="sub" id="sub3"></div><div class="bdpop" id="bdPop" hidden></div></div>
+  <div class="bdf" id="bdStats"></div>
+  <div class="wr bdr" id="bdR" aria-hidden="true"></div>
+</div>
+<button class="borb" id="bOrb" type="button" hidden aria-label="Show neural core"></button>
 <div class="sheet" id="wSheet" hidden><div class="card" style="width:min(640px,100%)"><h2>Widgets</h2><p class="hint">Tap to add to the current tab (Space or Grid). Drag a title bar to move, drag the corner to resize, or use − and +. In Space, drag empty floor to pan and pinch to zoom.</p><div class="pgrid" id="wList"></div><div class="row"><button class="btn" id="wReset" type="button">Reset layout</button><button class="btn" id="wClose" type="button">Close</button></div></div></div>
 <div class="sheet" id="confirm" hidden><div class="card"><h2 style="color:var(--amb)">Confirm</h2><p id="cMsg" style="margin:0;white-space:pre-wrap;overflow-wrap:anywhere"></p><div style="display:flex;gap:8px"><button class="btn hot" id="cYes">Confirm</button><button class="btn" id="cNo">Cancel</button></div></div></div>
 <style>
@@ -517,13 +543,13 @@ function renderTimers(){const now=Date.now();timers.filter(t=>!t.fired&&t.end<=n
 const cap=s=>s.charAt(0).toUpperCase()+s.slice(1);
 document.addEventListener('click',e=>{const d=e.target.dataset||{};if(d.delTask){tasks.splice(+d.delTask,1);renderTasks()}if(d.delNote){notes.splice(+d.delNote,1);renderNotes()}if(d.delTimer){timers.splice(+d.delTimer,1);renderTimers()}});
 $('tasks').addEventListener('change',e=>{const i=e.target.dataset.i;if(i!=null){tasks[+i].done=e.target.checked;renderTasks()}});
-function addTimer(sec,label){timers.push({end:Date.now()+sec*1000,label:label||fmt(sec*1000)+' timer'});renderTimers()}
+function addTimer(sec,label){if(typeof neuro==='function')neuro('timer',label||fmt(sec*1000)+' timer');timers.push({end:Date.now()+sec*1000,label:label||fmt(sec*1000)+' timer'});renderTimers()}
 
 /* ---------- log ---------- */
 function add(text,who,cls='',img){const el=document.createElement('div');el.className=`msg ${who} ${cls}`;if(who==='j'){const b=document.createElement('b');b.textContent=P().name.replace(/\./g,'');el.append(b)}const t=document.createElement('div');t.textContent=text;el.append(t);if(img){const i=new Image();i.src=img;i.alt='';el.append(i)}$('log').append(el);$('log').scrollTop=1e9;if(who==='j')sfx.chirp();return t}
 
 /* ---------- FX ---------- */
-function fx(title,sub,c='var(--cy)',units=0){sfx.whoosh();const box=$('fx');box.style.setProperty('--c',c);box.innerHTML=`<div class="flash"></div>${units?'<div class="ring"></div>':''}${Array.from({length:units},(_,i)=>{const a=i/units*Math.PI*2;return`<i class="unit" style="--x:${Math.cos(a)*70}vmax;--y:${Math.sin(a)*70}vmax;--r:${a*57.3-90}deg;animation-delay:${i*60}ms"></i>`}).join('')}<div class="banner">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;clearTimeout(fx.t);fx.t=setTimeout(()=>box.innerHTML='',3400)}
+function fx(title,sub,c='var(--cy)',units=0){sfx.whoosh();if(/PROTOCOL|MODE/.test(title)&&typeof neuro==='function')neuro('proto',title.toLowerCase().replace(/^./,m=>m.toUpperCase()));const box=$('fx');box.style.setProperty('--c',c);box.innerHTML=`<div class="flash"></div>${units?'<div class="ring"></div>':''}${Array.from({length:units},(_,i)=>{const a=i/units*Math.PI*2;return`<i class="unit" style="--x:${Math.cos(a)*70}vmax;--y:${Math.sin(a)*70}vmax;--r:${a*57.3-90}deg;animation-delay:${i*60}ms"></i>`}).join('')}<div class="banner">${esc(title)}${sub?`<small>${esc(sub)}</small>`:''}</div>`;clearTimeout(fx.t);fx.t=setTimeout(()=>box.innerHTML='',3400)}
 function confirmBox(msg){return new Promise(r=>{$('cMsg').textContent=msg;$('confirm').hidden=false;$('cYes').onclick=()=>{$('confirm').hidden=true;r(true)};$('cNo').onclick=()=>{$('confirm').hidden=true;r(false)}})}
 
 /* ---------- right panes ---------- */
@@ -535,7 +561,7 @@ const PLACE=PH(`<div><div style="font:700 15px sans-serif;letter-spacing:.2em;co
 function showTab(t){const p=t==='preview';$('tPrev').setAttribute('aria-selected',p);$('tCode').setAttribute('aria-selected',!p);$('frame').hidden=!p;$('code').hidden=p}
 function renderFab(tab){$('ftitle').textContent=fab?.title||'Standby';$('code').value=fab?.code||'';const h=fab&&fab.lang==='html';
   $('frame').srcdoc=h?fab.code:fab?PH(`${esc(fab.lang||'This code')} can't run in the browser preview.<br>Open the Code tab to read or copy it.`):PLACE;showTab(tab||(h||!fab?'preview':'code'))}
-function setFab(f){fab=f;store.set('fab',fab);renderFab();pane('fab');sfx.power()}
+function setFab(f){if(typeof neuro==='function')neuro('build',f.title||'Build');fab=f;store.set('fab',fab);renderFab();pane('fab');sfx.power()}
 $('tPrev').onclick=()=>showTab('preview');$('tCode').onclick=()=>showTab('code');
 $('run').onclick=()=>{const c=$('code').value;if(!c.trim())return;const h=/^\s*</.test(c);setFab({title:fab?.title||'Edited build',lang:h?'html':(fab?.lang||'text'),code:c})};
 $('copy').onclick=()=>{const c=$('code').value||'';navigator.clipboard.writeText(c).then(()=>{$('copy').textContent='Copied';setTimeout(()=>$('copy').textContent='Copy',1500)}).catch(()=>{showTab('code');$('code').select()})};
@@ -661,7 +687,7 @@ async function getCam(){
 async function makeLM(delegate){
   if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}
   try{H.lm?.close?.()}catch(e){}
-  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:1,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.4});
+  H.lm=await H.mod.HandLandmarker.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/hand_landmarker/hand_landmarker/float16/1/hand_landmarker.task',delegate},runningMode:'VIDEO',numHands:2,minHandDetectionConfidence:.45,minHandPresenceConfidence:.45,minTrackingConfidence:.4});
   H.delegate=delegate;H.errs=0}
 async function handOn(){
   if(!navigator.mediaDevices?.getUserMedia){handFail('This browser offers no camera API here.');return}
@@ -694,10 +720,18 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);const v=$('h
   H.frames++;H.dc++;if(now-H.dt>1000){H.dfps=H.dc;H.dc=0;H.dt=now}
   H.errs=0;
   const c=$('hcan'),g=c.getContext('2d');if(c.width!==v.videoWidth){c.width=v.videoWidth||640;c.height=v.videoHeight||480}g.clearRect(0,0,c.width,c.height);
-  const p=r.landmarks?.[0];if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;hLabel('NO HAND · '+H.delegate);if(H.g==='pinch'){hRelease();H.g='none'}}return}
+  const LS=r.landmarks||[];let p=LS[0],q2=null;if(LS.length>1){const sx=h=>[(1-Math.min(1,Math.max(0,(h[8].x-.15)/.7)))*innerWidth,Math.min(1,Math.max(0,(h[8].y-.15)/.7))*innerHeight],dd=h=>{const[x,y]=sx(h);return Math.hypot(x-H.x,y-H.y)};p=dd(LS[0])<=dd(LS[1])?LS[0]:LS[1];q2=p===LS[0]?LS[1]:LS[0]}
+  if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;hLabel('NO HAND · '+H.delegate);if(H.g==='pinch'){hRelease();H.g='none'}}return}
   H.hits++;H.noHandSince=now;if(H.lost)hLabel('TRACKING · '+H.delegate);H.lost=0;$('hcur').style.opacity=1;
   const col=getComputedStyle(document.body).getPropertyValue('--cy').trim()||'#3fe0ff';g.strokeStyle=col;g.fillStyle='#fff';g.lineWidth=3;g.shadowColor=col;g.shadowBlur=10;
   g.beginPath();for(const[a,b]of BONES){g.moveTo(p[a].x*c.width,p[a].y*c.height);g.lineTo(p[b].x*c.width,p[b].y*c.height)}g.stroke();for(const q of p){g.beginPath();g.arc(q.x*c.width,q.y*c.height,3,0,7);g.fill()}
+  {const pin=h=>dist(h[4],h[8])/Math.max(.01,dist(h[0],h[9]))<.32;
+   if(q2&&pin(p)&&pin(q2)){const mid=h=>({x:(h[4].x+h[8].x)/2,y:(h[4].y+h[8].y)/2}),a=mid(p),b=mid(q2),dd=Math.hypot(a.x-b.x,a.y-b.y);H.z2c=(H.z2c||0)+1;
+     if(H.z2c>=2){if(!H.z2){if(H.g==='pinch'){H.dragged=true;hRelease()}H.g='zoom';H.cand='zoom';const over=document.elementFromPoint(H.x,H.y);const tb=!!over?.closest('#bdock');const sr=space.getBoundingClientRect();
+         H.z2={d0:dd,t:tb?'brain':VIEW==='space'?'space':'none',z0:tb?BT.z:SV.z,cx:sr.width/2,cy:sr.height/2};hLabel('TWO-HAND ZOOM · '+(tb?'BRAIN':H.z2.t.toUpperCase()))}
+       const f=dd/Math.max(.01,H.z2.d0);if(H.z2.t==='brain'){BT.z=Math.max(.7,Math.min(7,H.z2.z0*f))}else if(H.z2.t==='space'){zoomAt(H.z2.cx,H.z2.cy,Math.max(.3,Math.min(2.5,H.z2.z0*f))/SV.z)}
+       $('hcur').dataset.g='zoom'}return}
+   H.z2c=0;if(H.z2){H.z2=null;H.g='none';H.cand='';hLabel('POINT · '+H.delegate)}}
   // ---- gesture engine: point = cursor, pinch = click/drag, open palm = pan, fist = swipe between views ----
   const now2=performance.now(),ext=(t,pp)=>dist(p[t],p[0])>dist(p[pp],p[0])*1.12,fx=[ext(8,6),ext(12,10),ext(16,14),ext(20,18)],nExt=fx.filter(Boolean).length;
   const pr=dist(p[4],p[8])/Math.max(.01,dist(p[0],p[9]));
@@ -743,7 +777,7 @@ async function getWeather(place){const g=await geo(place);
   if(j.error)throw new Error(j.reason||'weather error');const c=j.current,d=j.daily;
   const w={place:g.name,units:'°C, km/h, mm',now:{temp:c.temperature_2m,feels_like:c.apparent_temperature,humidity:c.relative_humidity_2m,wind:c.wind_speed_10m,precip:c.precipitation,condition:WMO[c.weather_code]||'Unknown'},
     days:d.time.map((t,i)=>({date:t,condition:WMO[d.weather_code[i]]||'—',max:d.temperature_2m_max[i],min:d.temperature_2m_min[i],rain_chance:d.precipitation_probability_max?.[i],uv:d.uv_index_max?.[i],sunrise:String(d.sunrise[i]).slice(11),sunset:String(d.sunset[i]).slice(11)})),fetched:new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})};
-  wxLast=w;if(!place||place===cfg.city)store.set('wx',w);drawWx(w);ticker();return w}
+  neuro('wx','Weather · '+g.name);wxLast=w;if(!place||place===cfg.city)store.set('wx',w);drawWx(w);ticker();return w}
 function drawWx(w){if(!w)return;$('wxPlace').textContent=w.place+' · '+w.fetched;const n=w.now;
   $('wx').innerHTML=`<div style="display:flex;align-items:flex-end;gap:16px;flex-wrap:wrap"><div class="clock">${Math.round(n.temp)}°</div><div><b style="color:#fff;font-size:19px">${esc(n.condition)}</b><div class="date">Feels ${Math.round(n.feels_like)}° · Humidity ${n.humidity}% · Wind ${Math.round(n.wind)} km/h</div></div></div>
   <div class="wxd">${w.days.map((d,i)=>`<div><b>${i?new Date(d.date+'T12:00').toLocaleDateString([],{weekday:'short'}):'Today'}</b><span>${esc(d.condition)}</span><em>${Math.round(d.max)}° / ${Math.round(d.min)}°</em><small>${d.rain_chance??0}% rain</small></div>`).join('')}</div>`}
@@ -751,7 +785,7 @@ $('wxRef').onclick=()=>{$('wx').textContent='Scanning the skies…';getWeather()
 async function wxAuto(){if(window.claude)return;try{const st=cfg.city?'granted':(await navigator.permissions?.query({name:'geolocation'}))?.state;if(st==='granted')getWeather().catch(()=>{})}catch(e){}}
 // Wikipedia (free, no key)
 async function wiki(q){const s=await getJSON('https://en.wikipedia.org/w/rest.php/v1/search/page?limit=3&q='+encodeURIComponent(q));const p=s.pages?.[0];if(!p)throw new Error('Nothing found on Wikipedia for '+q);
-  const sum=await getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.key));return{title:sum.title,summary:sum.extract,url:sum.content_urls?.desktop?.page||('https://en.wikipedia.org/wiki/'+p.key),also:s.pages.slice(1).map(x=>x.title)}}
+  const sum=await getJSON('https://en.wikipedia.org/api/rest_v1/page/summary/'+encodeURIComponent(p.key));neuro('web','Looked up '+sum.title);return{title:sum.title,summary:sum.extract,url:sum.content_urls?.desktop?.page||('https://en.wikipedia.org/wiki/'+p.key),also:s.pages.slice(1).map(x=>x.title)}}
 // Apple Music (search + 30s previews; full songs open in the Music app)
 const pv=new Audio();pv.playsInline=true;pv.preload='auto';let pvTrack=null,quietReply=false;
 const mCountry=((navigator.language||'en-US').split('-')[1]||'US').toUpperCase();
@@ -770,15 +804,15 @@ document.addEventListener('pointerdown',()=>{if(pv.paused&&!pvTrack){try{pv.src=
 const webOn=()=>!!apiKey&&cfg.web!==false&&!sample&&cfg.brain!=='offline';
 
 /* ---------- widget grid ---------- */
-const WT={core:{t:'J.A.R.V.I.S.',w:5,h:7,b:'wb-core',cls:'core'},console:{t:'Console',w:4,h:7,b:'wb-console'},clock:{t:'Time',w:3,h:2,b:'wb-clock'},weather:{t:'Weather',w:3,h:5,b:'wb-weather'},
+const WT={console:{t:'Console',w:4,h:7,b:'wb-console'},clock:{t:'Time',w:3,h:2,b:'wb-clock'},weather:{t:'Weather',w:3,h:5,b:'wb-weather'},
  music:{t:'Music',w:4,h:6,b:'wb-music'},timers:{t:'Timers',w:3,h:4,b:'wb-timers'},tasks:{t:'Tasks',w:3,h:4,b:'wb-tasks'},memory:{t:'Memory',w:3,h:4,b:'wb-memory'},
  fab:{t:'Fabrication',w:7,h:7,b:'p-fab'},scan:{t:'Vision',w:4,h:6,b:'p-scan'},docscan:{t:'Document scanner',w:5,h:8,b:'wb-docscan'},gmail:{t:'Gmail',w:4,h:6,b:'wb-gmail'},
  proto:{t:'Protocols',w:5,h:4,b:'p-proto'},know:{t:'Knowledge',w:4,h:8,b:'p-know'},diag:{t:'Diagnostics',w:4,h:4,b:'wb-diag'},
  model:{t:'3D model',w:5,h:6,multi:1},photo:{t:'Photo',w:4,h:6,multi:1},note:{t:'Note',w:3,h:3,multi:1}};
 const WDESC={core:'The living figure',console:'Conversation',clock:'Local time',weather:'Live forecast',music:'Apple Music search & player',timers:'Countdowns',tasks:'To-do list',memory:'Things JARVIS remembers',fab:'Code & live builds',scan:'Ask about a photo or file',docscan:'Auto-crop documents into PDFs',gmail:'Your inbox',proto:'House Party, Stealth…',know:'About you, modes, files',diag:'System scan',model:'View a 3D scan or model',photo:'Crop, rotate, filter',note:'Sticky note'};
-const DEF_LAYOUT=[['core',5,7],['console',4,7],['clock',3,2],['weather',3,5],['music',4,5],['timers',3,4],['tasks',3,4],['fab',7,7],['proto',5,4],['docscan',5,7],['memory',3,4],['know',4,7]];
+const DEF_LAYOUT=[['console',5,7],['clock',3,2],['weather',4,5],['music',4,5],['timers',3,4],['tasks',3,4],['fab',7,7],['proto',5,4],['docscan',5,7],['memory',3,4],['know',4,7]];
 let layout=store.get('layout',null);if(!Array.isArray(layout)||!layout.length)layout=DEF_LAYOUT.map(([type,w,h])=>({id:type,type,w,h,v:'grid'}));
-layout=layout.filter(it=>WT[it.type]);layout.forEach(it=>{if(!it.v)it.v='grid'});
+layout=layout.filter(it=>WT[it.type]&&it.type!=='core');layout.forEach(it=>{if(!it.v)it.v='grid'});
 const grid=$('grid'),MAKERS={};
 const saveLayout=()=>store.set('layout',layout);
 const gcols=()=>parseInt(getComputedStyle(grid).getPropertyValue('--cols'))||12;
@@ -793,8 +827,8 @@ function focusEl(id){const el=wEl(id),it=layout.find(x=>x.id===id);if(!el||!it)r
 function addW(type,at=0,silent){const d=WT[type];if(!d)return;const v=VIEW;
   if(!d.multi){const ex=layout.find(x=>x.type===type);if(ex){if(ex.v!==v&&!silent)moveW(ex,v);else focusEl(ex.id);return ex}}
   const it={id:d.multi?type+Date.now():type,type,v,w:d.w,h:d.h};if(v==='space'){it.W=Math.round(d.w*78);it.H=Math.round(d.h*66);Object.assign(it,spaceCenter(it.W,it.H));it.zi=++zTop}
-  layout.splice(at,0,it);const el=mkW(it);if(v==='space')world.append(el);else grid.insertBefore(el,grid.children[at]||null);saveLayout();if(!silent)sfx.whoosh();setTimeout(()=>focusEl(it.id),60);return it}
-function moveW(it,v){const el=wEl(it.id),d=WT[it.type];if(d.b){const b=$(d.b);if(b)$('park').append(b)}if(el){el.dispatchEvent(new Event('wclose'));el.remove()}it.v=v;
+  layout.splice(at,0,it);neuro('open','Opened '+d.t);const el=mkW(it);if(v==='space')world.append(el);else grid.insertBefore(el,grid.children[at]||null);saveLayout();if(!silent)sfx.whoosh();setTimeout(()=>focusEl(it.id),60);return it}
+function moveW(it,v){const el=wEl(it.id),d=WT[it.type];neuro('open','Opened '+d.t);if(d.b){const b=$(d.b);if(b)$('park').append(b)}if(el){el.dispatchEvent(new Event('wclose'));el.remove()}it.v=v;
   if(v==='space'){it.W=it.W||Math.round(it.w*78);it.H=it.H||Math.round(it.h*66);Object.assign(it,spaceCenter(it.W,it.H));it.zi=++zTop}(v==='space'?world:grid).append(mkW(it));saveLayout();sfx.whoosh();setTimeout(()=>focusEl(it.id),60)}
 function rmW(id){const i=layout.findIndex(x=>x.id===id);if(i<0)return;const it=layout[i],el=wEl(id);if(el){const d=WT[it.type];if(d.b){const b=$(d.b);if(b)$('park').append(b)}el.dispatchEvent(new Event('wclose'));el.remove()}layout.splice(i,1);saveLayout();if(WT[it.type].multi)store.del('w.'+id)}
 function pane(p){const t={sys:'weather'}[p]||p;if(WT[t])addW(t,0,true)}
@@ -821,7 +855,7 @@ $('wReset').onclick=async()=>{if(!await confirmBox('Reset the grid to the defaul
   for(const el of [...grid.children]){const it=layout.find(x=>x.id===el.dataset.id);if(it&&WT[it.type].b){const b=$(WT[it.type].b);if(b)$('park').append(b)}el.dispatchEvent(new Event('wclose'))}
   layout=DEF_LAYOUT.map(([type,w,h])=>({id:type,type,w,h,v:'grid'}));saveLayout();renderGrid();$('wSheet').hidden=true};
 $('tq').onclick=e=>{const b=e.target.closest('[data-tq]');if(b){addTimer(+b.dataset.tq,null);sfx.blip()}};
-$('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskIn').value.trim();if(!v)return;tasks.push({text:v,done:false});$('taskIn').value='';renderTasks();sfx.blip()};
+$('taskForm').onsubmit=e=>{e.preventDefault();const v=$('taskIn').value.trim();if(!v)return;tasks.push({text:v,done:false});neuro('task',v);$('taskIn').value='';renderTasks();sfx.blip()};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--dock',$('dock').offsetHeight+'px')).observe($('dock'));
 // sticky note
 MAKERS.note=(it,wb,el)=>{const t=document.createElement('textarea');t.className='fi';t.style.cssText='flex:1;height:100%;padding:10px;resize:none;line-height:1.5';t.placeholder='Write anything…';t.value=store.get('w.'+it.id,'');let tm;t.oninput=()=>{clearTimeout(tm);tm=setTimeout(()=>store.set('w.'+it.id,t.value),400)};wb.append(t)};
@@ -843,7 +877,7 @@ function buildBrain(dens=1){const R=Math.random,N=[],add=(x,y,z,r)=>N.push({x,y,
   const S=[];for(let i=0;i<Math.round(260*dens);i++){const j=Math.floor(R()*n),p=N[j],l=Math.hypot(p.x,p.y-.1,p.z)||1;S.push({i:j,d:[p.x/l,(p.y-.1)/l,p.z/l],len:.08+R()**2*.55,ph:R()*6.28})}
   BR.N=N;BR.E=E;BR.adj=adj;BR.S=S;BR.P=[]}
 buildBrain();
-const REG={broca:[-.55,-.02,.3],temporal:[.05,-.18,.6],frontal:[-.75,.25,0],occipital:[.85,.1,0],stem:[.3,-.9,0]};
+const REG={broca:[-.55,-.02,.3],temporal:[.05,-.18,.6],frontal:[-.75,.25,0],occipital:[.85,.1,0],stem:[.3,-.9,0],parietal:[.35,.55,.3],motor:[-.1,.62,.2],memory:[.1,-.08,.38]};
 function regionNodes(c,r=.35){const o=[];BR.N.forEach((p,i)=>{if((p.x-c[0])**2+(p.y-c[1])**2+(Math.abs(p.z)-Math.abs(c[2]))**2<r*r)o.push(i)});return o}
 const RN={};for(const k in REG)RN[k]=regionNodes(REG[k]);
 function fire(i,sp){const es=BR.adj[i];if(!es?.length||BR.P.length>520)return;const e=es[Math.floor(Math.random()*es.length)],[a,b]=BR.E[e];BR.P.push({a:i,b:a===i?b:a,t:0,sp:sp||(.025+Math.random()*.04)});BR.N[i].h=1}
@@ -868,9 +902,9 @@ function brainLoop(ts){requestAnimationFrame(brainLoop);const T0=ts/1000,dt=Math
   const cont=mode==='idle'?.45:mode==='think'?.86:mode==='listen'?.7:.78;
   for(let i=BR.P.length-1;i>=0;i--){const p=BR.P[i];p.t+=p.sp*(mode==='think'?1.6:1)*(dt*60||1);if(p.t>=1){BR.P.splice(i,1);BR.N[p.b].h=1;if(Math.random()<cont){fire(p.b);if(Math.random()<cont*.35)fire(p.b)}}}
   for(const n of BR.N)if(n.h>0)n.h*=.93;
-  if(!BR.drag){BR.spin+=(mode==='think'?.012:.0035);}
+  if(!BR.drag&&!(typeof BT!=='undefined'&&BT.z>1.3)){BR.spin+=(mode==='think'?.012:.0035);}
   for(const L of live){const c=L.cv,g=c.getContext('2d'),W=L.w,H=L.h,d=L.dpr;g.setTransform(d,0,0,d,0,0);g.clearRect(0,0,W,H);
-    const hasP=L.px>-1e3,sc=Math.min(W*.34,H*.42)*(1+amp*.03+Math.sin(T*.9)*.008),cx=W/2,cy=H*.5;
+    const hasP=L.px>-1e3,sc=Math.min(W*.34,H*.42)*(L.z||1)*(1+amp*.03+Math.sin(T*.9)*.008),cx=W/2+(L.panX||0),cy=H*.5+(L.panY||0);
     const yaw=BR.yaw+Math.sin(BR.spin)*.55+(hasP&&!BR.drag?(L.px/W-.5)*.5:0),pitch=BR.pitch+(hasP&&!BR.drag?(L.py/H-.5)*.25:0)+Math.sin(T*.4)*.03;
     const cyw=Math.cos(yaw),syw=Math.sin(yaw),cp=Math.cos(pitch),sp=Math.sin(pitch),PX=new Float32Array(BR.N.length*3);
     BR.N.forEach((n,i)=>{const j=amp*.012*Math.sin(T*14+i);let X=n.x*(1+j)*cyw-n.z*syw,Z=n.x*syw+n.z*cyw,Y=n.y*cp-Z*sp;Z=n.y*sp+Z*cp;const pz=3.2/(3.2-Z);PX[i*3]=cx+X*sc*pz;PX[i*3+1]=cy-Y*sc*pz;PX[i*3+2]=Z});
@@ -878,10 +912,22 @@ function brainLoop(ts){requestAnimationFrame(brainLoop);const T0=ts/1000,dt=Math
     for(let b=0;b<3;b++){g.beginPath();for(const[a,c2]of BR.E){const z=(PX[a*3+2]+PX[c2*3+2])/2,bk=z<-.25?0:z<.25?1:2;if(bk!==b)continue;g.moveTo(PX[a*3],PX[a*3+1]);g.lineTo(PX[c2*3],PX[c2*3+1])}g.globalAlpha=[.11,.2,.36][b]+amp*.08;g.stroke()}
     g.beginPath();for(const s of BR.S){const i=s.i,L2=s.len*(1+amp*1.4+.25*Math.sin(T*2+s.ph));const n=BR.N[i];let x=n.x+s.d[0]*L2,y=n.y+s.d[1]*L2,z=n.z+s.d[2]*L2;let X=x*cyw-z*syw,Z=x*syw+z*cyw,Y=y*cp-Z*sp;Z=y*sp+Z*cp;const pz=3.2/(3.2-Z);g.moveTo(PX[i*3],PX[i*3+1]);g.lineTo(cx+X*sc*pz,cy-Y*sc*pz)}g.globalAlpha=.14+amp*.3;g.stroke();
     g.fillStyle=BR.hi;for(let i=0;i<BR.N.length;i++){const z=PX[i*3+2],h=BR.N[i].h,dep=(z+1)/2;g.globalAlpha=Math.min(1,.12+dep*.35+h*.8);const s=.8+dep*.9+h*2.2;g.fillRect(PX[i*3]-s/2,PX[i*3+1]-s/2,s,s)}
+    L.PX=PX;if(BR.info){g.fillStyle='#ffffff';for(const o of BR.info){const i=o.i,z=PX[i*3+2],dep=(z+1)/2,h=BR.N[i].h;g.globalAlpha=Math.min(1,.3+dep*.6+h*.5);const q=1.7+dep*1.5+h*2.6;g.fillRect(PX[i*3]-q/2,PX[i*3+1]-q/2,q,q)}}
     g.strokeStyle=mode==='listen'?BR.alert:BR.hi;g.lineWidth=1.4;g.globalAlpha=.9;g.beginPath();for(const p of BR.P){const a=p.a,b=p.b,t=p.t,t0=Math.max(0,t-.35),x1=PX[a*3]+(PX[b*3]-PX[a*3])*t0,y1=PX[a*3+1]+(PX[b*3+1]-PX[a*3+1])*t0,x2=PX[a*3]+(PX[b*3]-PX[a*3])*t,y2=PX[a*3+1]+(PX[b*3+1]-PX[a*3+1])*t;g.moveTo(x1,y1);g.lineTo(x2,y2)}g.stroke();
     const glow=(r,a,cl)=>{const c3=REG[r];let X=c3[0]*cyw-c3[2]*syw,Z=c3[0]*syw+c3[2]*cyw,Y=c3[1]*cp-Z*sp;const x=cx+X*sc,y=cy-Y*sc,R=sc*.55,gr=g.createRadialGradient(x,y,0,x,y,R);gr.addColorStop(0,cl);gr.addColorStop(1,'transparent');g.globalAlpha=a;g.fillStyle=gr;g.fillRect(x-R,y-R,R*2,R*2)};
     glow('temporal',.12+(mode==='listen'?.25:0),mode==='listen'?BR.alert:BR.col);if(mode==='speak')glow('broca',.15+amp*.35,BR.hi);if(mode==='think')glow('frontal',.3+.15*Math.sin(T*6),BR.hi);
-    g.globalCompositeOperation='source-over';g.globalAlpha=1}}
+    g.globalCompositeOperation='source-over';
+    if(L.hud){const R=Math.min(W,H)*.45,X0=W/2,Y0=H/2;g.strokeStyle=BR.hi;g.lineWidth=1;g.globalAlpha=.16;g.beginPath();g.arc(X0,Y0,R,0,6.283);g.stroke();
+      g.globalAlpha=.32;g.beginPath();for(let k=0;k<96;k++){const a=k/96*6.283+T*.04,r1=R-(k%8?3:9);g.moveTo(X0+Math.cos(a)*r1,Y0+Math.sin(a)*r1);g.lineTo(X0+Math.cos(a)*R,Y0+Math.sin(a)*R)}g.stroke();
+      g.globalAlpha=.85;g.lineWidth=2;g.beginPath();g.arc(X0,Y0,R+5,-1.571,-1.571+6.283*Math.min(1,.06+amp*.94));g.stroke();
+      g.globalAlpha=.4;g.lineWidth=1;g.beginPath();g.arc(X0,Y0,R+11,T*.6,T*.6+.9);g.stroke();g.beginPath();g.arc(X0,Y0,R+11,T*.6+3.14,T*.6+3.6);g.stroke();
+      if(L.z>=1.4&&BR.info?.length){const fa=Math.min(1,(L.z-1.4)/.4);g.font='500 10px "JetBrains Mono",ui-monospace,monospace';
+        const cand=BR.info.filter(o=>{const i=o.i;return PX[i*3+2]>-.3&&PX[i*3]>4&&PX[i*3]<W-4&&PX[i*3+1]>18&&PX[i*3+1]<H-12}).sort((a,b)=>PX[b.i*3+2]-PX[a.i*3+2]).slice(0,80);
+        const placed=[];let n=0;for(const o of cand){if(n>=40)break;const x=PX[o.i*3],y=PX[o.i*3+1],tag=KTAG[o.e.k]||'',txt=o.e.x.length>34?o.e.x.slice(0,33)+'…':o.e.x,tw0=g.measureText(tag+' ').width,tw=tw0+g.measureText(txt).width,ly=y-7;let lx=x+9;if(lx+tw>W-8)lx=x-9-tw;if(lx<4)continue;
+          if(placed.some(r=>lx<r[0]+r[2]+4&&lx+tw+4>r[0]&&Math.abs(ly-r[1])<12))continue;placed.push([lx,ly,tw]);n++;
+          g.globalAlpha=.5*fa;g.strokeStyle='#fff';g.lineWidth=.6;g.beginPath();g.moveTo(x,y);g.lineTo(lx<x?lx+tw+2:lx-2,ly+2);g.stroke();
+          g.globalAlpha=.75*fa;g.fillStyle='#000';g.fillRect(lx-2,ly-7,tw+5,12);g.globalAlpha=fa;g.fillStyle=BR.hi;g.fillText(tag,lx,ly+2);g.fillStyle='#fff';g.fillText(txt,lx+tw0,ly+2)}}}
+    g.globalAlpha=1}}
 requestAnimationFrame(brainLoop);
 
 /* ---------- views: Space (free canvas) and Grid ---------- */
@@ -897,7 +943,7 @@ function setView(v,quiet){VIEW=v;document.body.dataset.view=v;store.set('view',v
 $('viewSeg').onclick=e=>{const b=e.target.closest('[data-view]');if(b)setView(b.dataset.view)};
 function spaceCenter(Wd,Ht){const r=space.getBoundingClientRect();const n=layout.filter(x=>x.v==='space').length%6;return{x:Math.round(((r.width/2-SV.x)/SV.z-Wd/2+n*28)/10)*10,y:Math.round(((r.height*.45-SV.y)/SV.z-Ht/2+n*28)/10)*10}}
 function placeF(el,it){el.classList.add('f');el.style.gridColumn=el.style.gridRow='';el.style.left=it.x+'px';el.style.top=it.y+'px';el.style.width=it.W+'px';el.style.height=it.H+'px';el.style.zIndex=it.zi||1}
-const BRS=brainTarget($('brainBg'),()=>VIEW==='space',false);
+const BRS={px:0,py:0};
 let SD=null;const SP=new Map();
 const sxy=e=>{const r=space.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 function zoomAt(px,py,f){const z=Math.max(.3,Math.min(2.5,SV.z*f)),wx=(px-SV.x)/SV.z,wy=(py-SV.y)/SV.z;SV.z=z;SV.x=px-wx*z;SV.y=py-wy*z;applySV()}
@@ -914,13 +960,60 @@ space.addEventListener('pointermove',e=>{const[x,y]=sxy(e);BRS.px=x;BRS.py=y;if(
   else if(SD.m==='p'){SV.x=SD.ox+x-SD.x;SV.y=SD.oy+y-SD.y;SD.moved=Math.max(SD.moved,Math.hypot(x-SD.x,y-SD.y));applySV()}
   else if(SD.m==='z'&&SP.size===2){const a=[...SP.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z=Math.max(.3,Math.min(2.5,SD.z0*d/SD.d0)),wx=(SD.cx-SD.ox)/SD.z0,wy=(SD.cy-SD.oy)/SD.z0;SV.z=z;SV.x=SD.cx-wx*z;SV.y=SD.cy-wy*z;applySV()}});
 const spEnd=e=>{SP.delete(e.pointerId);space.classList.remove('panning');if(!SD)return;if(SD.el)SD.el.classList.remove('drag','sizing');
-  if(SD.m==='p'&&SD.moved<6&&!e.target.closest?.('.w'))brainBurst(70);if(SD.m==='m'||SD.m==='r')saveLayout();if(SD.m!=='z'||SP.size===0)SD=null};
+if(SD.m==='m'||SD.m==='r')saveLayout();if(SD.m!=='z'||SP.size===0)SD=null};
 space.addEventListener('pointerup',spEnd);space.addEventListener('pointercancel',spEnd);space.addEventListener('pointerleave',()=>{BRS.px=BRS.py=-1e4});
 space.addEventListener('wheel',e=>{if(e.target.closest('.wb'))return;e.preventDefault();const[x,y]=sxy(e);if(e.ctrlKey||e.deltaMode===1)zoomAt(x,y,Math.exp(-e.deltaY*(e.deltaMode===1?.05:.01)));else{SV.x-=e.deltaX;SV.y-=e.deltaY;applySV()}},{passive:false});
 $('zIn').onclick=()=>{const r=space.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1.2)};$('zOut').onclick=()=>{const r=space.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1/1.2)};
 $('zFit').onclick=()=>{const fl=layout.filter(x=>x.v==='space');const r=space.getBoundingClientRect();if(!fl.length){SV.x=0;SV.y=0;SV.z=1;applySV();return}
   const x0=Math.min(...fl.map(i=>i.x)),y0=Math.min(...fl.map(i=>i.y)),x1=Math.max(...fl.map(i=>i.x+i.W)),y1=Math.max(...fl.map(i=>i.y+i.H));const z=Math.max(.3,Math.min(1.2,Math.min((r.width-60)/(x1-x0),(r.height-160)/(y1-y0))));SV.z=z;SV.x=(r.width-(x1-x0)*z)/2-x0*z;SV.y=(r.height-120-(y1-y0)*z)/2-y0*z+20;applySV()};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--top',document.querySelector('.topbar').offsetHeight+'px')).observe(document.querySelector('.topbar'));
+
+/* ---------- memory neurons: every command, action and memory lives on a neuron ---------- */
+const KREG={cmd:'frontal',open:'parietal',proto:'stem',music:'temporal',build:'motor',mem:'memory',task:'memory',timer:'memory',scan:'occipital',mail:'temporal',wx:'parietal',web:'frontal'};
+const KTAG={cmd:'CMD',open:'OPEN',proto:'PROTO',music:'MUSIC',build:'BUILD',mem:'MEMORY',task:'TASK',timer:'TIMER',scan:'SCAN',mail:'MAIL',wx:'WEATHER',web:'WEB'};
+let nlog=store.get('nlog',null);
+let needSeed=!Array.isArray(nlog);if(!Array.isArray(nlog))nlog=[];function seedNlog(){if(!needSeed)return;needSeed=false;try{for(const c of chats.slice(0,12))for(const m of c.hist.filter(m=>m.role==='user').slice(-8))nlog.push({t:c.t,k:'cmd',x:cleanUser(m.content).slice(0,80)});notes.forEach(n=>nlog.push({t:Date.now(),k:'mem',x:n}));tasks.forEach(t=>nlog.push({t:Date.now(),k:'task',x:t.text}))}catch(e){}store.set('nlog',nlog);assignInfo()}
+const hashS=s=>{let h=2166136261;for(let i=0;i<s.length;i++)h=Math.imul(h^s.charCodeAt(i),16777619);return h>>>0};
+function assignInfo(){const used=new Set(),N=BR.N.length;BR.info=[];for(const e of nlog){const pool=RN[KREG[e.k]||'frontal']||[];let idx=null,s=hashS(e.t+e.x);
+    for(let k=0;k<pool.length;k++){const c=pool[(s+k)%pool.length];if(!used.has(c)){idx=c;break}}
+    if(idx==null)for(let k=0;k<N;k++){const c=(s+k*7919)%N;if(!used.has(c)&&BR.N[c].r===0){idx=c;break}}if(idx==null)continue;used.add(idx);BR.info.push({i:idx,e})}
+  BR.infoMap=new Map(BR.info.map(o=>[o.i,o]))}
+function neuro(k,x){x=String(x||'').replace(/\s+/g,' ').trim().slice(0,90);if(!x)return;nlog.push({t:Date.now(),k,x});if(nlog.length>400)nlog=nlog.slice(-400);store.set('nlog',nlog);assignInfo();
+  const o=BR.info[BR.info.length-1];if(o){BR.N[o.i].h=1;for(let j=0;j<8;j++)fire(o.i,.05)}}
+assignInfo();
+
+/* ---------- floating neural core dock ---------- */
+const BD={x:null,y:null,w:340,h:420,min:false,...store.get('bdock',{})};const bdock=$('bdock');
+const BT=brainTarget($('bdCv'),()=>!BD.min&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
+function placeDock(){const vw=innerWidth,vh=innerHeight,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60;BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
+  const x=BD.x==null?vw-BD.w-16:Math.max(4,Math.min(vw-BD.w-4,BD.x)),y=BD.y==null?top+14:Math.max(top+4,Math.min(vh-BD.h-4,BD.y));
+  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});bdock.hidden=BD.min;const o=$('bOrb');o.hidden=!BD.min;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
+const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);
+let BDD=null;
+$('bdh').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=bdock.getBoundingClientRect();BDD={m:'m',x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};try{$('bdh').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+$('bdR').addEventListener('pointerdown',e=>{BDD={m:'r',x:e.clientX,y:e.clientY,w:BD.w,h:BD.h};try{$('bdR').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
+const bdMove=e=>{if(!BDD)return;if(BDD.m==='m'){BD.x=BDD.ox+e.clientX-BDD.x;BD.y=BDD.oy+e.clientY-BDD.y}else{BD.w=BDD.w+e.clientX-BDD.x;BD.h=BDD.h+e.clientY-BDD.y}placeDock()};
+const bdUp=()=>{if(BDD){BDD=null;saveDock()}};
+for(const el of[$('bdh'),$('bdR')]){el.addEventListener('pointermove',bdMove);el.addEventListener('pointerup',bdUp);el.addEventListener('pointercancel',bdUp)}
+function bzoom(f,px,py){const W=BT.w,H=BT.h;if(px==null&&f>1&&BT.PX&&BR.info?.length){let sx=0,sy=0,n=0;for(const o of BR.info){const i=o.i;if(BT.PX[i*3+2]<-.1)continue;const x=BT.PX[i*3],y=BT.PX[i*3+1];if(x<0||y<0||x>W||y>H)continue;sx+=x;sy+=y;n++}if(n){px=W/2+(sx/n-W/2)*.6;py=H/2+(sy/n-H/2)*.6}}px=px??W/2;py=py??H/2;const z=Math.max(.7,Math.min(7,BT.z*f)),k=z/BT.z;BT.panX=(px-W/2)-(px-W/2-BT.panX)*k;BT.panY=(py-H/2)-(py-H/2-BT.panY)*k;BT.z=z;if(z<=1.02){BT.panX*=.5;BT.panY*=.5}}
+function bReset(){BT.z=1;BT.panX=BT.panY=0;BR.yaw=-.35;BR.pitch=.12;$('bdPop').hidden=true}
+bdock.addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;sfx.blip();const a=b.dataset.bd;if(a==='in')bzoom(1.35);if(a==='out')bzoom(1/1.35);if(a==='reset')bReset();if(a==='min'){BD.min=true;placeDock();saveDock()}});
+$('bOrb').onclick=()=>{BD.min=false;placeDock();saveDock();sfx.power();brainBurst(80)};
+const BP=new Map();let bg=null;const bxy=e=>{const r=$('bdCv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
+$('bdCv').addEventListener('pointerdown',e=>{const[x,y]=bxy(e);BP.set(e.pointerId,{x,y});try{$('bdCv').setPointerCapture(e.pointerId)}catch(_){}
+  if(BP.size===1)bg={m:'r',x,y,yaw:BR.yaw,pitch:BR.pitch,px:BT.panX,py:BT.panY,moved:0};else if(BP.size===2){const a=[...BP.values()];bg={m:'z',d0:Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),z0:BT.z,mx:(a[0].x+a[1].x)/2,my:(a[0].y+a[1].y)/2,px:BT.panX,py:BT.panY,moved:99}}});
+$('bdCv').addEventListener('pointermove',e=>{const[x,y]=bxy(e);BT.px=x;BT.py=y;if(!BP.has(e.pointerId)||!bg)return;BP.set(e.pointerId,{x,y});
+  if(bg.m==='r'){bg.moved=Math.max(bg.moved,Math.hypot(x-bg.x,y-bg.y));if(BT.z>1.3&&e.shiftKey!==true&&BP.size===1&&bg.moved>4&&e.pointerType!=='mouse'){BT.panX=bg.px+x-bg.x;BT.panY=bg.py+y-bg.y}else{BR.drag={};BR.yaw=bg.yaw+(x-bg.x)*.008;BR.pitch=Math.max(-1,Math.min(1,bg.pitch+(y-bg.y)*.006))}}
+  else if(BP.size===2){const a=[...BP.values()],d=Math.hypot(a[0].x-a[1].x,a[0].y-a[1].y),mx=(a[0].x+a[1].x)/2,my=(a[0].y+a[1].y)/2;BT.z=bg.z0;BT.panX=bg.px+(mx-bg.mx);BT.panY=bg.py+(my-bg.my);bzoom(d/bg.d0,mx,my)}});
+const bpEnd=e=>{BP.delete(e.pointerId);BR.drag=null;if(!bg)return;if(bg.m==='r'&&bg.moved<6&&BP.size===0){const[x,y]=bxy(e);if(!bInfoTap(x,y)){brainBurst(60);sfx.tick()}}if(BP.size===0)bg=null};
+$('bdCv').addEventListener('pointerup',bpEnd);$('bdCv').addEventListener('pointercancel',bpEnd);$('bdCv').addEventListener('pointerleave',()=>{BT.px=BT.py=-1e4});
+$('bdCv').addEventListener('wheel',e=>{e.preventDefault();const[x,y]=bxy(e);bzoom(Math.exp(-e.deltaY*(e.deltaMode===1?.05:.004)),x,y)},{passive:false});
+$('bdCv').addEventListener('dblclick',bReset);
+function bInfoTap(x,y){const PX=BT.PX;if(!PX)return false;let best=null,bd=18*18;for(const o of BR.info){const i=o.i;if(PX[i*3+2]<-.15)continue;const d=(PX[i*3]-x)**2+(PX[i*3+1]-y)**2;if(d<bd){bd=d;best=o}}if(!best)return false;
+  const e=best.e,p=$('bdPop');p.hidden=false;p.innerHTML=`<b>${KTAG[e.k]||'NOTE'}</b><small>${new Date(e.t).toLocaleString([],{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</small><p>${esc(e.x)}</p><div class="row">${e.k==='cmd'?'<button type="button" class="btn" data-np="again">Ask again</button>':''}<button type="button" class="btn" data-np="forget">Forget</button><button type="button" class="btn" data-np="close">Close</button></div>`;p._e=e;
+  BR.N[best.i].h=1;for(let j=0;j<10;j++)fire(best.i,.05);sfx.chirp();return true}
+$('bdPop').onclick=e=>{const b=e.target.closest('[data-np]');if(!b)return;const p=$('bdPop'),en=p._e;p.hidden=true;if(b.dataset.np==='again')ask(en.x);if(b.dataset.np==='forget'){nlog=nlog.filter(x=>x!==en);store.set('nlog',nlog);assignInfo()}};
+setInterval(()=>{if(BD.min)return;$('bdStats').innerHTML=`<span><i class="lg b"></i>${BR.N.length.toLocaleString()} neurons</span><span><i class="lg w"></i>${BR.info.length} memories</span><span>${BR.P.length} signals</span><span>×${BT.z.toFixed(1)}${BT.z<1.6?' · zoom in to read':''}</span>`;$('bdMode').textContent=BR.mode?{speak:'SPEAKING',think:'PROCESSING',listen:'LISTENING',idle:'STANDBY'}[BR.mode]:'STANDBY'},400);
 
 /* ---------- appearance editor ---------- */
 const THEMES={
@@ -938,7 +1031,7 @@ function applyTheme(t=theme){const r=document.documentElement.style,set=(k,v)=>r
   set('--radius',t.radius+'px');set('--panelA',t.glass+'%');set('--blur',t.blur+'px');
   if(!fontsLoaded.has(t.font)&&!/Mono/.test(t.font)){fontsLoaded.add(t.font);const l=document.createElement('link');l.rel='stylesheet';l.href=`https://fonts.googleapis.com/css2?family=${encodeURIComponent(t.font)}:wght@300;400;500;600;700&display=swap`;document.head.append(l)}
   set('--sans',`"${t.font}",system-ui,sans-serif`);set('--disp',`"${t.font}",system-ui,sans-serif`);document.querySelector('meta[name=theme-color]')?.setAttribute('content',t.bg);
-  if((t.dens||1)!==BR.dens){BR.dens=t.dens||1;buildBrain(BR.dens);for(const k in REG)RN[k]=regionNodes(REG[k])}gridTile();BR.fc=0}
+  if((t.dens||1)!==BR.dens){BR.dens=t.dens||1;buildBrain(BR.dens);for(const k in REG)RN[k]=regionNodes(REG[k]);if(typeof assignInfo==='function'&&BR.info)assignInfo()}gridTile();BR.fc=0}
 function drawThemeUI(){$('thPresets').innerHTML=Object.entries(THEMES).map(([k,t])=>`<button type="button" class="chip" data-th="${k}" style="border-color:${t.brain};color:${t.brain2}">${esc(t.name)}</button>`).join('');
   $('thColors').innerHTML=TKEYS.map(([k,n])=>`<label class="sw"><input type="color" data-tk="${k}" value="${theme[k]}"><span>${n}</span></label>`).join('');
   $('thRadius').value=theme.radius;$('thGlass').value=theme.glass;$('thBlur').value=theme.blur;$('thFont').value=theme.font;$('thGrid').value=theme.grid;$('thDens').value=String(theme.dens)}
@@ -949,8 +1042,7 @@ $('thRadius').oninput=e=>thSet('radius',+e.target.value);$('thGlass').oninput=e=
 $('thFont').onchange=e=>thSet('font',e.target.value);$('thGrid').onchange=e=>thSet('grid',e.target.value);$('thDens').onchange=e=>thSet('dens',+e.target.value);
 $('thReset').onclick=()=>{theme={...THEMES.neural};cfg.theme=theme;applyTheme();store.set('cfg',cfg);drawThemeUI()};
 
-brainTarget($('fig'),()=>VIEW==='grid'&&!!$('fig').closest('.grid'),true);
-let subT;function subtitle(t){for(const s of[$('sub'),$('sub2')]){s.textContent=t;s.classList.add('on')}clearTimeout(subT);subT=setTimeout(()=>{$('sub').classList.remove('on');$('sub2').classList.remove('on')},Math.min(20000,2500+t.length*55))}
+let subT;function subtitle(t){for(const s of[$('sub'),$('sub2'),$('sub3')]){s.textContent=t;s.classList.add('on')}clearTimeout(subT);subT=setTimeout(()=>{for(const id of['sub','sub2','sub3'])$(id).classList.remove('on')},Math.min(20000,2500+t.length*55))}
 
 /* ---------- shared helpers ---------- */
 const _ls={};function loadScript(src){return _ls[src]||(_ls[src]=new Promise((res,rej)=>{const s=document.createElement('script');s.src=src;s.async=true;s.onload=res;s.onerror=()=>{delete _ls[src];rej(new Error('Could not load '+src.split('/')[2]+(window.claude?' (blocked inside Claude; use your own app)':'')))};document.head.append(s)}))}
@@ -962,7 +1054,7 @@ async function shareOrSave(blob,name){const f=new File([blob],name,{type:blob.ty
 const dataURLtoBlob=d=>fetch(d).then(r=>r.blob());
 
 /* ---------- music widget ---------- */
-async function playTrack(t){pvTrack=t;music.pause();pv.src=t.preview;quietReply=true;let ok=true;try{await pv.play()}catch(e){ok=false}drawAm(ok);return ok}
+async function playTrack(t){neuro('music',t.title+' — '+t.artist);pvTrack=t;music.pause();pv.src=t.preview;quietReply=true;let ok=true;try{await pv.play()}catch(e){ok=false}drawAm(ok);return ok}
 const _drawAm=drawAm;
 drawAm=function(ok=true){_drawAm(ok);if(wEl('music'))$('amp').hidden=true;const t=pvTrack;
   $('mT').textContent=t?t.title:'Nothing playing';$('mA').textContent=t?(t.artist+(t.album?' · '+t.album:'')+(ok?'':' · tap ▶')):'Search for a song, or say “play …”';
@@ -1063,7 +1155,7 @@ function warp(src,sw,sh,quad,filt){const Q=quad.map(([x,y])=>[x*sw,y*sh]),dist=(
   const h=homography([[0,0],[ow,0],[ow,oh],[0,oh]],Q),oc=document.createElement('canvas');oc.width=ow;oc.height=oh;const ox=oc.getContext('2d'),O=ox.createImageData(ow,oh),o=O.data;
   for(let v=0;v<oh;v++)for(let u=0;u<ow;u++){const z=h[6]*u+h[7]*v+1,X=((h[0]*u+h[1]*v+h[2])/z)|0,Y=((h[3]*u+h[4]*v+h[5])/z)|0,j=(v*ow+u)*4;if(X<0||Y<0||X>=sw||Y>=sh){o[j+3]=255;continue}const i=(Y*sw+X)*4;o[j]=S[i];o[j+1]=S[i+1];o[j+2]=S[i+2];o[j+3]=255}
   ox.putImageData(O,0,0);applyFilter(ox,ow,oh,filt);return oc}
-DS.addPage=(url,name)=>{DS.pages.push({url,name:name||('Page '+(DS.pages.length+1))});dsSave();dsDraw()};
+DS.addPage=(url,name)=>{neuro('scan',name||'Scanned page');DS.pages.push({url,name:name||('Page '+(DS.pages.length+1))});dsSave();dsDraw()};
 const dsSave=()=>idbSet('ds.pages',DS.pages);
 function dsDraw(){$('dsPages').innerHTML=DS.pages.map((p,i)=>`<div class="pg"><img src="${p.url}" alt="Page ${i+1}" data-dsopen="${i}"><button type="button" data-dsdel="${i}" aria-label="Remove page">×</button><small>${esc(p.name)}</small></div>`).join('');$('dsCount').textContent=DS.pages.length?DS.pages.length+' page'+(DS.pages.length>1?'s':''):''}
 $('dsPages').onclick=async e=>{const d=e.target.closest('[data-dsdel]'),o=e.target.closest('[data-dsopen]');if(d){DS.pages.splice(+d.dataset.dsdel,1);dsSave();dsDraw()}
@@ -1111,7 +1203,7 @@ const hdr=(m,n)=>(m.payload?.headers||[]).find(h=>h.name.toLowerCase()===n)?.val
 async function gmSearch(q='in:inbox',n=10){const l=await gm(`messages?maxResults=${Math.min(25,n)}&q=${encodeURIComponent(q)}`);const ms=await Promise.all((l.messages||[]).map(m=>gm(`messages/${m.id}?format=metadata&metadataHeaders=From&metadataHeaders=Subject&metadataHeaders=Date`)));
   return ms.map(m=>({id:m.id,from:hdr(m,'from'),subject:hdr(m,'subject')||'(no subject)',date:hdr(m,'date'),snippet:(m.snippet||'').replace(/&#39;/g,"'").replace(/&quot;/g,'"').replace(/&amp;/g,'&'),unread:(m.labelIds||[]).includes('UNREAD')}))}
 const b64d=s=>{try{return new TextDecoder().decode(Uint8Array.from(atob(s.replace(/-/g,'+').replace(/_/g,'/')),c=>c.charCodeAt(0)))}catch(e){return''}};
-async function gmRead(id){const m=await gm(`messages/${id}?format=full`);let plain='',html='';(function walk(p){if(!p)return;if(p.mimeType==='text/plain'&&p.body?.data)plain+=b64d(p.body.data);else if(p.mimeType==='text/html'&&p.body?.data)html+=b64d(p.body.data);(p.parts||[]).forEach(walk)})(m.payload);
+async function gmRead(id){const m=await gm(`messages/${id}?format=full`);neuro('mail',hdr(m,'subject')||'Email');let plain='',html='';(function walk(p){if(!p)return;if(p.mimeType==='text/plain'&&p.body?.data)plain+=b64d(p.body.data);else if(p.mimeType==='text/html'&&p.body?.data)html+=b64d(p.body.data);(p.parts||[]).forEach(walk)})(m.payload);
   if(!plain&&html){const d=new DOMParser().parseFromString(html,'text/html');d.querySelectorAll('style,script').forEach(x=>x.remove());plain=d.body?.innerText||d.body?.textContent||''}
   return{id,from:hdr(m,'from'),to:hdr(m,'to'),subject:hdr(m,'subject'),date:hdr(m,'date'),body:plain.replace(/\n{3,}/g,'\n\n').trim().slice(0,20000)}}
 const b64e=s=>btoa(unescape(encodeURIComponent(s))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
@@ -1144,9 +1236,9 @@ const tools=[
    const v=Function('"use strict";return ('+body+')')();if(typeof v!=='number'||!isFinite(v))throw new Error('Result is not a finite number');return{expression,result:v}}},
  {name:'get_datetime',description:'Current local date, time and timezone.',execute:()=>({now:new Date().toString(),tz:Intl.DateTimeFormat().resolvedOptions().timeZone})},
  {name:'set_timer',description:'Start a countdown timer.',inputSchema:{type:'object',properties:{seconds:{type:'number'},label:{type:'string'}},required:['seconds']},execute:({seconds,label})=>{addTimer(seconds,label);return{ok:true}}},
- {name:'add_task',description:'Add a to-do item.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:({text})=>{tasks.push({text,done:false});renderTasks();return{ok:true}}},
+ {name:'add_task',description:'Add a to-do item.',inputSchema:{type:'object',properties:{text:{type:'string'}},required:['text']},execute:({text})=>{tasks.push({text,done:false});neuro('task',text);renderTasks();return{ok:true}}},
  {name:'complete_task',description:'Mark a task done by 0-based index.',inputSchema:{type:'object',properties:{index:{type:'number'}},required:['index']},execute:({index})=>{if(!tasks[index])throw new Error('No such task');tasks[index].done=true;renderTasks();return{ok:true}}},
- {name:'remember',description:'Store a fact the user wants remembered.',inputSchema:{type:'object',properties:{fact:{type:'string'}},required:['fact']},execute:({fact})=>{notes.push(fact);renderNotes();return{ok:true}}},
+ {name:'remember',description:'Store a fact the user wants remembered.',inputSchema:{type:'object',properties:{fact:{type:'string'}},required:['fact']},execute:({fact})=>{notes.push(fact);neuro('mem',fact);renderNotes();return{ok:true}}},
  {name:'get_weather',description:'Live weather and 5-day forecast (metric). Omit place for the user\'s own location or saved city.',inputSchema:{type:'object',properties:{place:{type:'string'}}},execute:async({place})=>{const w=await getWeather(place);if(!place)pane('sys');return w}},
  {name:'wikipedia',description:'Look up a topic on Wikipedia and return its summary and link. Free; good for facts about people, places, science and history.',inputSchema:{type:'object',properties:{query:{type:'string'}},required:['query']},execute:({query})=>wiki(query)},
  {name:'play_music',description:'Find a song on Apple Music and play its 30-second preview, with a button to open the full song in the Apple Music app. Use for "play X", "put on some X".',inputSchema:{type:'object',properties:{query:{type:'string',description:'song and/or artist'}},required:['query']},execute:({query})=>playMusic(query)},
@@ -1318,8 +1410,8 @@ async function localIntent(q){let m;const t=q.trim();
   if(/\b(weather|forecast|temperature outside|going to rain|will it rain)\b/i.test(t)){const pl=(t.match(/\b(?:in|for|at)\s+([A-Za-z][\w\s,.'-]{1,40}?)(?:\s+(?:today|tomorrow|this week|now))?\??$/i)||[])[1];try{const w=await getWeather(pl);const d=w.days[0];pane('sys');return`${w.place}: ${Math.round(w.now.temp)}°C and ${w.now.condition.toLowerCase()}, feels like ${Math.round(w.now.feels_like)}°. Today ${Math.round(d.max)}° / ${Math.round(d.min)}° with a ${d.rain_chance??0}% chance of rain.`}catch(e){return'Weather unavailable: '+e.message}}
   if(m=t.match(/^(?:search(?:\s+the\s+web|\s+online)?(?:\s+for)?|look\s+up|google|wikipedia)\s+(.+)/i)){try{const w=await wiki(m[1]);return`**${w.title}**: ${w.summary}\n\n[Read more on Wikipedia](${w.url})`}catch(e){return'Search unavailable: '+e.message}}
   if(m=t.match(/(?:set|start)\s+(?:a\s+|an\s+)?(\d+(?:\.\d+)?)\s*(seconds?|secs?|minutes?|mins?|hours?|hrs?)\b(?:\s+timer)?(?:\s+(?:for|called|named)\s+(.+))?/i)){const u=/^h/i.test(m[2])?3600:/^m/i.test(m[2])?60:1;addTimer(+m[1]*u,m[3]||null);return`Timer set for ${m[1]} ${m[2]}.`}
-  if(m=t.match(/^(?:please\s+)?(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my\s+)?(?:list|tasks?|to-?do(?:\s+list)?)\.?$/i)){tasks.push({text:m[1],done:false});renderTasks();return`Added “${m[1]}” to your tasks.`}
-  if(m=t.match(/^remember(?:\s+that)?\s+(.+)/i)){notes.push(m[1]);renderNotes();return`Noted. I'll remember that ${m[1]}.`}
+  if(m=t.match(/^(?:please\s+)?(?:add|put)\s+(.+?)\s+(?:to|on)\s+(?:my\s+)?(?:list|tasks?|to-?do(?:\s+list)?)\.?$/i)){tasks.push({text:m[1],done:false});neuro('task',m[1]);renderTasks();return`Added “${m[1]}” to your tasks.`}
+  if(m=t.match(/^remember(?:\s+that)?\s+(.+)/i)){notes.push(m[1]);neuro('mem',m[1]);renderNotes();return`Noted. I'll remember that ${m[1]}.`}
   if(/\bwhat(?:'s| is)\s+the\s+time\b|\bwhat time is it\b/i.test(t))return`It's ${new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})}, ${sir()}.`;
   if(m=t.match(/(house party|stealth|focus|silent running|diagnostics|clean slate)(?:\s+(?:protocol|mode))?/i)){if(/\b(engage|initiate|activate|run|start|toggle)\b/i.test(t)){const id=m[1].toLowerCase().replace('silent running','silent').replace(' ','_');const p=PROTOS.find(x=>x.id===id);if(p?.run)return Promise.resolve(p.run())}}
   if(m=t.match(/^(?:calculate|compute|what(?:'s| is))\s+([\d\s+\-*/().^%,]+|.*\b(?:sqrt|sin|cos|tan|log)\b.*?)\s*\??$/i)){try{const r=tools.find(x=>x.name==='calculate').execute({expression:m[1].replace(/,/g,'')});return`${m[1].trim()} = ${+r.result.toPrecision(12)}`}catch(e){}}
@@ -1347,7 +1439,7 @@ async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One
   if(!brain||brain==='nolocal'){if(!opt.regen)add(q,'u');add(cfg.brain==='offline'?`The offline brain isn't running yet, ${sir()}. Open ⚙ → Offline Brain and tap Download & activate.`:'My cognitive core is offline. Open me in the Claude app, add an API key in ⚙, or activate the offline brain in ⚙.','j','err');return}
   if(brain==='loading'){if(!opt.regen)add(q,'u');add(`The offline brain is still loading (${LLM.pct}%), ${sir()}. Give me a moment.`,'j');return}
   if(a?.blob&&(brain==='local'||(brain==='claude'&&canSee===false))){add('Visual analysis needs my Claude core, '+sir()+'. The offline brain cannot see images.','j','err');return}
-  setBusy(true);curQ=q;
+  setBusy(true);curQ=q;if(!opt.regen&&!a)neuro('cmd',q);
   if(!opt.regen){add(q,'u','',a?.url);hist.push({role:'user',content:a?.text!=null?`${q}\n\n[File: ${a.name}]\n${a.text}`:q})}
   const win=hist.slice(-20);while(win.length&&win[0].role!=='user')win.shift();
   setStatus(a?'Scanning…':brain==='local'?'Thinking on-device…':'Processing…','think');const out=add('…','j');abortCtl=new AbortController();let text='',stopped=false;
@@ -1410,7 +1502,7 @@ $('vTest').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesis
 /* ---------- boot ---------- */
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
-applyTheme();renderGrid();setView(VIEW,true);applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
+applyTheme();renderGrid();setView(VIEW,true);placeDock();seedNlog();applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
 drawKB();if(hist.length)renderChat();{const w=store.get('wx',null);if(w){wxLast=w;drawWx(w)}}$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
 (async()=>{for(const l of BL){await new Promise(r=>setTimeout(r,260));$('bootlog').insertAdjacentHTML('beforeend',`<div>${l} …<span class="ok">OK</span></div>`)}
