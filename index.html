@@ -836,6 +836,8 @@ $('lmSel').innerHTML=LM_PREF.map(m=>`<option value="${m.id}">${m.n}</option>`).j
 const lmInfo=(t,c)=>{$('lmInfo').textContent=t;$('lmInfo').style.color=c||''};
 async function lmLib(){if(!LLM.lib){LLM.lib=await import(WL);const ids=new Set(LLM.lib.prebuiltAppConfig.model_list.map(m=>m.model_id));const ok=LM_PREF.filter(m=>ids.has(m.id));if(ok.length){const cur=$('lmSel').value;$('lmSel').innerHTML=ok.map(m=>`<option value="${m.id}">${m.n}</option>`).join('');if(ok.some(m=>m.id===cur))$('lmSel').value=cur}}return LLM.lib}
 async function loadLLM(id,quiet){if(LLM.loading)return;if(!navigator.gpu){lmInfo('This browser has no WebGPU, so the offline brain cannot run here. Update to iPadOS 26 or newer and use Safari (or the Home Screen app).','var(--amb)');return false}
+  let ad=null;try{ad=await navigator.gpu.requestAdapter()}catch(e){}
+  if(!ad){lmInfo('✗ Safari is not giving web apps access to the graphics chip (WebGPU is off). Check: Settings → General → About → iPadOS version must be 26 or newer. Then Settings → Apps → Safari → Advanced → Feature Flags → turn WebGPU ON, fully close JARVIS and reopen it. Test at webgpureport.org.','var(--amb)');return false}
   LLM.loading=true;LLM.ready=false;LLM.pct=0;$('lmLoad').disabled=true;
   try{const lib=await lmLib();if(LLM.eng&&LLM.id!==id){try{await LLM.eng.unload()}catch(e){}LLM.eng=null}
     const cb=r=>{LLM.pct=Math.round((r.progress||0)*100);$('lmBar').style.width=LLM.pct+'%';lmInfo(`${r.text||'Loading…'}`);if(!quiet)setStatus(`Offline brain ${LLM.pct}%…`,'think')};
