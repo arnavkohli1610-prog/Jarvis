@@ -1859,7 +1859,13 @@ ACTION: {"tool":"name","args":{...}}
 then stop and wait for TOOL RESULTS. Never invent results. For normal questions just answer. Tools:
 ${toolHint()}
 ${KNOW(curQ,2500)}`;
-async function localChat(h,out,ref){const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
+async function localSafe(h,out,ref){try{return await localChat(h,out,ref)}catch(e){const m=String(e?.message||e?.name||e);if(e?.name==='AbortError'||/abort|interrupt/i.test(m))throw e;
+  console.warn('offline brain error',e);LLM.ready=false;LLM.gen=false;try{await LLM.eng?.unload()}catch(x){}LLM.eng=null;
+  out.textContent='Offline brain glitched — restarting it, one moment…';setStatus('Restarting offline brain…','think');
+  if(cfg.lmId&&await loadLLM(cfg.lmId,true)){try{return await localChat(h,out,ref)}catch(e2){LLM.ready=false}}
+  const alt=!!(sample||apiKey);if(alt&&cfg.brain==='offline'){cfg.brain='auto';store.set('cfg',cfg);try{$('brainSel').value='auto'}catch(x){}}
+  throw new Error('the offline brain stopped working (MLC engine: '+m.slice(0,100)+'). '+(alt?"I've switched you to the Claude brain, so just ask again.":'Go to Settings → Offline brain and pick a smaller model such as Qwen 2.5 1.5B, or close other apps and tap Download & activate.'))}}
+async function localChat(h,out,ref){if(!LLM.eng)throw new Error('Model not loaded');const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
   const gen=async()=>{LLM.gen=true;try{localStorage.setItem('lmCrash',JSON.stringify({id:LLM.id,t:Date.now(),w:'think'}))}catch(x){}try{return await gen0()}finally{LLM.gen=false;try{localStorage.removeItem('lmCrash')}catch(x){}}};const gen0=async()=>{const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:1500});let t='';for await(const c of stream){t+=c.choices?.[0]?.delta?.content||'';out.textContent=t.replace(/^\s*ACTION:.*$/gmi,'⚙ working…');$('log').scrollTop=1e9}return t};
   let text=await gen();let{acts,clean}=parseActions(text);
   for(let round=0;acts.length&&round<2;round++){out.textContent='⚙ '+acts.map(a=>a.tool).join(', ')+'…';const res=await runActions(acts);neuro('cmd','Offline agent: '+acts.map(a=>a.tool).join(', '));
@@ -1918,7 +1924,7 @@ async function ask(q,a,opt={}){q=String(q).trim();if(!q)return;if(busy){add('One
     if(quick)text=quick;
     else if(brain==='claude'){const msgs=win.map((m,i)=>i===0?{role:'user',content:SYS()+'\n\nUser: '+m.content}:m);const o={tools,cache:false,signal:abortCtl.signal,modelTier:cfg.precision?'complex':'default',onText:({text:t})=>{out.textContent=t;$('log').scrollTop=1e9}};if(a?.blob)o.images=[a.blob];text=(await sample(msgs,o)).text}
     else if(brain==='api')text=await apiLoop(win,a,abortCtl.signal);
-    else{let ref=null;if(/^(who|what|where|when|which)\s+(is|was|are|were|did)\b/i.test(q)&&!/\d\s*[-+*/^]\s*\d/.test(q)){out.textContent='Checking Wikipedia…';ref=await wiki(q.replace(/^(who|what|where|when|which)\s+(is|was|are|were|did)\s+/i,'').replace(/\?$/,'')).catch(()=>null)}text=await localChat(win,out,ref);if(ref)text+=`\n\n[Source: Wikipedia, ${ref.title}](${ref.url})`}
+    else{let ref=null;if(/^(who|what|where|when|which)\s+(is|was|are|were|did)\b/i.test(q)&&!/\d\s*[-+*/^]\s*\d/.test(q)){out.textContent='Checking Wikipedia…';ref=await wiki(q.replace(/^(who|what|where|when|which)\s+(is|was|are|were|did)\s+/i,'').replace(/\?$/,'')).catch(()=>null)}text=await localSafe(win,out,ref);if(ref)text+=`\n\n[Source: Wikipedia, ${ref.title}](${ref.url})`}
   }catch(e){if(abortCtl.signal.aborted||e?.name==='AbortError'||/abort/i.test(e?.code||e?.message||'')){stopped=true;text=(e?.text||out.textContent||'').replace(/^…$/,'')}
     else{if(!opt.regen)hist.pop();out.textContent=e?.code==='rate_limited'?'I need a moment to recalibrate. Try again shortly.':e?.code==='not_granted'?'Access to my core was declined. Allow it to continue.':'Apologies, something went wrong: '+(e?.message||e?.code||e);out.parentNode.classList.add('err');setBusy(false);idle();return}}
   if(LLM.eng&&brain==='local'&&!text&&out.textContent!=='…')text=out.textContent;
