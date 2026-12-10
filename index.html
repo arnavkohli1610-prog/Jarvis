@@ -434,6 +434,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
   </div>
   <div style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
     <div class="lbl" style="margin:0">GESTURE CONTROL</div>
+    <label>Cursor follows<select id="gAnchor"><option value="palm">Whole hand (steadiest)</option><option value="finger">Fingertip (more precise, shakier)</option></select></label>
     <label>Control hand<select id="gHand"><option value="auto">Automatic (hand nearest the cursor)</option><option value="right">Right hand</option><option value="left">Left hand (left-hand mode)</option></select></label>
     <label class="sl"><span>Cursor smoothing</span><input type="range" id="gSmooth" min="0" max="100" step="5"><em id="gSmoothV"></em></label>
     <div class="row"><button type="button" class="btn go" id="gTrain">Train gestures to my hand</button><button type="button" class="btn" id="gGuideBtn">Gesture guide</button><button type="button" class="btn" id="gResetT">Reset tuning</button></div>
@@ -580,6 +581,35 @@ body.spotOn::after{content:"";position:fixed;inset:0;background:#000c;z-index:60
 .hguide .gi.on{background:color-mix(in srgb,var(--cy) 22%,transparent);box-shadow:0 0 0 1px var(--cy) inset}
 
 
+
+/* lighter rendering while the on-device brain works */
+body.perf *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important}
+body.perf::before{display:none}
+/* hologram workstation skin */
+body.holo{background:radial-gradient(ellipse 90% 70% at 50% 30%,#022435 0%,var(--bg) 70%) fixed}
+body.holo::before{content:"";position:fixed;inset:0;pointer-events:none;z-index:300;background:repeating-linear-gradient(0deg,rgba(130,225,255,.03) 0 1px,transparent 1px 3px)}
+body.holo .space{background-color:transparent}
+body.holo .tvp,body.holo .w,body.holo .bdock,body.holo .bar,body.holo .topbar .seg,body.holo .more,body.holo .sheet .card,body.holo .zoomctl,body.holo #appNav button,body.holo .lvcard{background:color-mix(in srgb,var(--panel) 52%,transparent)!important;-webkit-backdrop-filter:blur(var(--blur)) saturate(1.4);backdrop-filter:blur(var(--blur)) saturate(1.4);border-color:color-mix(in srgb,var(--cy) 28%,transparent)!important;box-shadow:0 0 0 1px color-mix(in srgb,var(--cy) 6%,transparent),0 0 28px -8px color-mix(in srgb,var(--cy) 35%,transparent),inset 0 0 36px -18px color-mix(in srgb,var(--cy) 30%,transparent)!important}
+body.holo .btn,body.holo .ib,body.holo .chip{border-color:color-mix(in srgb,var(--cy) 32%,transparent);background:color-mix(in srgb,var(--cy) 6%,transparent);color:var(--ink)}
+body.holo .btn.go,body.holo .seg button.on{background:color-mix(in srgb,var(--cy) 85%,transparent);color:#00121a;box-shadow:0 0 18px color-mix(in srgb,var(--cy) 55%,transparent)}
+body.holo .ib:hover,body.holo .btn:hover,body.holo .hhover{box-shadow:0 0 0 1px var(--cy),0 0 22px color-mix(in srgb,var(--cy) 60%,transparent)!important}
+body.holo .tvp>h3,body.holo .lbl,body.holo .wh,body.holo .sp-hud,body.holo .more .mh{color:var(--cy)!important;text-shadow:0 0 10px color-mix(in srgb,var(--cy) 55%,transparent)}
+body.holo .brand h1{text-shadow:0 0 14px color-mix(in srgb,var(--cy) 70%,transparent)}
+body.holo .tabview.on,body.holo .w.f{animation:holoIn .45s cubic-bezier(.2,.8,.2,1)}
+@keyframes holoIn{0%{opacity:0;transform:translateY(10px) scale(.985);filter:blur(4px) brightness(1.8)}60%{opacity:1;filter:blur(0) brightness(1.3)}100%{transform:none;filter:none}}
+body.holo #hcur{filter:drop-shadow(0 0 10px var(--cy))}
+/* large controls (accessibility + easier gesture targets) */
+body.big{font-size:17px}
+body.big .ib{width:50px;height:50px;border-radius:12px}.body.big .ib svg{width:22px;height:22px}
+body.big .btn{min-width:50px;height:50px;font-size:16px}
+body.big .seg button{height:40px;padding:0 16px;font-size:12px}
+body.big .chip{min-height:42px;padding:0 16px;font-size:15px}
+body.big .wh{height:40px}body.big .wh button{width:38px;height:38px;font-size:18px}
+body.big .fi,body.big select,body.big input:not([type=checkbox]):not([type=range]){min-height:48px;font-size:16px}
+body.big .more .mi{min-height:50px;font-size:16px}
+body.big .rdi{min-width:104px;height:50px;font-size:12px}
+body.big .tvp>h3{font-size:12px}
+body.big #hcur{transform-origin:center;scale:1.25}
 /* calmer widgets + bars (minimal) */
 body.clean .w.f{border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 20px 50px -30px #000}
 body.clean .w.f .wh{height:30px;border-bottom-color:transparent;font-size:9.5px;letter-spacing:.2em}
@@ -860,7 +890,7 @@ const up=()=>{clearTimeout(rep);clearInterval(rep);document.querySelectorAll('.k
 $('showkb').onclick=()=>setHolo(true);$('kbBtn').onclick=()=>{sfx.blip();setHolo(!holo)};
 
 /* ---------- hand tracking v3 (shared camera · gesture grammar · stability) ---------- */
-class Smooth2{constructor(){this.lo=.08;this.hi=.8;this.v0=150;this.v1=700;this.reset()}reset(){this.p=null;this.h=[]}f(x,y,t){const h=this.h;h.push([t,x,y]);if(h.length>6)h.shift();if(!this.p){this.p=[x,y];return this.p.slice()}const a0=h[0],w=(t-a0[0])/1000,sp=w>0?Math.hypot(x-a0[1],y-a0[2])/w:0,k=Math.min(1,Math.max(0,(sp-this.v0)/(this.v1-this.v0))),a=this.lo+(this.hi-this.lo)*k,dt=h.length>1?(t-h[h.length-2][0])/1000:1/30,ae=1-Math.pow(1-a,Math.min(3,Math.max(.3,dt*30)));this.p[0]+=ae*(x-this.p[0]);this.p[1]+=ae*(y-this.p[1]);return this.p.slice()}}
+class Smooth2{constructor(){this.lo=.07;this.hi=.7;this.v0=220;this.v1=1100;this.reset()}reset(){this.p=null;this.h=[]}f(x,y,t){const h=this.h;h.push([t,x,y]);if(h.length>6)h.shift();if(!this.p){this.p=[x,y];return this.p.slice()}const a0=h[0],w=(t-a0[0])/1000,sp=w>0?Math.hypot(x-a0[1],y-a0[2])/w:0,k=Math.min(1,Math.max(0,(sp-this.v0)/(this.v1-this.v0))),a=this.lo+(this.hi-this.lo)*k,dt=h.length>1?(t-h[h.length-2][0])/1000:1/30,ae=1-Math.pow(1-a,Math.min(3,Math.max(.3,dt*30)));this.p[0]+=ae*(x-this.p[0]);this.p[1]+=ae*(y-this.p[1]);return this.p.slice()}}
 class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=0;this.t=0}a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(.001,(t-this.t)/1000);this.t=t;const d=(x-this.x)/dt;this.dx+=this.a(1,dt)*(d-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}reset(){this.x=null;this.dx=0}}
 const H={sm:new Smooth2(),fx:new OneEuro(.9,.014),fy:new OneEuro(.9,.014),zf:new OneEuro(1.6,1.2),sf:new OneEuro(1.2,.8),on:false,armed:true,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,dragged:false,hover:null,lastT:-1,lastFrame:0,lost:0,
   g:'none',cand:'',cc:0,gs:0,hist:[],poff:null,pan:null,fst:null,tgt:null,down:[0,0],errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0,fists:[],fired:{},still:0,wave:[],circ:[],radial:null,bp:0,hands:[],feat:null};
@@ -900,11 +930,11 @@ async function toCPU(){if(H.busy)return;H.busy=true;cfg.hCPU=true;store.set('cfg
 const nm=t=>Math.min(1,Math.max(0,(t-.15)/.7)),toScr=(x,y)=>[(1-nm(x))*innerWidth,nm(y)*innerHeight];
 function feat(p){const s=Math.max(.01,dist(p[0],p[9])),E=cfg.gExt||1.12,ext=(t,pp)=>dist(p[t],p[0])>dist(p[pp],p[0])*E,f=[ext(8,6),ext(12,10),ext(16,14),ext(20,18)];
   const pr=dist(p[4],p[8])/s,thExt=dist(p[4],p[5])/s>.55&&dist(p[4],p[9])/s>.6,up=p[4].y<p[3].y&&p[4].y<p[5].y-s*.25,down=p[4].y>p[3].y&&p[4].y>p[0].y-s*.05;
-  return{s,f,n:f.filter(Boolean).length,pr,thExt,up,down,palm:{x:(p[0].x+p[5].x+p[9].x+p[13].x+p[17].x)/5,y:(p[0].y+p[5].y+p[9].y+p[13].y+p[17].y)/5},roll:Math.atan2(p[9].y-p[0].y,p[9].x-p[0].x)}}
+  return{s,f,n:f.filter(Boolean).length,pr,thExt,up,down,palm:{x:(p[0].x+p[5].x+p[9].x+p[13].x+p[17].x)/5,y:(p[0].y+p[5].y+p[9].y+p[13].y+p[17].y)/5},knu:{x:(p[5].x+p[9].x+p[13].x+p[17].x)/4*.75+p[0].x*.25,y:(p[5].y+p[9].y+p[13].y+p[17].y)/4*.75+p[0].y*.25},roll:Math.atan2(p[9].y-p[0].y,p[9].x-p[0].x)}}
 function classify(F){const pin=cfg.gPinch||.27;if(F.pr<(H.g==='pinch'?Math.max(pin+.14,.4):pin))return'pinch';
   const[i,m,r,k]=F.f;if(F.n===4)return'palm';if(F.n===0)return F.thExt&&F.up?'tup':F.thExt&&F.down?'tdn':'fist';
   if(i&&m&&!r&&!k)return'peace';if(i&&m&&r&&!k)return'three';if(i&&!m&&!r&&k)return'rock';if(i)return'point';return'fist'}
-function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);if(LLM.loading)return;const v=$('hvid'),now=performance.now();
+function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);if(LLM.loading)return;if(LLM.gen&&(H.skip=(H.skip||0)+1)%2)return;const v=$('hvid'),now=performance.now();
   if(v.paused&&!H.fixing)v.play().catch(()=>{});
   if(v.readyState<2||v.currentTime===H.lastT){if(now-H.lastFrame>1500)hRecover();return}
   H.lastT=v.currentTime;H.lastFrame=now;if(H.busy||!H.lm)return;
@@ -932,10 +962,10 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);if(LLM.loadi
   if(q2&&twoHand(p,q2,F,now))return;
   if(H.cc>=need&&raw!==H.g)hGesture(raw,H.g,now);
   // cursor (stable anchor: index tip blended with PIP; palm centre for whole-hand poses)
-  let ax,ay;if(H.g==='pinch')[ax,ay]=toScr((p[4].x+p[8].x)/2,(p[4].y+p[8].y)/2);else if(H.g==='point'||H.g==='none'||H.g==='tup'||H.g==='tdn')[ax,ay]=toScr(p[8].x*.7+p[6].x*.3,p[8].y*.7+p[6].y*.3);else[ax,ay]=toScr(F.palm.x,F.palm.y);
-  if(H.g==='pinch'){if(!H.poff)H.poff=[H.x-ax,H.y-ay];ax+=H.poff[0];ay+=H.poff[1]}else if(H.prevA!==H.g){H.poff=null;if(!H.prevA||H.prevA==='none'){H.aoff=null;H.fx.reset();H.fy.reset();H.sm.reset()}else H.aoff=[H.x-ax,H.y-ay]}
+  let ax,ay;const palmMode=(cfg.gAnchor||'palm')==='palm';if(palmMode){[ax,ay]=toScr(F.knu.x,F.knu.y);H.poff=null;H.aoff=null}else if(H.g==='pinch')[ax,ay]=toScr((p[4].x+p[8].x)/2,(p[4].y+p[8].y)/2);else if(H.g==='point'||H.g==='none'||H.g==='tup'||H.g==='tdn')[ax,ay]=toScr(p[8].x*.7+p[6].x*.3,p[8].y*.7+p[6].y*.3);else[ax,ay]=toScr(F.palm.x,F.palm.y);
+  if(palmMode){}else if(H.g==='pinch'){if(!H.poff)H.poff=[H.x-ax,H.y-ay];ax+=H.poff[0];ay+=H.poff[1]}else if(H.prevA!==H.g){H.poff=null;if(!H.prevA||H.prevA==='none'){H.aoff=null;H.fx.reset();H.fy.reset();H.sm.reset()}else H.aoff=[H.x-ax,H.y-ay]}
   if(H.aoff&&H.g!=='pinch'){ax+=H.aoff[0];ay+=H.aoff[1];H.aoff=Math.hypot(...H.aoff)<1?null:[H.aoff[0]*.78,H.aoff[1]*.78]}H.prevA=H.g;
-  if(!releasing){const[nx,ny]=H.sm.f(ax,ay,now);if(Math.hypot(nx-H.x,ny-H.y)>.4){H.x=Math.max(0,Math.min(innerWidth,nx));H.y=Math.max(0,Math.min(innerHeight,ny))}}
+  if(!releasing){const[nx,ny]=H.sm.f(ax,ay,now);if(Math.hypot(nx-H.x,ny-H.y)>1.2){H.x=Math.max(0,Math.min(innerWidth,nx));H.y=Math.max(0,Math.min(innerHeight,ny))}}
   H.hist.push([now,H.x,H.y]);if(H.y>innerHeight-150&&document.body.classList.contains('idlebar'))barWake();while(H.hist.length&&now-H.hist[0][0]>1600)H.hist.shift();
   $('hcur').style.transform=`translate(${H.x}px,${H.y}px)`;$('hcur').dataset.g=H.g;gGuide(H.g);
   act(F,p,now,releasing)}
@@ -963,7 +993,7 @@ function act(F,p,now,releasing){const g=H.g;
   if(g==='rock'&&held('rock',700,now,40)){H.fired.rock=1;const pp=PROTOS.find(x=>x.id==='house_party');const m=pp.run();add(m,'j');speak(m)}
   if(g==='tup'&&held('tup',450,now,40)){H.fired.tup=1;thumb(true)}
   if(g==='tdn'&&held('tdn',450,now,40)){H.fired.tdn=1;thumb(false)}
-  if(g==='point'){H.circ.push([now,H.x,H.y]);H.circ=H.circ.filter(c=>now-c[0]<1600);circleCheck(now)}else H.circ=[];
+  if(g==='point'){const[tx,ty]=(cfg.gAnchor||'palm')==='palm'?toScr(p[8].x,p[8].y):[H.x,H.y];H.circ.push([now,tx,ty]);H.circ=H.circ.filter(c=>now-c[0]<1600);circleCheck(now)}else H.circ=[];
   if(g==='point'||g==='pinch'){const el=pickEl(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a,.rdi')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
   else if(H.hover){H.hover.classList.remove('hhover');H.hover=null}}
 function twoHand(p,q,F,now){const G=feat(q),pin=cfg.gPinch||.27,thr=H.z2?Math.max(pin+.2,.48):pin+.04,both=F.pr<thr&&G.pr<thr;
@@ -1000,6 +1030,7 @@ const CTRL='button,a,label,input,textarea,select,[role=button],.proto,.chip,[dat
 function pickEl(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;if(el.closest(CTRL+',.wh,.wr,.k,canvas,.hguide,#radial'))return el;
   for(const r of[12,22,32])for(let i=0;i<8;i++){const a=i*.785,e=document.elementFromPoint(x+Math.cos(a)*r,y+Math.sin(a)*r),c=e?.closest(CTRL);if(c&&!c.disabled&&c.offsetParent!==null)return c}return el}
 function hRelease(){$('hcur').classList.remove('pinch');if(H.radial){radialPick();return}const t=H.tgt;H.tgt=null;if(!t)return;t.dispatchEvent(new PointerEvent('pointerup',{...hPE(H.x,H.y),buttons:0}));
+  const ctl=t.closest(CTRL),dur=performance.now()-(H.gs||0),mv=H.down?Math.hypot(H.x-H.down[0],H.y-H.down[1]):0;if(H.dragged&&ctl&&!t.closest('.wh,input[type=range]')&&dur<1400&&mv<90)H.dragged=false;
   if(H.dragged){const h=H.hist.filter(e=>performance.now()-e[0]<120);if(h.length>2){const v=Math.hypot(h[h.length-1][1]-h[0][1],h[h.length-1][2]-h[0][2])/((h[h.length-1][0]-h[0][0])/1000||1);const w=t.closest('.wh')?.closest('.w');if(v>1800&&w){w.style.transition='transform .25s,opacity .25s';w.style.transform+=' scale(.6)';w.style.opacity=0;setTimeout(()=>rmW(w.dataset.id),240);zpill('THROWN AWAY')}}return}
   sfx.blip();if(t.closest('.k'))return;const c=t.closest(CTRL)||t;if(c.matches('input,textarea,select'))c.focus();c.click()}
 /* gesture guide + training */
@@ -1146,7 +1177,7 @@ function brainTarget(cv,isOn,interactive){const T={cv,isOn,w:0,h:0,dpr:1,px:-1e4
     cv.addEventListener('pointermove',e=>{pt(e);if(BR.drag){BR.drag.moved=Math.max(BR.drag.moved,Math.hypot(e.clientX-BR.drag.x,e.clientY-BR.drag.y));BR.yaw=BR.drag.yaw+(e.clientX-BR.drag.x)*.008;BR.pitch=Math.max(-1,Math.min(1,BR.drag.pitch+(e.clientY-BR.drag.y)*.006))}});
     cv.addEventListener('pointerup',()=>{if(BR.drag&&BR.drag.moved<6){brainBurst(60);sfx.tick()}BR.drag=null});cv.addEventListener('pointerleave',()=>{T.px=T.py=-1e4})}
   BR.targets.push(T);return T}
-function brainLoop(ts){requestAnimationFrame(brainLoop);if((LLM.loading||LLM.gen)&&ts-(BR.lt||0)<90)return;BR.lt=ts;const T0=ts/1000,dt=Math.min(.05,T0-(BR.t||T0));BR.t=T0;
+function brainLoop(ts){requestAnimationFrame(brainLoop);if((LLM.loading||LLM.gen)&&ts-(BR.lt||0)<220)return;BR.lt=ts;const T0=ts/1000,dt=Math.min(.05,T0-(BR.t||T0));BR.t=T0;
   const live=BR.targets.filter(t=>t.w&&t.isOn());if(!live.length||document.hidden)return;
   if(BR.fc++%30===0){const cs=getComputedStyle(document.documentElement);BR.col=cs.getPropertyValue('--brain').trim()||'#3d6dff';BR.hi=cs.getPropertyValue('--brain2').trim()||'#9fe6ff';BR.alert=cs.getPropertyValue('--amb').trim()||'#ff453a'}
   const B=document.body.classList,mode=B.contains('speak')?'speak':B.contains('think')?'think':B.contains('listen')?'listen':'idle';
@@ -1319,15 +1350,17 @@ function composeMessage(to,body){openApp('messages');if(to!=null)$('msgTo').valu
 for(const ev of['gesturestart','gesturechange'])document.addEventListener(ev,e=>{if(e.target.closest?.('#space,#bdock'))e.preventDefault()},{passive:false});
 /* ---------- appearance editor ---------- */
 const THEMES={
+ holo:{name:'Hologram',bg:'#00050a',spacebg:'#00070d',panel:'#031621',line:'#0e3a50',accent:'#86e6ff',brain:'#1f8bff',brain2:'#a6f2ff',ink:'#dcf6ff',dim:'#6d9fb4',alert:'#ff5a4f',gridc:'#4fd2ff',radius:14,glass:45,blur:16,font:'Space Grotesk',grid:'blueprint',dens:1},
  neural:{name:'Neural blue',bg:'#000000',spacebg:'#0a0a0b',panel:'#0c0e12',line:'#1f242b',accent:'#dff3ff',brain:'#2f62ff',brain2:'#8fdcff',ink:'#e8ecf0',dim:'#7b858f',alert:'#ff453a',gridc:'#ffffff',radius:16,glass:78,blur:14,font:'Inter Tight',grid:'blueprint',dens:1},
  graphite:{name:'Graphite',bg:'#0a0a0a',spacebg:'#1b1b1b',panel:'#151515',line:'#2c2c2c',accent:'#ffffff',brain:'#8d97a1',brain2:'#ffffff',ink:'#ededed',dim:'#8a8a8a',alert:'#ff453a',gridc:'#ffffff',radius:12,glass:88,blur:10,font:'Inter Tight',grid:'blueprint',dens:1},
  crimson:{name:'Red alert',bg:'#050101',spacebg:'#0b0404',panel:'#120607',line:'#2b1214',accent:'#ff7a70',brain:'#ff2b2b',brain2:'#ffc2b8',ink:'#f5e6e4',dim:'#a37e7b',alert:'#ffb648',gridc:'#ff8c80',radius:6,glass:80,blur:12,font:'Space Grotesk',grid:'lines',dens:1},
  emerald:{name:'Bio green',bg:'#010403',spacebg:'#050b08',panel:'#08110d',line:'#16261e',accent:'#c9ffe6',brain:'#12c784',brain2:'#c3ffe6',ink:'#e4f5ec',dim:'#78958a',alert:'#ff5a4f',gridc:'#9dffd2',radius:20,glass:70,blur:18,font:'Sora',grid:'dots',dens:1.3},
  gold:{name:'Stark gold',bg:'#050302',spacebg:'#0b0805',panel:'#120d08',line:'#2b2115',accent:'#ffd27a',brain:'#ff9f1a',brain2:'#fff0c2',ink:'#f6ecdc',dim:'#a39275',alert:'#ff453a',gridc:'#ffd27a',radius:14,glass:80,blur:14,font:'IBM Plex Sans',grid:'blueprint',dens:1}};
 const TKEYS=[['accent','Accent'],['brain','Brain'],['brain2','Neuron glow'],['bg','Background'],['spacebg','Space floor'],['panel','Panels'],['line','Lines'],['ink','Text'],['dim','Muted text'],['alert','Alert'],['gridc','Grid']];
-let theme={...THEMES.neural,...(cfg.theme||{})};
+if(!cfg.holoSet){cfg.holoSet=1;if(!cfg.theme||cfg.theme.name==='Neural blue'||!cfg.theme.name)cfg.theme={...THEMES.holo};if(cfg.big==null)cfg.big=true;store.set('cfg',cfg)}
+let theme={...THEMES.holo,...(cfg.theme||{})};
 const fontsLoaded=new Set(['Inter Tight']);
-function applyTheme(t=theme){const r=document.documentElement.style,set=(k,v)=>r.setProperty(k,v);
+function applyTheme(t=theme){const r=document.documentElement.style,set=(k,v)=>r.setProperty(k,v);document.body.classList.toggle('holo',(t.name||'')==='Hologram'&&cfg.holoFx!==false);
   set('--bg',t.bg);set('--spacebg',t.spacebg);set('--panel',t.panel);set('--panel2',`color-mix(in srgb,${t.panel} 85%,${t.ink})`);set('--line',t.line);set('--cy',t.accent);set('--cy2',`color-mix(in srgb,${t.accent} 35%,${t.line})`);
   set('--brain',t.brain);set('--brain2',t.brain2);set('--ink',t.ink);set('--dim',t.dim);set('--amb',t.alert);set('--gridc',t.gridc);set('--glow',`color-mix(in srgb,${t.brain} 12%,${t.bg})`);
   set('--radius',t.radius+'px');set('--panelA',t.glass+'%');set('--blur',t.blur+'px');
@@ -1342,7 +1375,7 @@ $('thColors').addEventListener('input',e=>{const k=e.target.dataset.tk;if(k)thSe
 $('thPresets').onclick=e=>{const b=e.target.closest('[data-th]');if(!b)return;theme={...THEMES[b.dataset.th]};cfg.theme=theme;applyTheme();store.set('cfg',cfg);drawThemeUI();sfx.power()};
 $('thRadius').oninput=e=>thSet('radius',+e.target.value);$('thGlass').oninput=e=>thSet('glass',+e.target.value);$('thBlur').oninput=e=>thSet('blur',+e.target.value);
 $('thFont').onchange=e=>thSet('font',e.target.value);$('thGrid').onchange=e=>thSet('grid',e.target.value);$('thDens').onchange=e=>thSet('dens',+e.target.value);
-$('thReset').onclick=()=>{theme={...THEMES.neural};cfg.theme=theme;applyTheme();store.set('cfg',cfg);drawThemeUI()};
+$('thReset').onclick=()=>{theme={...THEMES.holo};cfg.theme=theme;applyTheme();store.set('cfg',cfg);drawThemeUI()};
 
 let subT;function subtitle(t){for(const s of[$('sub'),$('sub2'),$('sub3')]){s.textContent=t;s.classList.add('on')}clearTimeout(subT);subT=setTimeout(()=>{for(const id of['sub','sub2','sub3'])$(id).classList.remove('on')},Math.min(20000,2500+t.length*55))}
 
@@ -1719,8 +1752,9 @@ function labSet(sim,params){setView('lab');SIM=SIMS[sim]?sim:'drone';if(params&&
 $('labAsk').onclick=()=>{const s=SIMS[SIM];ask(`In my ${s.n} simulator I have: ${s.P.map(p=>p[1]+' = '+LBP[p[0]]+(p[6]?' '+p[6]:'')).join(', ')}. The readout says: ${$('labInfo').innerText.replace(/\s+/g,' ')}. Explain what is happening and how I could improve it.`)};
 const wBrainLbl=()=>{$('wBrain').textContent=BD.off?'Show neural core':'Remove neural core'};
 $('wBrain').onclick=()=>{brainToggle();wBrainLbl()};$('addW').addEventListener('click',wBrainLbl);
+$('gAnchor').value=cfg.gAnchor||'palm';$('gAnchor').onchange=()=>{cfg.gAnchor=$('gAnchor').value;store.set('cfg',cfg);H.sm.reset();zpill(cfg.gAnchor==='palm'?'CURSOR: WHOLE HAND':'CURSOR: FINGERTIP')};
 $('gHand').value=cfg.gHand||'auto';$('gHand').onchange=()=>{cfg.gHand=$('gHand').value;store.set('cfg',cfg);zpill(cfg.gHand==='left'?'LEFT-HAND MODE':cfg.gHand==='right'?'RIGHT HAND':'AUTO HAND')};
-const gSm=()=>{const s=cfg.gSmooth??50;H.sm.lo=.02+.12*(1-s/100);H.sm.v0=100+s;$('gSmoothV').textContent=s<25?'Fast':s<60?'Balanced':s<85?'Smooth':'Ultra smooth'};
+const gSm=()=>{const s=cfg.gSmooth??50;H.sm.lo=.025+.1*(1-s/100);H.sm.v0=140+s*1.6;$('gSmoothV').textContent=s<25?'Fast':s<60?'Balanced':s<85?'Smooth':'Ultra smooth'};
 $('gSmooth').value=cfg.gSmooth??50;$('gSmooth').oninput=()=>{cfg.gSmooth=+$('gSmooth').value;store.set('cfg',cfg);gSm()};gSm();
 const showGuide=()=>{const el=$('hguide');el.hidden=false;el.dataset.g='';gGuide(H.on&&!H.armed?'paused':H.g)};
 $('gTrain').onclick=()=>{$('sheet').hidden=true;trainStart()};
@@ -1751,7 +1785,7 @@ $('gear').addEventListener('click',()=>{if(!sample&&!apiKey&&!LLM.ready){const d
 /* ---------- minimal interface + More menu ---------- */
 let barT;function barWake(){document.body.classList.remove('idlebar');clearTimeout(barT);barT=setTimeout(()=>{if(!document.activeElement?.closest?.('.bar')&&!document.body.classList.contains('listen'))document.body.classList.add('idlebar')},6000)}
 ['pointerdown','keydown','touchstart'].forEach(k=>addEventListener(k,barWake,{passive:true}));barWake();
-function applyClean(){document.body.classList.toggle('clean',cfg.clean!==false);document.body.classList.toggle('showstats',!!cfg.stats);drawTabs();try{applyTheme()}catch(e){}}
+function applyClean(){document.body.classList.toggle('clean',cfg.clean!==false);document.body.classList.toggle('big',cfg.big!==false);document.body.classList.toggle('holo',(theme.name||'')==='Hologram'&&cfg.holoFx!==false);document.body.classList.toggle('showstats',!!cfg.stats);drawTabs();try{applyTheme()}catch(e){}}
 function moreDraw(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v)),st=(b)=>`<em class="${b?'on':''}">${b?'ON':'OFF'}</em>`,clean=cfg.clean!==false;
   $('moreMenu').innerHTML=(hid.length?'<div class="mh">MORE TABS</div>'+hid.map(v=>`<button type="button" class="mi" data-view="${v}">${TABNAME[v]}<em>›</em></button>`).join(''):'')
   +'<div class="mh">QUICK</div>'
@@ -1762,7 +1796,7 @@ function moreDraw(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v)),st
   +`<button type="button" class="mi" data-mm="sound">Sound &amp; voice${st($('voice').classList.contains('on'))}</button>`
   +`<button type="button" class="mi" data-mm="brain">Neural core${st(!BD.off)}</button>`
   +'<div class="mh">INTERFACE</div>'
-  +`<button type="button" class="mi" data-mm="clean">Minimal interface${st(clean)}</button>`
+  +`<button type="button" class="mi" data-mm="clean">Minimal interface${st(clean)}</button>`+`<button type="button" class="mi" data-mm="big">Large controls${st(cfg.big!==false)}</button>`+`<button type="button" class="mi" data-mm="holo">Hologram look${st((theme.name||'')==='Hologram'&&cfg.holoFx!==false)}</button>`
   +(clean?`<button type="button" class="mi" data-mm="stats">System stats in top bar${st(!!cfg.stats)}</button><div class="mh">TABS IN THE BAR</div><div class="pins">${VIEWS.map(v=>`<button type="button" class="chip${(cfg.tabs||DEF_TABS).includes(v)?' on':''}" data-pin="${v}">${TABNAME[v]}</button>`).join('')}</div>`:'')}
 function moreToggle(on){const m=$('moreMenu');on=on??m.hidden;if(on)moreDraw();m.hidden=!on;$('moreBtn').classList.toggle('on',on)}
 $('moreBtn').onclick=e=>{e.stopPropagation();moreToggle()};
@@ -1775,6 +1809,8 @@ $('moreMenu').addEventListener('click',e=>{e.stopPropagation();const v=e.target.
   MKEEP=true;if(a==='wake')$('wake').click();if(a==='sound')$('voice').click();MKEEP=false;if(a==='brain')brainToggle();
   if(a==='clean'){cfg.clean=cfg.clean===false;store.set('cfg',cfg);applyClean()}
   if(a==='stats'){cfg.stats=!cfg.stats;store.set('cfg',cfg);applyClean()}
+  if(a==='big'){cfg.big=cfg.big===false;store.set('cfg',cfg);applyClean();placeDock()}
+  if(a==='holo'){const on=(theme.name||'')==='Hologram'&&cfg.holoFx!==false;if(on){cfg.holoFx=false}else{cfg.holoFx=true;if(theme.name!=='Hologram'){theme={...THEMES.holo};cfg.theme=theme}}store.set('cfg',cfg);applyTheme();applyClean()}
   moreDraw()});
 let MKEEP=false;document.addEventListener('click',e=>{if(!MKEEP&&!$('moreMenu').hidden&&!e.target.closest('#moreMenu,#moreBtn,[data-moretabs]'))moreToggle(false)});
 addEventListener('keydown',e=>{if(e.key==='Escape')moreToggle(false)});
@@ -1948,7 +1984,7 @@ async function loadLLM(id,quiet){if(LLM.loading)return;if(!navigator.gpu){lmInfo
   const standalone=matchMedia('(display-mode: standalone)').matches||matchMedia('(display-mode: fullscreen)').matches||navigator.standalone;
   if(!ad){lmInfo(standalone?'✗ The Home Screen version of JARVIS is not being given the graphics chip, even though Safari has it. Open JARVIS in a normal Safari tab (your github.io link) and activate the offline brain there.':'✗ Safari is not giving this page the graphics chip (WebGPU). Check Settings → Apps → Safari → Advanced → Feature Flags → WebGPU is ON, then fully close Safari and reopen. Test at webgpureport.org.','var(--amb)');return false}
   if(!ad.features.has('shader-f16')&&/q4f16_1/.test(id)){try{const lib=await lmLib();const alt=id.replace('q4f16_1','q4f32_1');if(lib.prebuiltAppConfig.model_list.some(m=>m.model_id===alt)){id=alt;lmInfo('This GPU lacks 16-bit shaders; using the compatible 32-bit version of the model (a little bigger).')}}catch(e){}}
-  LLM.loading=true;LLM.ready=false;LLM.pct=0;$('lmLoad').disabled=true;
+  LLM.loading=true;document.body.classList.add('perf');LLM.ready=false;LLM.pct=0;$('lmLoad').disabled=true;
   try{const lib=await lmLib();if(LLM.eng&&LLM.id!==id){try{await LLM.eng.unload()}catch(e){}LLM.eng=null}
     const cb=r=>{LLM.pct=Math.round((r.progress||0)*100);$('lmBar').style.width=LLM.pct+'%';lmInfo(`${r.text||'Loading…'}`);if(!quiet)setStatus(`Offline brain ${LLM.pct}%…`,'think')};
     try{await navigator.storage?.persist?.()}catch(e){}
@@ -1967,7 +2003,7 @@ async function loadLLM(id,quiet){if(LLM.loading)return;if(!navigator.gpu){lmInfo
     LLM.id=id;LLM.ready=true;cfg.lmId=id;cfg.lmOn=true;store.set('cfg',cfg);$('lmBar').style.width='100%';lmInfo('✓ Offline brain online: '+(LM_PREF.find(m=>m.id===id)?.n||id),'#7dffb0');
     if(!quiet){sfx.power();add(`Offline brain online, ${sir()}. I'm now thinking entirely on this iPad.`,'j')}return true}
   catch(e){LLM.eng=null;try{localStorage.removeItem('lmCrash')}catch(x){}const msg=String(e.message||e);if(/compatible GPU|requestAdapter/i.test(msg)){lmInfo('✗ The model engine could not open the graphics chip in this window. Try opening JARVIS in a normal Safari tab (your github.io link) instead of the Home Screen icon, then tap Download & activate.','var(--amb)');return false}const big=lmGB(id)>=4;lmInfo('✗ Could not start the offline brain: '+msg.slice(0,160)+(window.claude?' (Pages inside Claude cannot download models; use your own app.)':/store|fetch|network|load failed/i.test(msg)?(big?' Safari kept failing to save this 5 GB model, which usually means it hit its storage or memory limit for web apps. Tap Download & activate again to resume (saved parts are kept); if it fails again, tap Delete download and use Phi 3.5 mini or Qwen 2.5 3B instead.':' The download was interrupted. Tap Download & activate again — it resumes from where it stopped.'):(big?' This model needs more memory than Safari gives web apps on most iPads. Delete it and use Phi 3.5 mini or Qwen 2.5 3B.':' Close other apps to free memory, or pick a smaller model.')),'var(--amb)');return false}
-  finally{LLM.loading=false;$('lmLoad').disabled=false;idle();ticker()}}
+  finally{LLM.loading=false;document.body.classList.remove('perf');$('lmLoad').disabled=false;idle();ticker()}}
 $('lmLoad').onclick=()=>loadLLM($('lmSel').value);
 $('lmDel').onclick=async()=>{try{const lib=await lmLib();const id=$('lmSel').value;if(LLM.id===id&&LLM.eng){try{await LLM.eng.unload()}catch(e){}LLM.eng=null;LLM.ready=false}await lib.deleteModelAllInfoInCache(id,LLM.app);cfg.lmOn=false;store.set('cfg',cfg);$('lmBar').style.width='0';lmInfo('Download deleted. Space freed.')}catch(e){lmInfo('Could not delete: '+(e.message||e),'var(--amb)')}};
 function lmCrashCheck(){let c=null;try{c=JSON.parse(localStorage.getItem('lmCrash')||'null');localStorage.removeItem('lmCrash')}catch(e){}if(!c)return false;
@@ -1992,7 +2028,7 @@ async function localSafe(h,out,ref){try{return await localChat(h,out,ref)}catch(
   const alt=!!(sample||apiKey);if(alt&&cfg.brain==='offline'){cfg.brain='auto';store.set('cfg',cfg);try{$('brainSel').value='auto'}catch(x){}}
   throw new Error('the offline brain stopped working (MLC engine: '+m.slice(0,100)+'). '+(alt?"I've switched you to the Claude brain, so just ask again.":'Go to Settings → Offline brain and pick a smaller model such as Qwen 2.5 1.5B, or close other apps and tap Download & activate.'))}}
 async function localChat(h,out,ref){if(!LLM.eng)throw new Error('Model not loaded');const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-6).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
-  const gen=async()=>{LLM.gen=true;if(!out.textContent||out.textContent==='…')out.textContent='Thinking on-device…';try{localStorage.setItem('lmCrash',JSON.stringify({id:LLM.id,t:Date.now(),w:'think'}))}catch(x){}try{return await gen0()}finally{LLM.gen=false;try{localStorage.removeItem('lmCrash')}catch(x){}}};const gen0=async()=>{let last=Date.now(),first=true,dead=false;const wd=setInterval(()=>{if(Date.now()-last>(first?(LLM.wd?.[0]||90000):(LLM.wd?.[1]||25000))){dead=true;clearInterval(wd);try{LLM.eng.interruptGenerate()}catch(e){}}},1000);try{const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:700});let t='';for await(const c of stream){last=Date.now();if(first){first=false;out.dataset.t='1'}t+=c.choices?.[0]?.delta?.content||'';out.textContent=t.replace(/^\s*ACTION:.*$/gmi,'⚙ working…');$('log').scrollTop=1e9}if(dead&&!t.trim())throw new Error('The offline brain stopped responding (timed out)');return t}finally{clearInterval(wd)}};
+  const gen=async()=>{LLM.gen=true;document.body.classList.add('perf');if(!out.textContent||out.textContent==='…')out.textContent='Thinking on-device…';try{localStorage.setItem('lmCrash',JSON.stringify({id:LLM.id,t:Date.now(),w:'think'}))}catch(x){}try{return await gen0()}finally{LLM.gen=false;document.body.classList.remove('perf');try{localStorage.removeItem('lmCrash')}catch(x){}}};const gen0=async()=>{let last=Date.now(),first=true,dead=false;const wd=setInterval(()=>{if(Date.now()-last>(first?(LLM.wd?.[0]||90000):(LLM.wd?.[1]||25000))){dead=true;clearInterval(wd);try{LLM.eng.interruptGenerate()}catch(e){}}},1000);try{const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:700});let t='';for await(const c of stream){last=Date.now();if(first){first=false;out.dataset.t='1'}t+=c.choices?.[0]?.delta?.content||'';out.textContent=t.replace(/^\s*ACTION:.*$/gmi,'⚙ working…');$('log').scrollTop=1e9}if(dead&&!t.trim())throw new Error('The offline brain stopped responding (timed out)');return t}finally{clearInterval(wd)}};
   let text=await gen();let{acts,clean}=parseActions(text);
   for(let round=0;acts.length&&round<2;round++){out.textContent='⚙ '+acts.map(a=>a.tool).join(', ')+'…';const res=await runActions(acts);neuro('cmd','Offline agent: '+acts.map(a=>a.tool).join(', '));
     msgs.push({role:'assistant',content:text},{role:'user',content:'TOOL RESULTS: '+JSON.stringify(res).slice(0,3000)+'\nNow answer me briefly in plain words using these results. Only output another ACTION line if something else is still needed.'});
