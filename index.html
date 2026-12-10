@@ -147,9 +147,9 @@ body:not([data-view=grid]){overflow:hidden;height:100dvh}
 @media(max-width:760px){.apps{grid-template-columns:1fr}#appNav{flex-direction:row;overflow-x:auto}#appNav button{flex:none}#appNav small{display:none}}
 </style>
 <section class="tabview" id="tv-console"><div class="tvp tvh" id="tvc-console-wrap" style="max-width:920px;margin:0 auto"><h3>Console</h3><div id="tvc-console"></div></div></section>
-<section class="tabview" id="tv-scan"><div class="seg subseg" id="scanSeg"><button type="button" data-ss="live">Live explain</button><button type="button" data-ss="docs">Documents &amp; vision</button></div><div id="ss-live"><div class="tvp tvh"><h3>Live explain · items in your hand</h3><div id="tvc-live"></div></div></div><div id="ss-docs" hidden><div class="tv2"><div class="tvp tvh"><h3>Document scanner</h3><div id="tvc-docscan"></div></div><div class="tvp tvh"><h3>Vision</h3><div id="tvc-scan"></div></div></div></div></section>
-<section class="tabview" id="tv-fab"><div class="tvp tvh"><h3>Fabrication bay</h3><div id="tvc-fab"></div></div></section>
-<section class="tabview" id="tv-code"><div class="tv2"><div class="tvp tvh"><h3>Code playground</h3><div><div class="row"><select class="fi" id="cdSnip" aria-label="Snippet"></select><select class="fi" id="cdLang" aria-label="Language"><option value="js">JavaScript</option><option value="py">Python</option><option value="html">HTML</option></select><button type="button" class="btn" id="cdNew">New</button><button type="button" class="btn" id="cdSave">Save</button><button type="button" class="btn" id="cdDel">Delete</button></div><textarea id="cdEd" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Code editor"></textarea><div class="row"><button type="button" class="btn go" id="cdRun">▶ Run</button><button type="button" class="btn" id="cdAsk">Ask JARVIS to review</button></div></div></div><div class="tvp tvh"><h3>Output</h3><div><pre id="cdOut">Press Run. JavaScript and HTML run instantly; Python downloads once (about 10 MB).</pre><iframe id="cdFrame" sandbox="allow-scripts" title="Code output" hidden></iframe></div></div></div></section>
+<section class="tabview" id="tv-scan"><div class="seg subseg" id="scanSeg"><button type="button" data-ss="live">Live explain</button><button type="button" data-ss="docs">Documents &amp; vision</button></div><div id="ss-live"><div class="tvp tvh"><h3>Live explain · items in your hand</h3><div class="needbrain" hidden><b>No brain connected.</b> This needs Claude: add an Anthropic API key, or use the offline brain for simple things. <button type="button" class="btn go" data-setbrain>Set up brain</button><button type="button" class="btn" data-syscheck>System check</button></div><div id="tvc-live"></div></div></div><div id="ss-docs" hidden><div class="tv2"><div class="tvp tvh"><h3>Document scanner</h3><div id="tvc-docscan"></div></div><div class="tvp tvh"><h3>Vision</h3><div id="tvc-scan"></div></div></div></div></section>
+<section class="tabview" id="tv-fab"><div class="needbrain" hidden><b>No brain connected.</b> This needs Claude: add an Anthropic API key, or use the offline brain for simple things. <button type="button" class="btn go" data-setbrain>Set up brain</button><button type="button" class="btn" data-syscheck>System check</button></div><div class="tvp tvh"><h3>Fabrication bay</h3><div id="tvc-fab"></div></div></section>
+<section class="tabview" id="tv-code"><div class="needbrain" hidden><b>No brain connected.</b> “Ask JARVIS to review” needs Claude (running code does not): add an Anthropic API key, or use the offline brain for simple things. <button type="button" class="btn go" data-setbrain>Set up brain</button><button type="button" class="btn" data-syscheck>System check</button></div><div class="tv2"><div class="tvp tvh"><h3>Code playground</h3><div><div class="row"><select class="fi" id="cdSnip" aria-label="Snippet"></select><select class="fi" id="cdLang" aria-label="Language"><option value="js">JavaScript</option><option value="py">Python</option><option value="html">HTML</option></select><button type="button" class="btn" id="cdNew">New</button><button type="button" class="btn" id="cdSave">Save</button><button type="button" class="btn" id="cdDel">Delete</button></div><textarea id="cdEd" spellcheck="false" autocapitalize="off" autocorrect="off" aria-label="Code editor"></textarea><div class="row"><button type="button" class="btn go" id="cdRun">▶ Run</button><button type="button" class="btn" id="cdAsk">Ask JARVIS to review</button></div></div></div><div class="tvp tvh"><h3>Output</h3><div><pre id="cdOut">Press Run. JavaScript and HTML run instantly; Python downloads once (about 10 MB).</pre><iframe id="cdFrame" sandbox="allow-scripts" title="Code output" hidden></iframe></div></div></div></section>
 <section class="tabview" id="tv-lab"><div class="tv2"><div class="tvp tvh"><h3>Live simulator</h3><div><div class="row" id="labNav"></div><canvas id="labCv"></canvas></div></div><div class="tvp tvh"><h3>Controls &amp; readout</h3><div><div class="labinfo" id="labInfo" style="border-top:0;padding-top:0;border-bottom:1px solid var(--line);padding-bottom:10px"></div><div class="labctl" id="labCtl"></div><button type="button" class="btn" id="labAsk" style="align-self:flex-start">Ask JARVIS about this setup</button></div></div></div></section>
 <section class="tabview" id="tv-journal"><div class="apps jn"><div class="tvp tvh"><h3>Journal</h3><div><input class="fi" id="jnSearch" placeholder="Search entries…" autocomplete="off"><div class="row"><button type="button" class="btn go" id="jnNew">New entry</button><button type="button" class="btn" id="jnAuto">Write today with JARVIS</button><button type="button" class="btn" id="jnWeek">Weekly summary</button></div><ul class="lst" id="jnList"></ul></div></div><div class="tvp tvh"><h3>Entry</h3><div><div class="row"><input class="fi" id="jnTitle" placeholder="Title" style="flex:1;min-width:160px"><select class="fi" id="jnMood" aria-label="Mood"><option>😄 Great</option><option>🙂 Good</option><option>😐 Okay</option><option>😕 Low</option><option>😫 Rough</option></select><button type="button" class="btn" id="jnDel">Delete</button></div><textarea id="jnText" placeholder="What happened today? (Saved automatically, only on this device.)"></textarea><small class="hint" id="jnInfo"></small></div></div></div></section>
 <section class="tabview" id="tv-model"><div class="tvp tvh"><h3>3D model</h3><div id="tvc-model"></div></div></section>
@@ -406,6 +406,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
     <label class="tog"><input type="checkbox" id="encourage"> Encouragement — cheers you on with projects and study</label>
     <label class="tog"><input type="checkbox" id="precision"> Precision mode — slower, double-checks facts and maths, admits uncertainty</label>
   </div>
+  <label>Speech recognition (your voice in)<select id="voiceIn"><option value="auto">Automatic (best for this device)</option><option value="safari">iPad Safari speech</option><option value="whisper">On-device Whisper — works in the Home Screen app</option></select></label>
   <label>Voice engine<select id="engine"><option value="claude">Claude voice (works inside Claude)</option><option value="eleven">ElevenLabs (your API key)</option><option value="system">iPad system voice</option></select></label>
   <label id="vselBox">Claude voice<select id="vsel"><option value="rounded">Rounded</option><option value="buttery">Buttery</option><option value="glassy">Glassy</option><option value="airy">Airy</option></select></label>
   <div id="elBox" style="display:flex;flex-direction:column;gap:10px;border:1px solid var(--line);border-radius:12px;padding:12px">
@@ -582,6 +583,10 @@ body.spotOn::after{content:"";position:fixed;inset:0;background:#000c;z-index:60
 
 
 
+/* brain notice */
+.needbrain{display:flex;flex-wrap:wrap;align-items:center;gap:10px;margin:0 0 12px;padding:10px 14px;border:1px solid color-mix(in srgb,var(--amb) 50%,transparent);border-radius:12px;color:var(--ink);background:color-mix(in srgb,var(--amb) 8%,transparent)}.needbrain[hidden]{display:none}.needbrain b{color:var(--amb)}
+/* system check */
+.scb{display:flex;flex-direction:column;gap:6px;overflow:auto}.scr{display:grid;grid-template-columns:28px 1fr;gap:8px;align-items:start;padding:10px 12px;border:1px solid var(--line);border-radius:10px}.scr b{font-size:16px}.scr span{display:flex;flex-direction:column;gap:2px;color:var(--dim);font-size:14px;word-break:break-word}.scr em{font-style:normal;color:#fff;font-weight:500;font-size:15px}.scr.ok b{color:#7dffb0}.scr.bad b{color:#ff6b6b}.scr.bad{border-color:#ff6b6b66}.scr.warn b{color:var(--amb)}
 /* lighter rendering while the on-device brain works */
 body.perf *{-webkit-backdrop-filter:none!important;backdrop-filter:none!important;animation-play-state:paused!important}
 body.perf::before{display:none}
@@ -677,6 +682,7 @@ body.listen .vmb#vmMic{background:var(--cy)}
 #vmBtn.on,#radBtn.on{background:var(--cy);color:var(--bg)}
 </style>
 <div class="more" id="moreMenu" hidden></div>
+<div class="sheet" id="scSheet" hidden><div class="card"><h2>System check</h2><div id="scBody" class="scb"></div><div class="sheetbtns" style="display:flex;gap:8px"><button type="button" class="btn go" id="scCopy" hidden>Copy report</button><button type="button" class="btn" id="scRerun">Run again</button><button type="button" class="btn" id="scClose">Close</button></div></div></div>
 <div class="radial" id="radial" hidden></div>
 <div class="ovw" id="ovw" hidden></div>
 <div class="hguide" id="hguide" hidden></div>
@@ -860,16 +866,51 @@ function heard(t){t=t.trim();if(!t)return;if(!wake){inp.value='';ask(t);return}
 function startRec(cont){if(!SR)return false;try{rec=new SR();rec.lang=navigator.language||'en-US';rec.continuous=cont;rec.interimResults=true;
   rec.onstart=()=>{listening=true;markMic()};
   rec.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const r=e.results[i];if(r.isFinal)heard(r[0].transcript);else im+=r[0].transcript}if(im&&(!wake||armed||P().wake.test(im)))inp.value=im};
-  rec.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){rec=null;micBlocked()}};
+  rec.onerror=e=>{if(/not-allowed|service-not-allowed|audio-capture/.test(e.error)){rec=null;listening=false;markMic();if(window.claude){micBlocked();return}VOX.srBroken=true;store.set('srBroken',true);add(`Safari's speech service is blocked here, ${sir()}, so I've switched to my on-device speech engine (Whisper). It downloads once, then works offline.`,'j');if(wake)wakeLoop();else whisperMic()}};
   rec.onend=()=>{listening=false;markMic();if(wake&&!speaking&&rec)setTimeout(()=>{if(wake&&!listening&&!speaking)startRec(true)},300)};
   rec.start();return true}catch(e){return false}}
 let dBase='';
-function micToggle(){if(listening&&!wake){if(dict)dict.stop().catch(()=>{});if(rec)try{rec.stop()}catch(e){}return}
+function micToggle(){if(VOX.busy){voxStop();return}if(listening&&!wake){if(dict)dict.stop().catch(()=>{});if(rec)try{rec.stop()}catch(e){}return}
+  if(voxMode()==='whisper'){whisperMic();return}
   if(dict){dBase=inp.value?inp.value+' ':'';dict.start().catch(e=>{if(e?.code==='not_granted'){dict=null;micBlocked()}});return}
-  if(!startRec(false))micBlocked()}
+  if(!startRec(false)){if(window.claude)micBlocked();else whisperMic()}}
 $('mic').onclick=micToggle;
-$('wake').onclick=()=>{if(wake){wake=false;armed=false;try{rec?.stop()}catch(e){}markMic();return}if(!SR){micBlocked();return}wake=true;markMic();if(!startRec(true))micBlocked();else add(`Wake word active. Say “${cfg.persona==='friday'?'Friday':'Jarvis'}” followed by your request.`,'j')};
+$('wake').onclick=()=>{if(wake){wake=false;armed=false;voxStop();try{rec?.stop()}catch(e){}markMic();return}if(voxMode()==='whisper'&&!window.claude){wake=true;markMic();add(`Wake word active (on-device). Say “${cfg.persona==='friday'?'Friday':'Jarvis'}” followed by your request.`,'j');wakeLoop();return}if(!SR){micBlocked();return}wake=true;markMic();if(!startRec(true))micBlocked();else add(`Wake word active. Say “${cfg.persona==='friday'?'Friday':'Jarvis'}” followed by your request.`,'j')};
 
+/* ---------- voice input: Safari speech, or on-device Whisper (works in the Home Screen app) ---------- */
+const VOX={pipe:null,loading:null,cancel:false,busy:false,srBroken:!!store.get('srBroken',false)};
+const standaloneApp=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+function voxMode(){if(window.claude&&dict)return'dict';const m=cfg.voiceIn||'auto';if(m==='whisper')return'whisper';if(m==='safari')return SR?'sr':'whisper';return(!SR||standaloneApp()||VOX.srBroken)?'whisper':'sr'}
+async function voxLoad(onP){if(VOX.pipe)return VOX.pipe;if(VOX.loading)return VOX.loading;
+  VOX.loading=(async()=>{const T=await import('https://cdn.jsdelivr.net/npm/@huggingface/transformers@3.1.2');T.env.allowLocalModels=false;
+    const files={};const p=await T.pipeline('automatic-speech-recognition','onnx-community/whisper-tiny.en',{device:'wasm',dtype:'q8',progress_callback:x=>{if(x.status==='progress'&&x.total){files[x.file]=[x.loaded,x.total];let a=0,b=0;for(const k in files){a+=files[k][0];b+=files[k][1]}onP?.(Math.round(a/b*100))}}});
+    VOX.pipe=p;return p})();
+  try{return await VOX.loading}catch(e){VOX.loading=null;throw e}}
+async function voxRecord(onLevel,maxSilentStart=7000){const st=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,channelCount:1}});
+  const AC=window.AudioContext||window.webkitAudioContext,ac=new AC();try{await ac.resume()}catch(e){}const an=ac.createAnalyser();an.fftSize=1024;ac.createMediaStreamSource(st).connect(an);
+  const mime=['audio/mp4','audio/webm;codecs=opus','audio/webm'].find(m=>window.MediaRecorder&&MediaRecorder.isTypeSupported?.(m))||'';const mr=new MediaRecorder(st,mime?{mimeType:mime}:undefined),chunks=[];mr.ondataavailable=e=>{if(e.data&&e.data.size)chunks.push(e.data)};mr.start(250);
+  const buf=new Float32Array(an.fftSize);let spoke=false,quiet=0,noise=.01;const t0=performance.now();
+  await new Promise(res=>{const tick=()=>{if(VOX.cancel)return res();an.getFloatTimeDomainData(buf);let r=0;for(let i=0;i<buf.length;i++)r+=buf[i]*buf[i];r=Math.sqrt(r/buf.length);const now=performance.now();
+      if(now-t0<300)noise=Math.max(noise,r);const thr=Math.max(.02,noise*2.2);onLevel?.(r/thr);
+      if(r>thr){spoke=true;quiet=0}else if(spoke){quiet=quiet||now;if(now-quiet>1100)return res()}
+      if(now-t0>(spoke?20000:maxSilentStart))return res();setTimeout(tick,60)};tick()});
+  await new Promise(r=>{mr.onstop=r;try{mr.stop()}catch(e){r()}});st.getTracks().forEach(t=>t.stop());
+  if(!spoke||VOX.cancel){try{ac.close()}catch(e){}return null}
+  const blob=new Blob(chunks,{type:mr.mimeType||mime||'audio/mp4'});const dec=await ac.decodeAudioData(await blob.arrayBuffer());try{ac.close()}catch(e){}
+  const off=new OfflineAudioContext(1,Math.max(1,Math.ceil(dec.duration*16000)),16000),s=off.createBufferSource();s.buffer=dec;s.connect(off.destination);s.start();return(await off.startRendering()).getChannelData(0)}
+const voxClean=t=>String(t||'').replace(/\[[^\]]*\]|\([^)]*\)/g,' ').replace(/\s+/g,' ').trim();
+async function voxOnce(onState){if(VOX.busy)return'';VOX.busy=true;VOX.cancel=false;try{
+    if(!VOX.pipe){onState?.('Downloading the speech engine (about 40 MB, once)…');await voxLoad(p=>onState?.(`Downloading the speech engine… ${p}%`))}
+    onState?.('Listening…');const audio=await voxRecord(l=>document.body.style.setProperty('--lvl',Math.min(1.5,l).toFixed(2)));if(!audio)return'';
+    onState?.('Transcribing…');const out=await VOX.pipe(audio);return voxClean(out?.text)}
+  finally{VOX.busy=false}}
+function voxStop(){VOX.cancel=true}
+async function whisperMic(){listening=true;markMic();try{const t=await voxOnce(s=>setStatus(s,'listen'));listening=false;markMic();if(t){inp.value=t;heard(t)}else idle()}
+  catch(e){listening=false;markMic();add(`I couldn't use the microphone: ${e.message||e}. Check Settings → Safari → Microphone (or the app's microphone permission), then try again.`,'j','err')}}
+async function wakeLoop(){while(wake&&voxMode()==='whisper'){if(speaking||busy){await new Promise(r=>setTimeout(r,500));continue}
+    try{listening=true;markMic();const t=await voxOnce(s=>setStatus(/Listening/.test(s)?'Listening for the wake word…':s,'listen'));listening=false;if(t&&wake)heard(t)}catch(e){wake=false;listening=false;markMic();add('Wake word stopped: '+(e.message||e),'j','err');return}}}
+
+$('voiceIn').value=cfg.voiceIn||'auto';$('voiceIn').onchange=()=>{cfg.voiceIn=$('voiceIn').value;store.set('cfg',cfg);if(cfg.voiceIn==='safari'){VOX.srBroken=false;store.set('srBroken',false)}};
 /* ---------- holographic keyboard ---------- */
 const KL={abc:[['q','w','e','r','t','y','u','i','o','p','⌫'],['a','s','d','f','g','h','j','k','l','↵'],['⇧','z','x','c','v','b','n','m',',','.','?'],['123','🎙','space','⌨🎤','▾']],
  sym:[['1','2','3','4','5','6','7','8','9','0','⌫'],['-','/',':',';','(',')','{','}','"','↵'],['#+=','=','+','*','<','>','[',']',"'",'!','@'],['ABC','🎙','space','⌨🎤','▾']],
@@ -1228,7 +1269,7 @@ function gridTile(){const K=document.body.classList.contains('clean')?.45:1,cs=g
   if(st==='blueprint')b+=`<g stroke="${c}" stroke-opacity="${.75*K*.7}" stroke-width="2"><path d="M0 0H8M0 0V8M192 0H200M200 0V8M0 192V200M0 200H8M192 200H200M200 192V200"/></g><circle cx="100" cy="100" r="1.3" fill="${c}" fill-opacity=".6"/>`;
   if(st==='dots')for(let x=0;x<200;x+=40)for(let y=0;y<200;y+=40)b+=`<circle cx="${x}" cy="${y}" r="1" fill="${c}" fill-opacity="${x%200||y%200?.18:.5}"/>`;
   space.style.backgroundImage=st==='none'?'none':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${b}</svg>`)}")`}
-function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);drawTabs();BD.peek=false;placeDock();mountTab(v);if(v==='model')model3dMount();document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
+function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);drawTabs();try{const pb=pickBrain();document.querySelectorAll('.needbrain').forEach(n=>n.hidden=!!pb&&pb!=='nolocal'&&pb!=='loading')}catch(e){}BD.peek=false;placeDock();mountTab(v);if(v==='model')model3dMount();document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
 $('viewSeg').onclick=e=>{if(e.target.closest('[data-moretabs]')){moreToggle(true);return}const b=e.target.closest('button[data-view]');if(b){setView(b.dataset.view);b.scrollIntoView({inline:'nearest',block:'nearest'})}};
 function spaceCenter(Wd,Ht,skip){const r=space.getBoundingClientRect(),dr=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockR'))||0;
   const vw=Math.max(300,r.width-dr)/SV.z,vh=r.height/SV.z,vx=-SV.x/SV.z,vy=-SV.y/SV.z,cx=vx+vw/2-Wd/2,cy=vy+vh*.45-Ht/2,g=18,st=30;
@@ -1420,7 +1461,12 @@ MAKERS.model=(it,wb,el)=>{wb.style.padding='0';wb.innerHTML=`<div class="mv"><ca
       if(dead)return;R?.stop();R=stage3(cv,obj);hint.textContent=name+' · drag to rotate, pinch or scroll to zoom';it.title=name;const tt=el.querySelector('.wh .t');if(tt)tt.textContent=name;saveLayout()}
     catch(e){hint.textContent='Could not open: '+(e.message||e)}}
   inp.onchange=async()=>{const f=inp.files[0];inp.value='';if(!f)return;idbSet('w.'+it.id,{blob:f,name:f.name});view(f,f.name)};
-  idbGet('w.'+it.id).then(r=>{if(r?.blob)view(r.blob,r.name)})};
+  async function demo(){try{await loadScript(TH);if(dead||R)return;const T=THREE,g=new T.Group(),m=new T.MeshStandardMaterial({color:0x1f8bff,emissive:0x0a3a66,metalness:.4,roughness:.35}),w=new T.MeshBasicMaterial({color:0x8fe6ff,wireframe:true,transparent:true,opacity:.35});
+    const add=(geo,x,y,z,ry)=>{const a=new T.Mesh(geo,m),b=new T.Mesh(geo,w);for(const o of[a,b]){o.position.set(x,y,z);if(ry!=null)o.rotation.y=ry;g.add(o)}};
+    add(new T.BoxGeometry(1.1,.28,1.6),0,0,0);for(const[sx,sz]of[[1,1],[1,-1],[-1,1],[-1,-1]]){const arm=new T.BoxGeometry(.16,.1,1.9);add(arm,sx*.62,0,sz*.62,Math.atan2(sx,sz));add(new T.CylinderGeometry(.18,.2,.32,20),sx*1.25,.12,sz*1.25);
+      const pr=new T.Mesh(new T.CylinderGeometry(.75,.75,.02,40),new T.MeshBasicMaterial({color:0x8fe6ff,transparent:true,opacity:.18}));pr.position.set(sx*1.25,.3,sz*1.25);g.add(pr)}
+    add(new T.SphereGeometry(.2,20,14),0,.05,.85);R=stage3(cv,g);hint.textContent='Demo drone · drag to rotate · Load model to open your own (GLB, OBJ, STL, PLY)'}catch(e){hint.textContent='3D engine could not load: '+(e.message||e)+' — run System check (⋯ menu).'}}
+  idbGet('w.'+it.id).then(r=>{if(r?.blob)view(r.blob,r.name);else if(it.id==='tab3d')demo()}).catch(()=>{if(it.id==='tab3d')demo()})};
 function stage3(cv,obj){const T=THREE,rn=new T.WebGLRenderer({canvas:cv,antialias:true,alpha:true});rn.setPixelRatio(Math.min(2,devicePixelRatio||1));
   const sc=new T.Scene(),cam=new T.PerspectiveCamera(40,1,.01,1000);sc.add(new T.HemisphereLight(0xffffff,0x202428,1.1));const dl=new T.DirectionalLight(0xffffff,.9);dl.position.set(3,5,4);sc.add(dl);
   const box=new T.Box3().setFromObject(obj),size=box.getSize(new T.Vector3()).length()||1,ctr=box.getCenter(new T.Vector3());obj.position.sub(ctr);const pv3=new T.Group();pv3.add(obj);sc.add(pv3);
@@ -1571,7 +1617,7 @@ const LIVE={on:false,rear:false,det:null,loading:false,lastDet:0,tgt:null,prev:n
 const COCO_SKIP=new Set(['person','dining table','bed','couch','chair','tv','refrigerator','oven','toilet','sink','bench']);
 async function liveDetLoad(){if(LIVE.det||LIVE.loading)return;LIVE.loading=true;try{if(!H.mod){H.mod=await import(MP+'/vision_bundle.mjs');H.fs=await H.mod.FilesetResolver.forVisionTasks(MP+'/wasm')}
   LIVE.det=await H.mod.ObjectDetector.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',delegate:H.delegate||'GPU'},runningMode:'VIDEO',scoreThreshold:.3,maxResults:8})}
-  catch(e){LIVE.detErr=e.message||String(e)}LIVE.loading=false}
+  catch(e){try{LIVE.det=await H.mod.ObjectDetector.createFromOptions(H.fs,{baseOptions:{modelAssetPath:'https://storage.googleapis.com/mediapipe-models/object_detector/efficientdet_lite0/float16/1/efficientdet_lite0.tflite',delegate:'CPU'},runningMode:'VIDEO',scoreThreshold:.3,maxResults:8});LIVE.detErr=null}catch(e2){LIVE.detErr=e2.message||String(e2)}}LIVE.loading=false}
 async function liveStart(){if(VIEW!=='scan'){setView('scan')}scanSub('live');if(LIVE.on)return;LIVE.on=true;$('lvStart').textContent='Stop live view';$('lvStart').classList.remove('go');$('lvMsg').textContent='Starting camera…';
   const ok=H.on?true:await handOn(false);if(!ok){LIVE.on=false;$('lvStart').textContent='Start live view';$('lvStart').classList.add('go');$('lvMsg').textContent=window.claude?'Camera blocked inside Claude — use your own app':'Camera unavailable';return}
   $('lvVid').srcObject=H.stream;$('lvVid').play().catch(()=>{});$('lvView').classList.toggle('mir',!LIVE.rear);$('lvMsg').textContent='Hold an item up in your hand';sfx.power();liveDetLoad();
@@ -1602,7 +1648,7 @@ async function liveExplain(manual){if(LIVE.busy)return;const v=$('lvVid').videoW
   const sw=(b.x1-b.x0)*W,sh=(b.y1-b.y0)*Hh,k=Math.min(1,768/Math.max(sw,sh)),c=document.createElement('canvas');c.width=Math.max(32,Math.round(sw*k));c.height=Math.max(32,Math.round(sh*k));c.getContext('2d').drawImage(v,b.x0*W,b.y0*Hh,sw,sh,0,0,c.width,c.height);
   const url=c.toDataURL('image/jpeg',.85),blob=await new Promise(r=>c.toBlob(r,'image/jpeg',.85));$('lvThumb').src=url;$('lvThumb').hidden=false;$('lvName').textContent=t?.name?`Looking at: ${t.name}…`:'Analysing…';$('lvText').textContent='';sfx.scan();brainBurst(60,'occipital');
   let res;try{const hint=t?.name||'';const pr=`You are J.A.R.V.I.S. looking through the user's camera. The user is holding up an item${hint?` (on-device detector guess: "${hint}", which may be wrong)`:''}. Identify the item in their hand, ignoring the person and background. Reply ONLY with JSON: {"name":"short precise name","explain":"2-3 short sentences: what it is, what it is used for, and one useful or interesting fact"}. If you are not sure, say what it most likely is and that you are not certain.`;
-    if(pickBrain()==='local'||!pickBrain()){res=hint?{name:hint,explain:pickBrain()==='local'?(await brainText(`In two short sentences, explain what a ${hint} is and what it is used for.`,{max:150})).trim():'On-device guess. Connect a brain (Claude or an API key) for a full explanation.'}:{name:'Not sure',explain:'I need the Claude brain or an API key to identify this item. On-device detection only knows common objects.'}}
+    if(pickBrain()==='local'||!pickBrain()){res=hint?{name:hint,explain:pickBrain()==='local'?(await brainText(`In two short sentences, explain what a ${hint} is and what it is used for.`,{max:150})).trim():await wiki(hint).then(w=>(w.summary||'').split(/(?<=\.)\s/).slice(0,2).join(' ')+' (Wikipedia · on-device guess)').catch(()=>'On-device guess. Connect a brain (Claude or an API key) for a full explanation.')}:{name:'Not sure',explain:'I need the Claude brain or an API key to identify this item. On-device detection only knows common objects.'}}
     else{const txt=await brainText(pr,{blob,b64:url.split(',')[1],max:300}),m=txt.match(/\{[\s\S]*\}/);try{res=JSON.parse(m[0])}catch(e){res={name:hint||'Item',explain:txt.slice(0,320)}}}}
   catch(e){res={name:t?.name||'Unavailable',explain:e.message}}
   LIVE.busy=false;LIVE.lastName=t?.name||res.name;LIVE.lastT=performance.now();$('lvName').textContent=res.name;$('lvText').textContent=res.explain;
@@ -1644,6 +1690,7 @@ const VM={on:false,rec:null,listening:false};const VMT=brainTarget($('vmCv'),()=
 function vmToggle(on){on=on??!VM.on;VM.on=on;$('vmode').hidden=!on;$('vmBtn').classList.toggle('on',on);if(on){sfx.power();$('vmJ').textContent=lastReply?speakable(lastReply).slice(0,240):'';vmListen()}else{try{VM.rec?.abort()}catch(e){}VM.listening=false;sfx.down()}}
 function vmState(t){$('vmSt').textContent=t}
 function vmListen(){if(!VM.on||busy||speaking||VM.listening)return;
+  if(voxMode()==='whisper'&&!window.claude){VM.listening=true;document.body.classList.add('listen');voxOnce(t=>vmState(t)).then(q=>{VM.listening=false;document.body.classList.remove('listen');if(!VM.on)return;$('vmU').textContent=q||'';if(!q){setTimeout(vmListen,300);return}if(/^(exit|stop|close)( voice mode)?\.?$/i.test(q)){vmToggle(false);return}vmState('Thinking…');ask(q)}).catch(e=>{VM.listening=false;document.body.classList.remove('listen');vmState('Microphone problem: '+(e.message||e))});return}
   if(SR){try{const r=VM.rec=new SR();r.lang=navigator.language||'en-US';r.interimResults=true;r.continuous=false;let fin='';
       r.onstart=()=>{VM.listening=true;vmState('Listening…');document.body.classList.add('listen')};
       r.onresult=e=>{let im='';for(let i=e.resultIndex;i<e.results.length;i++){const x=e.results[i];if(x.isFinal)fin+=x[0].transcript;else im+=x[0].transcript}$('vmU').textContent=(fin+im)||'…'};
@@ -1652,7 +1699,7 @@ function vmListen(){if(!VM.on||busy||speaking||VM.listening)return;
         if(/^(exit|stop|close)( voice mode)?$/i.test(q)){vmToggle(false);return}vmState('Thinking…');ask(q)};r.start();return}catch(e){}}
   if(dict){vmState('Tap the mic to talk');return}vmState('Voice input is not available here — tap ✕ and type instead.')}
 $('vmMic').onclick=()=>{if(dict&&!SR){dBase='';dict.start().catch(()=>{});vmState('Listening…');return}VM.noMic=false;vmListen()};
-$('vmX').onclick=()=>vmToggle(false);$('vmBtn').onclick=()=>vmToggle();
+$('vmX').onclick=()=>{voxStop();vmToggle(false)};$('vmBtn').onclick=()=>vmToggle();
 
 /* ---------- explain my screen (paste a screenshot) ---------- */
 async function pasteShot(blob){if(!blob)return;const f=new File([blob],'screenshot.png',{type:blob.type||'image/png'});att=await prepImage(f);$('shot').src=att.url;$('shot').hidden=false;$('dropMsg').hidden=true;$('drop').classList.add('loaded');setView('scan');scanSub('docs');sfx.power();zpill('SCREENSHOT LOADED')}
@@ -1771,7 +1818,7 @@ async function runActions(acts){const res=[];for(const a of acts.slice(0,4)){if(
   const find=t=>kids.find(k=>k.querySelector?.('.lbl')&&k.querySelector('.lbl').textContent.trim().toUpperCase().startsWith(t.toUpperCase()));
   const lab=t=>kids.find(k=>k.tagName==='LABEL'&&k.textContent.trim().startsWith(t));
   const G=[['AI brain','Claude key, offline brain, web',[$('coreBox'),find('OFFLINE BRAIN'),find('INTERNET'),$('coreInfo')]],
-    ['Voice & sound','Voice engine, British voice, startup song',[lab('Voice engine'),$('vselBox'),$('elBox'),find('British system voice'),find('AUDIO')]],
+    ['Voice & sound','Mic, voice, British voice, startup song',[lab('Speech recognition'),lab('Voice engine'),$('vselBox'),$('elBox'),find('British system voice'),find('AUDIO')]],
     ['Personality','Name, character, humour',[lab('Your name'),lab('Personality'),find('PERSONALITY MATRIX')]],
     ['Gestures','Hand, smoothing, training',[find('GESTURE CONTROL')]],
     ['Look','Colours, corners, grid',[find('Appearance')]],
@@ -1782,6 +1829,45 @@ async function runActions(acts){const res=[];for(const a of acts.slice(0,4)){if(
   const left=[...card.children].filter(k=>!k.matches('h2,details.acc,.sheetbtns'));if(left.length){const det=document.createElement('details');det.className='acc';det.innerHTML='<summary><b>More</b><small>Other options</small></summary><div class="accb"></div>';left.forEach(e=>det.querySelector('.accb').append(e));card.insertBefore(det,foot)}})();
 
 $('gear').addEventListener('click',()=>{if(!sample&&!apiKey&&!LLM.ready){const d=document.querySelector('#sheet details.acc');if(d)d.open=true}});
+/* ---------- problem capture + on-device system check ---------- */
+const ERRS=[];const errPush=(m,src)=>{ERRS.push(`${new Date().toLocaleTimeString()} ${m}${src?' @'+src:''}`.slice(0,300));if(ERRS.length>40)ERRS.shift()};
+addEventListener('error',e=>errPush(e.message||String(e.error),e.filename?e.filename.split('/').pop()+':'+e.lineno:''));
+addEventListener('unhandledrejection',e=>errPush('Promise: '+(e.reason?.message||e.reason)));
+async function sysCheck(){const box=$('scBody');const rows=[];const row=(name,state,info)=>{rows.push([name,state,info]);box.innerHTML=rows.map(([n,s,i])=>`<div class="scr ${s}"><b>${s==='ok'?'✓':s==='bad'?'✗':s==='warn'?'!':'…'}</b><span><em>${esc(n)}</em>${esc(i||'')}</span></div>`).join('')};
+  const T=(p,ms=8000)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timed out')),ms))]);
+  row('Device',standaloneApp()?'ok':'ok',`${standaloneApp()?'Home Screen app':'Browser tab'} · ${navigator.userAgent.match(/OS [\d_]+|Version\/[\d.]+/g)?.join(' ')||navigator.userAgent.slice(0,60)} · ${innerWidth}×${innerHeight}`);
+  // brain
+  const br=pickBrain();
+  if(br==='claude')row('Brain','ok','Claude (inside the Claude app)');
+  else if(apiKey){try{const r=await T(fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'content-type':'application/json','x-api-key':apiKey,'anthropic-version':'2023-06-01','anthropic-dangerous-direct-browser-access':'true'},body:JSON.stringify({model:'claude-haiku-5-5',max_tokens:5,messages:[{role:'user',content:'hi'}]})}),15000);
+      const j=await r.json().catch(()=>({}));row('Brain (API key)',r.ok?'ok':'bad',r.ok?'Key works — chat, Live explain and Build will work':`${r.status}: ${j.error?.message||'request failed'}`)}catch(e){row('Brain (API key)','bad','Could not reach Anthropic: '+e.message)}}
+  else row('Brain',LLM.ready?'warn':'bad',LLM.ready?'Only the offline brain is on. It can chat, but cannot see images (Live explain, scans) and is weak at Build.':'No brain connected. Chat, Live explain, Build and "Ask JARVIS" need one: add an Anthropic API key in Settings → AI brain, or download the offline brain.');
+  // offline brain
+  try{const ad=navigator.gpu?await T(navigator.gpu.requestAdapter(),5000):null;row('Offline brain (WebGPU)',ad?(LLM.ready?'ok':'warn'):'bad',!ad?'WebGPU not available here':LLM.ready?`Loaded: ${LLM.id}${LLM.worker?' (background worker)':''}`:`GPU ready${ad.features.has('shader-f16')?' (f16)':''}; model ${cfg.lmId||'not chosen'} ${cfg.lmOn?'':'(not active)'}`)}catch(e){row('Offline brain (WebGPU)','bad',e.message)}
+  // microphone
+  row('Speech recognition',SR?'ok':'warn',`${SR?'Safari speech available':'No Safari speech here'} · using: ${{sr:'Safari speech',whisper:'on-device Whisper',dict:'Claude dictation'}[voxMode()]}${VOX.srBroken?' (Safari speech failed before)':''}`);
+  try{const st=await T(navigator.mediaDevices.getUserMedia({audio:true}),10000);st.getTracks().forEach(t=>t.stop());row('Microphone','ok','Permission granted')}catch(e){row('Microphone','bad',`${e.name||''} ${e.message||e} — allow the microphone for this site/app`)}
+  // camera
+  if(H.on&&H.stream)row('Camera','ok','Running');else{try{const st=await T(navigator.mediaDevices.getUserMedia({video:{facingMode:'user'}}),10000);const tr=st.getVideoTracks()[0];row('Camera','ok',tr?.label||'Permission granted');st.getTracks().forEach(t=>t.stop())}catch(e){row('Camera','bad',`${e.name||''} ${e.message||e}`)}}
+  // hand tracker
+  try{if(!H.mod){H.mod=await T(import(MP+'/vision_bundle.mjs'),20000);H.fs=await T(H.mod.FilesetResolver.forVisionTasks(MP+'/wasm'),20000)}row('Hand tracker','ok',`Loaded · ${H.on?`${H.delegate} · ${H.dfps||0} fps`:'not running'}${H.err?' · last error: '+H.err:''}`)}catch(e){row('Hand tracker','bad','Could not load MediaPipe: '+e.message)}
+  row('Live explain object detector',LIVE.det?'ok':LIVE.detErr?'bad':'warn',LIVE.det?'Loaded':LIVE.detErr?LIVE.detErr:'Not loaded yet (starts with Live view)');
+  // network + libraries
+  const net=async(n,u,opt)=>{try{const r=await T(fetch(u,opt||{mode:'cors'}),10000);row(n,r.ok||r.type==='opaque'?'ok':'bad',r.ok?'Reachable':'HTTP '+r.status)}catch(e){row(n,'bad',e.message)}};
+  await net('Weather service','https://api.open-meteo.com/v1/forecast?latitude=28.6&longitude=77.2&current=temperature_2m');
+  await net('Wikipedia','https://en.wikipedia.org/w/rest.php/v1/search/page?limit=1&q=drone');
+  await net('3D library (three.js)','https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js');
+  await net('Python engine (Pyodide)','https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js');
+  await net('Model downloads (Hugging Face)','https://huggingface.co/api/models/onnx-community/whisper-tiny.en');
+  row('Storage',navigator.storage?'ok':'warn',await navigator.storage?.estimate?.().then(e=>`${(e.usage/1e9).toFixed(2)} GB used of ${(e.quota/1e9).toFixed(1)} GB allowed`).catch(()=>'unknown')||'unknown');
+  row('Errors caught',ERRS.length?'warn':'ok',ERRS.length?ERRS.slice(-8).join(' | '):'None this session');
+  $('scCopy').hidden=false;return rows}
+function sysOpen(){$('scSheet').hidden=false;$('scCopy').hidden=true;$('scBody').innerHTML='<p class="hint">Running checks… allow the camera and microphone if asked.</p>';sysCheck().catch(e=>errPush('syscheck '+e.message))}
+$('scClose').onclick=()=>$('scSheet').hidden=true;
+$('scCopy').onclick=async()=>{const t='JARVIS system check '+new Date().toISOString()+'\n'+[...$('scBody').querySelectorAll('.scr')].map(r=>(r.classList.contains('ok')?'OK  ':r.classList.contains('bad')?'FAIL':'WARN')+' '+r.querySelector('em').textContent+': '+r.querySelector('span').textContent.replace(r.querySelector('em').textContent,'')).join('\n');
+  try{await navigator.clipboard.writeText(t);zpill('REPORT COPIED — PASTE IT TO CLAUDE')}catch(e){const ta=document.createElement('textarea');ta.value=t;document.body.append(ta);ta.select();document.execCommand('copy');ta.remove();zpill('REPORT COPIED')}};
+$('scRerun').onclick=()=>sysOpen();
+document.addEventListener('click',e=>{if(e.target.closest('[data-syscheck]'))sysOpen();if(e.target.closest('[data-setbrain]')){$('gear').click();setTimeout(()=>{const d=document.querySelector('#sheet details.acc');if(d)d.open=true},50)}});
 /* ---------- minimal interface + More menu ---------- */
 let barT;function barWake(){document.body.classList.remove('idlebar');clearTimeout(barT);barT=setTimeout(()=>{if(!document.activeElement?.closest?.('.bar')&&!document.body.classList.contains('listen'))document.body.classList.add('idlebar')},6000)}
 ['pointerdown','keydown','touchstart'].forEach(k=>addEventListener(k,barWake,{passive:true}));barWake();
@@ -1795,6 +1881,7 @@ function moreDraw(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v)),st
   +`<button type="button" class="mi" data-mm="wake">Wake word${st($('wake').classList.contains('on'))}</button>`
   +`<button type="button" class="mi" data-mm="sound">Sound &amp; voice${st($('voice').classList.contains('on'))}</button>`
   +`<button type="button" class="mi" data-mm="brain">Neural core${st(!BD.off)}</button>`
+  +`<button type="button" class="mi" data-mm="check">System check<em>FIND PROBLEMS</em></button>`
   +'<div class="mh">INTERFACE</div>'
   +`<button type="button" class="mi" data-mm="clean">Minimal interface${st(clean)}</button>`+`<button type="button" class="mi" data-mm="big">Large controls${st(cfg.big!==false)}</button>`+`<button type="button" class="mi" data-mm="holo">Hologram look${st((theme.name||'')==='Hologram'&&cfg.holoFx!==false)}</button>`
   +(clean?`<button type="button" class="mi" data-mm="stats">System stats in top bar${st(!!cfg.stats)}</button><div class="mh">TABS IN THE BAR</div><div class="pins">${VIEWS.map(v=>`<button type="button" class="chip${(cfg.tabs||DEF_TABS).includes(v)?' on':''}" data-pin="${v}">${TABNAME[v]}</button>`).join('')}</div>`:'')}
@@ -1806,6 +1893,7 @@ $('moreMenu').addEventListener('click',e=>{e.stopPropagation();const v=e.target.
   if(a==='radial'){moreToggle(false);const r=$('moreBtn').getBoundingClientRect();radialOpen(innerWidth/2,innerHeight/2);return}
   if(a==='spot'){moreToggle(false);spotToggle();return}
   if(a==='voice'){moreToggle(false);vmToggle(true);return}
+  if(a==='check'){moreToggle(false);sysOpen();return}
   MKEEP=true;if(a==='wake')$('wake').click();if(a==='sound')$('voice').click();MKEEP=false;if(a==='brain')brainToggle();
   if(a==='clean'){cfg.clean=cfg.clean===false;store.set('cfg',cfg);applyClean()}
   if(a==='stats'){cfg.stats=!cfg.stats;store.set('cfg',cfg);applyClean()}
@@ -2036,7 +2124,7 @@ async function localChat(h,out,ref){if(!LLM.eng)throw new Error('Model not loade
   text=clean||text;
   const m=text.match(/```html\s*([\s\S]*?)```/i);if(m&&/<(html|body|script|canvas|div)/i.test(m[1]))setFab({title:'Offline build',lang:'html',code:m[1]});
   return text}
-async function localIntent(q){let m;const t=q.trim();
+async function localIntent(q){let m;const t=q.trim().replace(/[.!?]+$/,'').trim();
   if(/^(?:jarvis,?\s*)?(?:what(?:'s| is) (?:this|that|in my hand)|what am i holding|identify this|scan this(?: item| object)?|explain this (?:item|object|thing))\??$/i.test(t)){await liveStart();if(!LIVE.on)return'The camera is not available here, '+sir()+'. Live explain works in your own JARVIS app.';setTimeout(()=>liveExplain(true),2200);return'Hold it still in front of the camera, '+sir()+'. Scanning now.'}
   if(/\b(?:write|log|fill in|do)\b.*\b(?:journal|diary)\b|^log (?:my )?day$/i.test(t)){await jAuto();return"Today's journal entry is written, "+sir()+". It's in the Journal tab."}
   if(/^(?:start|enter|open|turn on|go to)\s+voice(?:[- ]only)?\s+mode$/i.test(t)){vmToggle(true);return'Voice mode on. Just talk to me.'}
@@ -2141,7 +2229,7 @@ $('vTest').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesis
 /* ---------- boot ---------- */
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
-if(/[?&]jtest\b/.test(location.search))window.__J={H,LIVE,BD,VM,LLM,cfg,SIMS,tools,setView,ask,BR,confirmBox,addW,get layout(){return layout},get VIEW(){return VIEW},get SV(){return SV},get BT(){return BT},get LBP(){return LBP},get jn(){return jn},get SPOT(){return SPOT},get RAD(){return RAD},get timers(){return timers},get tasks(){return tasks}};
+if(/[?&]jtest\b/.test(location.search))window.__J={H,LIVE,BD,VM,LLM,cfg,VOX,sysCheck,ERRS,SIMS,tools,setView,ask,BR,confirmBox,addW,get layout(){return layout},get VIEW(){return VIEW},get SV(){return SV},get BT(){return BT},get LBP(){return LBP},get jn(){return jn},get SPOT(){return SPOT},get RAD(){return RAD},get timers(){return timers},get tasks(){return tasks}};
 scanSub(store.get('scanSub','live'));applyClean();renderGrid();setView(VIEW,true);placeDock();seedNlog();applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
 drawKB();if(hist.length)renderChat();{const w=store.get('wx',null);if(w){wxLast=w;drawWx(w)}}$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
