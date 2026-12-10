@@ -156,7 +156,7 @@ body:not([data-view=grid]){overflow:hidden;height:100dvh}
 <section class="tabview" id="tv-apps"><div class="apps"><nav id="appNav"></nav><div class="tvp tvh"><h3 id="appTitle">Apps</h3><div id="appBody"></div></div></div></section>
 <section class="space" id="space"><div id="world"></div>
   <div class="sp-hud" id="coremode2">STANDBY</div>
-  <div class="zoomctl"><button class="ib" id="zOut" type="button" aria-label="Zoom out">−</button><span id="zLbl">100%</span><button class="ib" id="zIn" type="button" aria-label="Zoom in">+</button><button class="ib" id="zFit" type="button" aria-label="Fit widgets" title="Fit everything">⌖</button></div>
+  <div class="zoomctl"><button class="ib" id="zOut" type="button" aria-label="Zoom out">−</button><span id="zLbl">100%</span><button class="ib" id="zIn" type="button" aria-label="Zoom in">+</button><button class="ib" id="zFit" type="button" aria-label="Fit widgets" title="Fit everything">⌖</button><button class="ib" id="zTidy" type="button" aria-label="Tidy widgets" title="Tidy widgets into neat rows">▦</button></div>
   <div class="sub" id="sub2"></div>
 </section>
 
@@ -470,7 +470,7 @@ li span{flex:1;overflow-wrap:anywhere}li.done span{text-decoration:line-through;
       <li>Copy the Client ID here, Save, then tap Connect in the Gmail widget.</li></ol></details>
   </div>
   <p class="hint" id="coreInfo"></p>
-  <div style="display:flex;gap:8px"><button class="btn go" id="saveSet">Save</button><button class="btn" id="closeSet">Close</button></div>
+  <div class="sheetbtns" style="display:flex;gap:8px"><button class="btn go" id="saveSet">Save</button><button class="btn" id="closeSet">Close</button></div>
 </div></div>
 <div class="sheet" id="chatsSheet" hidden><div class="card">
   <h2>CONVERSATIONS</h2>
@@ -579,6 +579,39 @@ body.spotOn::after{content:"";position:fixed;inset:0;background:#000c;z-index:60
 .hguide .gi span{grid-row:span 2;font-size:18px}.hguide .gi b{font:500 11px var(--mono);color:#fff;letter-spacing:.06em}.hguide .gi small{color:var(--dim);font-size:11.5px}
 .hguide .gi.on{background:color-mix(in srgb,var(--cy) 22%,transparent);box-shadow:0 0 0 1px var(--cy) inset}
 
+
+/* calmer widgets + bars (minimal) */
+body.clean .w.f{border-color:color-mix(in srgb,var(--line) 70%,transparent);box-shadow:0 20px 50px -30px #000}
+body.clean .w.f .wh{height:30px;border-bottom-color:transparent;font-size:9.5px;letter-spacing:.2em}
+body.clean .w.f .wh button{opacity:.28;transition:opacity .15s}
+body.clean .w.f:hover .wh button,body.clean .w.f:focus-within .wh button,body.clean .w.f .wh button.hhover,body.clean .w.f.wact .wh button{opacity:1}
+body.clean .w.f .wr::after{opacity:.35}
+body.clean .bar{transition:opacity .4s,transform .4s}
+body.clean.idlebar .bar{opacity:.38;transform:translateY(6px)}
+body.clean.idlebar .zoomctl{opacity:.38}
+.zoomctl{transition:opacity .4s}
+/* settings accordion */
+.acc{border:1px solid var(--line);border-radius:12px;overflow:hidden;flex:none}
+.acc>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:12px;padding:14px 16px;min-height:52px}
+.acc>summary::-webkit-details-marker{display:none}
+.acc>summary b{color:#fff;font-weight:500;font-size:16px}.acc>summary small{color:var(--dim);flex:1;text-align:right;font-size:12.5px}
+.acc>summary::after{content:"›";color:var(--dim);font-size:20px;transition:transform .2s}
+.acc[open]>summary::after{transform:rotate(90deg)}
+.acc[open]>summary{border-bottom:1px solid var(--line)}
+.acc .accb{display:flex;flex-direction:column;gap:12px;padding:14px}
+.acc .accb>div[style*="border:1px solid"]{border:0!important;padding:0!important}
+#sheet .card>.sheetbtns{position:sticky;bottom:-1px;background:var(--panel);padding-top:10px;margin-top:auto}
+/* apps launcher */
+.apps.home{grid-template-columns:1fr}
+.apps.home>.tvp{display:none}
+.apps:not(.home) #appNav{display:none}
+.apps:not(.home){grid-template-columns:1fr}
+.apps.home #appNav{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;align-content:start}
+.apps.home #appNav button{height:120px;align-items:flex-start;justify-content:flex-end;padding:14px;border-radius:16px;position:relative}
+.apps.home #appNav button i{position:absolute;top:14px;left:14px;width:30px;height:30px;color:var(--cy)}
+.apps.home #appNav button i svg{width:100%;height:100%;stroke:currentColor;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.apps.home #appNav button b{font-size:16px}
+#appBack{height:32px;padding:0 12px;margin-right:10px;border-radius:9px;border:1px solid var(--line);background:transparent;color:var(--ink);cursor:pointer;font:500 10.5px var(--mono);letter-spacing:.14em}
 /* minimal interface */
 body.clean:not(.showstats) .ticker{display:none}
 body.clean #radBtn,body.clean #wake,body.clean #voice{display:none}
@@ -684,7 +717,8 @@ function mv(v){if(musicGain){musicGain.gain.setTargetAtTime(v,ac.currentTime,.15
 function duck(on){if(music.src)mv((cfg.musicVol??.7)*(on?.25:1))}
 music.addEventListener('play',showSong);music.addEventListener('pause',showSong);music.addEventListener('ended',showSong);
 /* ---------- status & telemetry ---------- */
-function setStatus(s,mode){$('status').textContent=s;sfx.think(mode==='think');for(const c of['think','speak','listen'])document.body.classList.toggle(c,mode===c)}
+function setStatus(s,mode){$('status').textContent=s;sfx.think(mode==='think');for(const c of['think','speak','listen'])document.body.classList.toggle(c,mode===c);try{brainWake(mode==='think'||mode==='speak'||mode==='listen')}catch(e){}}
+let bwT;function brainWake(on){if(typeof BD==='undefined')return;if(on){clearTimeout(bwT);if(!BD.awake){BD.awake=true;placeDock()}}else if(BD.awake){clearTimeout(bwT);bwT=setTimeout(()=>{BD.awake=false;placeDock()},6000)}}
 function idle(){if(listening)setStatus(wake?'Listening for the wake word…':'Listening…','listen');else{const b=typeof pickBrain==='function'?pickBrain():(sample||apiKey?'x':null);setStatus(b==='local'?'Online (offline brain). Awaiting instructions.':b==='loading'?`Offline brain loading ${LLM.pct}%…`:b&&b!=='nolocal'?'Online. Awaiting instructions.':'Core offline — tap ⚙')}}
 let fps=60,fr=0,fl=performance.now();(function loop(t){fr++;if(t-fl>=1000){fps=fr;fr=0;fl=t}requestAnimationFrame(loop)})(fl);
 function ticker(){const up=Math.floor((Date.now()-T0)/1000);const u=`${String(Math.floor(up/3600)).padStart(2,'0')}:${String(Math.floor(up%3600/60)).padStart(2,'0')}:${String(up%60).padStart(2,'0')}`;
@@ -826,8 +860,9 @@ const up=()=>{clearTimeout(rep);clearInterval(rep);document.querySelectorAll('.k
 $('showkb').onclick=()=>setHolo(true);$('kbBtn').onclick=()=>{sfx.blip();setHolo(!holo)};
 
 /* ---------- hand tracking v3 (shared camera · gesture grammar · stability) ---------- */
+class Smooth2{constructor(){this.lo=.08;this.hi=.8;this.v0=150;this.v1=700;this.reset()}reset(){this.p=null;this.h=[]}f(x,y,t){const h=this.h;h.push([t,x,y]);if(h.length>6)h.shift();if(!this.p){this.p=[x,y];return this.p.slice()}const a0=h[0],w=(t-a0[0])/1000,sp=w>0?Math.hypot(x-a0[1],y-a0[2])/w:0,k=Math.min(1,Math.max(0,(sp-this.v0)/(this.v1-this.v0))),a=this.lo+(this.hi-this.lo)*k,dt=h.length>1?(t-h[h.length-2][0])/1000:1/30,ae=1-Math.pow(1-a,Math.min(3,Math.max(.3,dt*30)));this.p[0]+=ae*(x-this.p[0]);this.p[1]+=ae*(y-this.p[1]);return this.p.slice()}}
 class OneEuro{constructor(mc,b){this.mc=mc;this.b=b;this.x=null;this.dx=0;this.t=0}a(c,dt){const r=2*Math.PI*c*dt;return r/(r+1)}f(x,t){if(this.x===null){this.x=x;this.t=t;return x}const dt=Math.max(.001,(t-this.t)/1000);this.t=t;const d=(x-this.x)/dt;this.dx+=this.a(1,dt)*(d-this.dx);this.x+=this.a(this.mc+this.b*Math.abs(this.dx),dt)*(x-this.x);return this.x}reset(){this.x=null;this.dx=0}}
-const H={fx:new OneEuro(.9,.014),fy:new OneEuro(.9,.014),zf:new OneEuro(1.6,1.2),sf:new OneEuro(1.2,.8),on:false,armed:true,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,dragged:false,hover:null,lastT:-1,lastFrame:0,lost:0,
+const H={sm:new Smooth2(),fx:new OneEuro(.9,.014),fy:new OneEuro(.9,.014),zf:new OneEuro(1.6,1.2),sf:new OneEuro(1.2,.8),on:false,armed:true,lm:null,mod:null,fs:null,delegate:'GPU',stream:null,raf:0,x:innerWidth/2,y:innerHeight/2,dragged:false,hover:null,lastT:-1,lastFrame:0,lost:0,
   g:'none',cand:'',cc:0,gs:0,hist:[],poff:null,pan:null,fst:null,tgt:null,down:[0,0],errs:0,busy:false,fixing:false,frames:0,hits:0,err:'',noHandSince:0,triedCPU:false,t0:0,dfps:0,dc:0,dt:0,fists:[],fired:{},still:0,wave:[],circ:[],radial:null,bp:0,hands:[],feat:null};
 const isApple=/iPad|iPhone|iPod/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
 const MP='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
@@ -882,7 +917,7 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);if(LLM.loadi
   if(LIVE.on)liveFrame(v,LS,now);
   let p=LS[0],q2=null;
   if(LS.length>1){const pref=cfg.gHand||'auto';let k=0;if(pref!=='auto'&&HD.length>1){k=HD[0]===pref?0:HD[1]===pref?1:0}else{const dd=h=>{const[x,y]=toScr(h[8].x,h[8].y);return Math.hypot(x-H.x,y-H.y)};k=dd(LS[0])<=dd(LS[1])?0:1}p=LS[k];q2=LS[1-k]}
-  if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;if(H.armed)hLabel('NO HAND · '+H.delegate);if(H.g==='pinch'){H.dragged=true;hRelease()}if(H.g!=='none'){H.g='none';H.cand=''}radialClose();H.fx.reset();H.fy.reset()}return}
+  if(!p){if(H.delegate==='GPU'&&!H.triedCPU&&now-H.noHandSince>5000&&!H.hits){H.triedCPU=true;toCPU()}if(++H.lost>8){$('hcur').style.opacity=.3;if(H.armed)hLabel('NO HAND · '+H.delegate);if(H.g==='pinch'){H.dragged=true;hRelease()}if(H.g!=='none'){H.g='none';H.cand=''}radialClose();H.fx.reset();H.fy.reset();H.sm.reset()}return}
   H.hits++;H.noHandSince=now;H.lost=0;$('hcur').style.opacity=1;
   const F=feat(p);H.feat=F;if(TRAIN.on)trainFrame(F);
   const raw=classify(F);if(raw===H.cand)H.cc++;else{H.cand=raw;H.cc=1}
@@ -898,10 +933,10 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);if(LLM.loadi
   if(H.cc>=need&&raw!==H.g)hGesture(raw,H.g,now);
   // cursor (stable anchor: index tip blended with PIP; palm centre for whole-hand poses)
   let ax,ay;if(H.g==='pinch')[ax,ay]=toScr((p[4].x+p[8].x)/2,(p[4].y+p[8].y)/2);else if(H.g==='point'||H.g==='none'||H.g==='tup'||H.g==='tdn')[ax,ay]=toScr(p[8].x*.7+p[6].x*.3,p[8].y*.7+p[6].y*.3);else[ax,ay]=toScr(F.palm.x,F.palm.y);
-  if(H.g==='pinch'){if(!H.poff)H.poff=[H.x-ax,H.y-ay];ax+=H.poff[0];ay+=H.poff[1]}else if(H.prevA!==H.g){H.poff=null;if(!H.prevA||H.prevA==='none'){H.aoff=null;H.fx.reset();H.fy.reset()}else H.aoff=[H.x-ax,H.y-ay]}
+  if(H.g==='pinch'){if(!H.poff)H.poff=[H.x-ax,H.y-ay];ax+=H.poff[0];ay+=H.poff[1]}else if(H.prevA!==H.g){H.poff=null;if(!H.prevA||H.prevA==='none'){H.aoff=null;H.fx.reset();H.fy.reset();H.sm.reset()}else H.aoff=[H.x-ax,H.y-ay]}
   if(H.aoff&&H.g!=='pinch'){ax+=H.aoff[0];ay+=H.aoff[1];H.aoff=Math.hypot(...H.aoff)<1?null:[H.aoff[0]*.78,H.aoff[1]*.78]}H.prevA=H.g;
-  if(!releasing){const nx=H.fx.f(ax,now),ny=H.fy.f(ay,now);if(Math.hypot(nx-H.x,ny-H.y)>.6){H.x=Math.max(0,Math.min(innerWidth,nx));H.y=Math.max(0,Math.min(innerHeight,ny))}}
-  H.hist.push([now,H.x,H.y]);while(H.hist.length&&now-H.hist[0][0]>1600)H.hist.shift();
+  if(!releasing){const[nx,ny]=H.sm.f(ax,ay,now);if(Math.hypot(nx-H.x,ny-H.y)>.4){H.x=Math.max(0,Math.min(innerWidth,nx));H.y=Math.max(0,Math.min(innerHeight,ny))}}
+  H.hist.push([now,H.x,H.y]);if(H.y>innerHeight-150&&document.body.classList.contains('idlebar'))barWake();while(H.hist.length&&now-H.hist[0][0]>1600)H.hist.shift();
   $('hcur').style.transform=`translate(${H.x}px,${H.y}px)`;$('hcur').dataset.g=H.g;gGuide(H.g);
   act(F,p,now,releasing)}
 function held(k,ms,now,moveTol=18){const h=H.hist.filter(e=>now-e[0]<=ms);if(now-H.gs<ms||!h.length)return false;const xs=h.map(e=>e[1]),ys=h.map(e=>e[2]);return Math.max(...xs)-Math.min(...xs)<moveTol&&Math.max(...ys)-Math.min(...ys)<moveTol&&!H.fired[k]}
@@ -929,7 +964,7 @@ function act(F,p,now,releasing){const g=H.g;
   if(g==='tup'&&held('tup',450,now,40)){H.fired.tup=1;thumb(true)}
   if(g==='tdn'&&held('tdn',450,now,40)){H.fired.tdn=1;thumb(false)}
   if(g==='point'){H.circ.push([now,H.x,H.y]);H.circ=H.circ.filter(c=>now-c[0]<1600);circleCheck(now)}else H.circ=[];
-  if(g==='point'||g==='pinch'){const el=document.elementFromPoint(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a,.rdi')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
+  if(g==='point'||g==='pinch'){const el=pickEl(H.x,H.y),hv=el?.closest('button,.k,.chip,.proto,label,input,textarea,select,.wh,.wr,a,.rdi')||null;if(hv!==H.hover){H.hover?.classList.remove('hhover');hv?.classList.add('hhover');if(hv)sfx.tick();H.hover=hv}}
   else if(H.hover){H.hover.classList.remove('hhover');H.hover=null}}
 function twoHand(p,q,F,now){const G=feat(q),pin=cfg.gPinch||.27,thr=H.z2?Math.max(pin+.2,.48):pin+.04,both=F.pr<thr&&G.pr<thr;
   if(F.n===4&&G.n===4&&!H.z2){H.bp=(H.bp||0)+1;if(H.bp===12&&now-(H.bpT||0)>1800){H.bpT=now;brainToggle()}return H.bp>3}H.bp=0;
@@ -959,9 +994,11 @@ $('ovw').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)setView(
 let zpT;function zpill(t){const z=$('zpill');if(!t){z.hidden=true;return}z.textContent=t;z.hidden=false;clearTimeout(zpT);zpT=setTimeout(()=>z.hidden=true,1000)}
 function hPE(x,y){return{bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,pointerId:77,pointerType:'touch',isPrimary:true,button:0,buttons:1}}
 function hGesture(g,prev,t){if(prev==='pinch')hRelease();H.g=g;H.gs=t;H.fired={};
-  if(g==='pinch'){const old=H.hist.find(h=>t-h[0]<=140)||[0,H.x,H.y];H.down=[old[1],old[2]];H.dragged=false;H.tgt=document.elementFromPoint(old[1],old[2]);if(H.tgt?.closest('#radial'))H.tgt=null;if(H.tgt)H.tgt.dispatchEvent(new PointerEvent('pointerdown',hPE(old[1],old[2])));$('hcur').classList.add('pinch')}
+  if(g==='pinch'){const old=H.hist.find(h=>t-h[0]<=140)||[0,H.x,H.y];H.down=[old[1],old[2]];H.dragged=false;H.tgt=pickEl(old[1],old[2]);if(H.tgt?.closest('#radial'))H.tgt=null;if(H.tgt)H.tgt.dispatchEvent(new PointerEvent('pointerdown',hPE(old[1],old[2])));$('hcur').classList.add('pinch')}
   if(g==='fist')H.fst={x:H.x,y:H.y,t,done:false,rot:false,lx:null,ly:null,roll:null};else H.fst=null;hLabel(GNAME[g]+' · '+H.delegate)}
 const CTRL='button,a,label,input,textarea,select,[role=button],.proto,.chip,[data-mi],[data-gm],[data-dsopen],[data-open],.rdi,li[data-jn],[data-sim]';
+function pickEl(x,y){const el=document.elementFromPoint(x,y);if(!el)return null;if(el.closest(CTRL+',.wh,.wr,.k,canvas,.hguide,#radial'))return el;
+  for(const r of[12,22,32])for(let i=0;i<8;i++){const a=i*.785,e=document.elementFromPoint(x+Math.cos(a)*r,y+Math.sin(a)*r),c=e?.closest(CTRL);if(c&&!c.disabled&&c.offsetParent!==null)return c}return el}
 function hRelease(){$('hcur').classList.remove('pinch');if(H.radial){radialPick();return}const t=H.tgt;H.tgt=null;if(!t)return;t.dispatchEvent(new PointerEvent('pointerup',{...hPE(H.x,H.y),buttons:0}));
   if(H.dragged){const h=H.hist.filter(e=>performance.now()-e[0]<120);if(h.length>2){const v=Math.hypot(h[h.length-1][1]-h[0][1],h[h.length-1][2]-h[0][2])/((h[h.length-1][0]-h[0][0])/1000||1);const w=t.closest('.wh')?.closest('.w');if(v>1800&&w){w.style.transition='transform .25s,opacity .25s';w.style.transform+=' scale(.6)';w.style.opacity=0;setTimeout(()=>rmW(w.dataset.id),240);zpill('THROWN AWAY')}}return}
   sfx.blip();if(t.closest('.k'))return;const c=t.closest(CTRL)||t;if(c.matches('input,textarea,select'))c.focus();c.click()}
@@ -1190,6 +1227,10 @@ if(SD.m==='m'||SD.m==='r')saveLayout();if(SD.m!=='z'||SP.size===0)SD=null};
 space.addEventListener('pointerup',spEnd);space.addEventListener('pointercancel',spEnd);space.addEventListener('pointerleave',()=>{BRS.px=BRS.py=-1e4});
 space.addEventListener('wheel',e=>{if(e.target.closest('.wb'))return;e.preventDefault();const[x,y]=sxy(e);if(e.ctrlKey||e.deltaMode===1)zoomAt(x,y,Math.exp(-e.deltaY*(e.deltaMode===1?.05:.01)));else{SV.x-=e.deltaX;SV.y-=e.deltaY;applySV()}},{passive:false});
 $('zIn').onclick=()=>{const r=space.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1.2)};$('zOut').onclick=()=>{const r=space.getBoundingClientRect();zoomAt(r.width/2,r.height/2,1/1.2)};
+$('zTidy').onclick=()=>tidySpace();
+function tidySpace(){const fl=layout.filter(x=>x.v==='space');if(!fl.length){zpill('NO WIDGETS');return}const r=space.getBoundingClientRect(),dr=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockR'))||0,vx=-SV.x/SV.z,vy=-SV.y/SV.z,maxW=Math.max(400,(r.width-dr-48)/SV.z),g=20;
+  let x=vx+24,y=vy+40,rowH=0;for(const it of fl.sort((a,b)=>(b.H||0)-(a.H||0))){if(x+it.W>vx+24+maxW&&x>vx+24){x=vx+24;y+=rowH+g;rowH=0}it.x=Math.round(x);it.y=Math.round(y);x+=it.W+g;rowH=Math.max(rowH,it.H);const el=wEl(it.id);if(el){el.style.transition='left .35s,top .35s';placeF(el,it);setTimeout(()=>el.style.transition='',400)}}
+  saveLayout();sfx.whoosh();zpill('TIDIED');setTimeout(()=>$('zFit').click(),420)}
 $('zFit').onclick=()=>{const fl=layout.filter(x=>x.v==='space');const r=space.getBoundingClientRect();if(!fl.length){SV.x=0;SV.y=0;SV.z=1;applySV();return}
   const x0=Math.min(...fl.map(i=>i.x)),y0=Math.min(...fl.map(i=>i.y)),x1=Math.max(...fl.map(i=>i.x+i.W)),y1=Math.max(...fl.map(i=>i.y+i.H));const z=Math.max(.3,Math.min(1.2,Math.min((r.width-60)/(x1-x0),(r.height-160)/(y1-y0))));SV.z=z;SV.x=(r.width-(x1-x0)*z)/2-x0*z;SV.y=(r.height-120-(y1-y0)*z)/2-y0*z+20;applySV()};
 new ResizeObserver(()=>document.documentElement.style.setProperty('--top',document.querySelector('.topbar').offsetHeight+'px')).observe(document.querySelector('.topbar'));
@@ -1211,10 +1252,10 @@ assignInfo();
 /* ---------- floating neural core dock ---------- */
 const BD={x:null,y:null,w:340,h:420,min:false,...store.get('bdock',{})};const bdock=$('bdock');
 const BT=brainTarget($('bdCv'),()=>!BD.min&&!BD.off&&!bdock.hidden&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
-function placeDock(){const vw=innerWidth,vh=innerHeight,top=Math.max(document.querySelector('.topbar')?.getBoundingClientRect().bottom||0,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60),auto=vw<=900&&typeof VIEW!=='undefined'&&VIEW!=='space'&&!BD.peek;BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
+function placeDock(){const vw=innerWidth,vh=innerHeight,top=Math.max(document.querySelector('.topbar')?.getBoundingClientRect().bottom||0,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60),auto=!BD.peek&&((vw<=900&&typeof VIEW!=='undefined'&&VIEW!=='space')||(document.body.classList.contains('clean')&&cfg.brainAuto!==false&&!BD.awake));BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
   const x=BD.x==null?vw-BD.w-16:Math.max(4,Math.min(vw-BD.w-4,BD.x)),y=BD.y==null?top+14:Math.max(top+4,Math.min(vh-BD.h-4,BD.y));
   Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});document.documentElement.style.setProperty('--dockR',(!BD.min&&!BD.off&&!auto&&vw>900&&x>vw*.5)?(vw-x+12)+'px':'0px');bdock.hidden=BD.min||BD.off||auto;const o=$('bOrb');o.hidden=!(BD.min||auto)||BD.off;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
-const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);new ResizeObserver(()=>placeDock()).observe(document.querySelector('.topbar'));$('bOrb').addEventListener('click',()=>{if(innerWidth<=900&&VIEW!=='space'){BD.peek=true;BD.min=false;placeDock()}},true);
+const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);new ResizeObserver(()=>placeDock()).observe(document.querySelector('.topbar'));$('bOrb').addEventListener('click',()=>{if(!BD.min){BD.peek=true;placeDock()}},true);
 let BDD=null;
 $('bdh').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=bdock.getBoundingClientRect();BDD={m:'m',x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};try{$('bdh').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 $('bdR').addEventListener('pointerdown',e=>{BDD={m:'r',x:e.clientX,y:e.clientY,w:BD.w,h:BD.h};try{$('bdR').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -1223,7 +1264,7 @@ const bdUp=()=>{if(BDD){BDD=null;saveDock()}};
 for(const el of[$('bdh'),$('bdR')]){el.addEventListener('pointermove',bdMove);el.addEventListener('pointerup',bdUp);el.addEventListener('pointercancel',bdUp)}
 function bzoom(f,px,py){const W=BT.w,H=BT.h;if(px==null&&f>1&&BT.PX&&BR.info?.length){let sx=0,sy=0,n=0;for(const o of BR.info){const i=o.i;if(BT.PX[i*3+2]<-.1)continue;const x=BT.PX[i*3],y=BT.PX[i*3+1];if(x<0||y<0||x>W||y>H)continue;sx+=x;sy+=y;n++}if(n){px=W/2+(sx/n-W/2)*.6;py=H/2+(sy/n-H/2)*.6}}px=px??W/2;py=py??H/2;const z=Math.max(.7,Math.min(7,BT.z*f)),k=z/BT.z;BT.panX=(px-W/2)-(px-W/2-BT.panX)*k;BT.panY=(py-H/2)-(py-H/2-BT.panY)*k;BT.z=z;if(z<=1.02){BT.panX*=.5;BT.panY*=.5}}
 function bReset(){BT.z=1;BT.panX=BT.panY=0;BR.yaw=-.35;BR.pitch=.12;$('bdPop').hidden=true}
-bdock.addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;sfx.blip();const a=b.dataset.bd;if(a==='in')bzoom(1.35);if(a==='out')bzoom(1/1.35);if(a==='reset')bReset();if(a==='min'){BD.min=true;placeDock();saveDock()}if(a==='off')brainToggle(false);});
+bdock.addEventListener('click',e=>{const b=e.target.closest('[data-bd]');if(!b)return;sfx.blip();const a=b.dataset.bd;if(a==='in')bzoom(1.35);if(a==='out')bzoom(1/1.35);if(a==='reset')bReset();if(a==='min'){BD.min=true;BD.peek=false;placeDock();saveDock()}if(a==='off')brainToggle(false);});
 $('bOrb').onclick=()=>{BD.min=false;placeDock();saveDock();sfx.power();brainBurst(80)};
 const BP=new Map();let bg=null;const bxy=e=>{const r=$('bdCv').getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};
 $('bdCv').addEventListener('pointerdown',e=>{const[x,y]=bxy(e);BP.set(e.pointerId,{x,y});try{$('bdCv').setPointerCapture(e.pointerId)}catch(_){}
@@ -1244,7 +1285,7 @@ setInterval(()=>{if(BD.min||BD.off)return;$('bdStats').innerHTML=`<span><i class
 /* ---------- dedicated tabs: Console, Scan, Build, Apps ---------- */
 const VIEWS=['space','grid','console','scan','fab','code','lab','journal','apps','model'];
 const TABNAME={space:'Space',grid:'Grid',console:'Console',scan:'Scan',fab:'Build',code:'Code',lab:'Lab',journal:'Journal',apps:'Apps',model:'3D'};
-const DEF_TABS=['space','grid','console','scan','apps','model'];
+const DEF_TABS=['space','console','scan','model'];
 const tabsShown=()=>document.body.classList.contains('clean')?VIEWS.filter(v=>(cfg.tabs||DEF_TABS).includes(v)||v===VIEW):VIEWS;
 function drawTabs(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v));$('viewSeg').innerHTML=sh.map(v=>`<button type="button" data-view="${v}" class="${v===VIEW?'on':''}">${TABNAME[v]}</button>`).join('')+(hid.length?`<button type="button" class="moreTab" data-moretabs>More ▾</button>`:'')}
 let WVIEW=store.get('wview',VIEW==='grid'?'grid':'space');
@@ -1254,10 +1295,14 @@ let mounted=[],curApp=store.get('app','gmail');
 function homeOf(id){const it=layout.find(x=>WT[x.type]?.b===id);const w=it&&wEl(it.id);return w?w.querySelector('.wb'):$('park')}
 function unmount(id){const b=$(id);if(b)homeOf(id).append(b);mounted=mounted.filter(x=>x!==id)}
 function mountTab(v){[...mounted].forEach(unmount);document.querySelectorAll('.tabview').forEach(t=>t.classList.toggle('on',t.id==='tv-'+v));
-  if(TABS[v])for(const[b,c]of TABS[v]){const el=$(b);if(el){$(c).append(el);mounted.push(b)}}if(v==='apps')showApp(curApp,true)}
-function showApp(t,quiet){if(!APPS.some(a=>a[0]===t))t='gmail';const prev=WT[curApp]?.b;if(prev&&mounted.includes(prev))unmount(prev);curApp=t;store.set('app',t);const id=WT[t].b,el=$(id);
-  if(el){$('appBody').append(el);mounted.push(id)}$('appTitle').textContent=WT[t].t;document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('on',b.dataset.app===t));if(!quiet)sfx.blip()}
-$('appNav').innerHTML=APPS.map(([k,n,d])=>`<button type="button" data-app="${k}"><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('');
+  if(TABS[v])for(const[b,c]of TABS[v]){const el=$(b);if(el){$(c).append(el);mounted.push(b)}}if(v==='apps'){if(store.get('appHome',1))appHome(true);else showApp(curApp,true)}}
+function showApp(t,quiet){appHome(false);if(!APPS.some(a=>a[0]===t))t='gmail';const prev=WT[curApp]?.b;if(prev&&mounted.includes(prev))unmount(prev);curApp=t;store.set('app',t);const id=WT[t].b,el=$(id);
+  if(el){$('appBody').append(el);mounted.push(id)}$('appTitle').innerHTML=`<button type="button" id="appBack" aria-label="All apps">‹ APPS</button>${esc(WT[t].t)}`;document.querySelectorAll('#appNav button').forEach(b=>b.classList.toggle('on',b.dataset.app===t));if(!quiet)sfx.blip()}
+const AICO={gmail:'<path d="M3 6h18v12H3z"/><path d="M3 6l9 7 9-7"/>',messages:'<path d="M4 5h16v11H9l-5 4z"/>',weather:'<path d="M7 18h10a4 4 0 000-8 6 6 0 00-11.5 2A3 3 0 007 18z"/>',music:'<path d="M9 18V5l11-2v13"/><circle cx="6" cy="18" r="3"/><circle cx="17" cy="16" r="3"/>',timers:'<circle cx="12" cy="13" r="8"/><path d="M12 9v4l3 2M9 2h6"/>',tasks:'<path d="M4 6h2M4 12h2M4 18h2M9 6h11M9 12h11M9 18h11"/>',memory:'<circle cx="12" cy="12" r="3"/><circle cx="12" cy="12" r="9"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3"/>',clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 3"/>',proto:'<path d="M13 2L4 14h7l-1 8 9-12h-7z"/>',know:'<path d="M4 4h12a4 4 0 014 4v12H8a4 4 0 01-4-4z"/><path d="M8 8h8M8 12h6"/>',diag:'<path d="M3 12h4l3-8 4 16 3-8h4"/>'};
+$('appNav').innerHTML=APPS.map(([k,n,d])=>`<button type="button" data-app="${k}"><i><svg viewBox="0 0 24 24">${AICO[k]||''}</svg></i><b>${esc(n)}</b><small>${esc(d)}</small></button>`).join('');
+const appHome=on=>{const a=document.querySelector('#tv-apps .apps');a.classList.toggle('home',on);if(on){const prev=WT[curApp]?.b;if(prev&&mounted.includes(prev))unmount(prev);store.set('appHome',1)}else store.set('appHome',0)};
+$('appTitle').insertAdjacentHTML('beforebegin','');
+$('appTitle').addEventListener('click',e=>{if(e.target.closest('#appBack'))appHome(true)});
 $('appNav').onclick=e=>{const b=e.target.closest('[data-app]');if(b)showApp(b.dataset.app)};
 function openApp(t){if(VIEW!=='apps')setView('apps');showApp(t)}
 // Messages app (compose; iPadOS does not let web apps read Messages)
@@ -1675,7 +1720,7 @@ $('labAsk').onclick=()=>{const s=SIMS[SIM];ask(`In my ${s.n} simulator I have: $
 const wBrainLbl=()=>{$('wBrain').textContent=BD.off?'Show neural core':'Remove neural core'};
 $('wBrain').onclick=()=>{brainToggle();wBrainLbl()};$('addW').addEventListener('click',wBrainLbl);
 $('gHand').value=cfg.gHand||'auto';$('gHand').onchange=()=>{cfg.gHand=$('gHand').value;store.set('cfg',cfg);zpill(cfg.gHand==='left'?'LEFT-HAND MODE':cfg.gHand==='right'?'RIGHT HAND':'AUTO HAND')};
-const gSm=()=>{const s=cfg.gSmooth??50,mc=1.6-s/100*1.4;H.fx.mc=H.fy.mc=mc;H.fx.b=H.fy.b=.006+(100-s)/100*.016;$('gSmoothV').textContent=s<25?'Fast':s<60?'Balanced':s<85?'Smooth':'Ultra smooth'};
+const gSm=()=>{const s=cfg.gSmooth??50;H.sm.lo=.02+.12*(1-s/100);H.sm.v0=100+s;$('gSmoothV').textContent=s<25?'Fast':s<60?'Balanced':s<85?'Smooth':'Ultra smooth'};
 $('gSmooth').value=cfg.gSmooth??50;$('gSmooth').oninput=()=>{cfg.gSmooth=+$('gSmooth').value;store.set('cfg',cfg);gSm()};gSm();
 const showGuide=()=>{const el=$('hguide');el.hidden=false;el.dataset.g='';gGuide(H.on&&!H.armed?'paused':H.g)};
 $('gTrain').onclick=()=>{$('sheet').hidden=true;trainStart()};
@@ -1683,11 +1728,29 @@ $('gGuideBtn').onclick=async()=>{$('sheet').hidden=true;if(!H.on)await handOn(tr
 $('gResetT').onclick=()=>{delete cfg.gPinch;delete cfg.gExt;store.set('cfg',cfg);zpill('GESTURE TUNING RESET')};
 
 const LOCAL_TOOLS=['get_weather','wikipedia','play_music','music_control','set_timer','add_task','complete_task','remember','open_tab','add_widget','run_protocol','calculate','get_datetime','live_explain','code_playground','journal_today','run_simulation','voice_mode','spotlight','toggle_brain','gestures','compose_message','save_knowledge'];
-const toolHint=()=>LOCAL_TOOLS.map(n=>{const t=tools.find(x=>x.name===n);if(!t)return'';const ps=t.inputSchema?.properties||{};return`${n}(${Object.entries(ps).map(([k,v])=>k+(v.enum?':'+v.enum.join('|'):'')).join(', ')}) — ${t.description.split('. ')[0].slice(0,90)}`}).filter(Boolean).join('\n');
+const toolHint=()=>LOCAL_TOOLS.map(n=>{const t=tools.find(x=>x.name===n);if(!t)return'';const ps=t.inputSchema?.properties||{};return`${n}(${Object.keys(ps).join(',')})`}).filter(Boolean).join('; ');
 const parseActions=txt=>{const acts=[];const clean=txt.replace(/```(?:json)?\s*(ACTION:[^`]*)```/gi,'$1').replace(/^\s*ACTION:\s*(\{.*\})\s*$/gmi,(m,j)=>{try{const o=JSON.parse(j);if(o&&o.tool)acts.push(o)}catch(e){}return''}).trim();return{acts,clean}};
 async function runActions(acts){const res=[];for(const a of acts.slice(0,4)){if(!LOCAL_TOOLS.includes(a.tool)){res.push({tool:a.tool,error:'not allowed offline'});continue}const t=tools.find(x=>x.name===a.tool);try{res.push({tool:a.tool,result:await t.execute(a.args||{})})}catch(e){res.push({tool:a.tool,error:String(e.message||e)})}}return res}
 
+/* ---------- settings accordion ---------- */
+(function settingsAccordion(){const card=document.querySelector('#sheet .card');if(!card||card.querySelector('.acc'))return;const kids=[...card.children];
+  const find=t=>kids.find(k=>k.querySelector?.('.lbl')&&k.querySelector('.lbl').textContent.trim().toUpperCase().startsWith(t.toUpperCase()));
+  const lab=t=>kids.find(k=>k.tagName==='LABEL'&&k.textContent.trim().startsWith(t));
+  const G=[['AI brain','Claude key, offline brain, web',[$('coreBox'),find('OFFLINE BRAIN'),find('INTERNET'),$('coreInfo')]],
+    ['Voice & sound','Voice engine, British voice, startup song',[lab('Voice engine'),$('vselBox'),$('elBox'),find('British system voice'),find('AUDIO')]],
+    ['Personality','Name, character, humour',[lab('Your name'),lab('Personality'),find('PERSONALITY MATRIX')]],
+    ['Gestures','Hand, smoothing, training',[find('GESTURE CONTROL')]],
+    ['Look','Colours, corners, grid',[find('Appearance')]],
+    ['Gmail','Google sign-in setup',[find('Gmail')]]];
+  const foot=card.querySelector('.sheetbtns');
+  for(const[t,d,els]of G){const det=document.createElement('details');det.className='acc';det.innerHTML=`<summary><b>${t}</b><small>${d}</small></summary><div class="accb"></div>`;const body=det.querySelector('.accb');els.filter(Boolean).forEach(e=>body.append(e));card.insertBefore(det,foot)}
+  card.addEventListener('toggle',e=>{if(e.target.open)card.querySelectorAll('details.acc[open]').forEach(d=>{if(d!==e.target)d.open=false})},true);
+  const left=[...card.children].filter(k=>!k.matches('h2,details.acc,.sheetbtns'));if(left.length){const det=document.createElement('details');det.className='acc';det.innerHTML='<summary><b>More</b><small>Other options</small></summary><div class="accb"></div>';left.forEach(e=>det.querySelector('.accb').append(e));card.insertBefore(det,foot)}})();
+
+$('gear').addEventListener('click',()=>{if(!sample&&!apiKey&&!LLM.ready){const d=document.querySelector('#sheet details.acc');if(d)d.open=true}});
 /* ---------- minimal interface + More menu ---------- */
+let barT;function barWake(){document.body.classList.remove('idlebar');clearTimeout(barT);barT=setTimeout(()=>{if(!document.activeElement?.closest?.('.bar')&&!document.body.classList.contains('listen'))document.body.classList.add('idlebar')},6000)}
+['pointerdown','keydown','touchstart'].forEach(k=>addEventListener(k,barWake,{passive:true}));barWake();
 function applyClean(){document.body.classList.toggle('clean',cfg.clean!==false);document.body.classList.toggle('showstats',!!cfg.stats);drawTabs();try{applyTheme()}catch(e){}}
 function moreDraw(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v)),st=(b)=>`<em class="${b?'on':''}">${b?'ON':'OFF'}</em>`,clean=cfg.clean!==false;
   $('moreMenu').innerHTML=(hid.length?'<div class="mh">MORE TABS</div>'+hid.map(v=>`<button type="button" class="mi" data-view="${v}">${TABNAME[v]}<em>›</em></button>`).join(''):'')
@@ -1894,9 +1957,11 @@ async function loadLLM(id,quiet){if(LLM.loading)return;if(!navigator.gpu){lmInfo
     lmInfo(cached?'Loading the brain from iPad storage (no download)…':'First-time download. This happens once; after this it loads from iPad storage. Keep JARVIS open and the iPad awake until it finishes.');
     const cb2=r=>{cb(r);if(cached)lmInfo('Loading from iPad storage… '+Math.round((r.progress||0)*100)+'%')};
     try{localStorage.setItem('lmCrash',JSON.stringify({id,t:Date.now(),w:'load'}))}catch(x){}
-    for(let tryN=1;;tryN++){try{if(LLM.eng)await LLM.eng.reload(id);else LLM.eng=await lib.CreateMLCEngine(id,{appConfig:LLM.app,initProgressCallback:cb2});break}
+    for(let tryN=1;;tryN++){try{if(LLM.eng)await LLM.eng.reload(id);else{let w=null;if(!window.claude&&typeof Worker!=='undefined'&&cfg.lmWorker!==false&&lib.CreateWebWorkerMLCEngine){try{w=new Worker(new URL('llm-worker.js',location.href),{type:'module'})}catch(x){w=null}}
+        if(w){try{LLM.eng=await lib.CreateWebWorkerMLCEngine(w,id,{appConfig:LLM.app,initProgressCallback:cb2});LLM.worker=w}catch(x){try{w.terminate()}catch(_){}if(/Failed to (store|fetch)|Load failed|network/i.test(String(x.message||x)))throw x;LLM.eng=await lib.CreateMLCEngine(id,{appConfig:LLM.app,initProgressCallback:cb2})}}
+        else LLM.eng=await lib.CreateMLCEngine(id,{appConfig:LLM.app,initProgressCallback:cb2})}break}
       catch(e){const m=String(e.message||e);if(tryN>=5||!/Failed to (store|fetch)|Load failed|NetworkError|network|aborted/i.test(m))throw e;
-        try{await LLM.eng?.unload()}catch(x){}LLM.eng=null;const sh=(m.match(/params_shard_(\d+)/)||[])[1];
+        try{await LLM.eng?.unload()}catch(x){}try{LLM.worker?.terminate()}catch(x){}LLM.worker=null;LLM.eng=null;const sh=(m.match(/params_shard_(\d+)/)||[])[1];
         lmInfo(`Download interrupted${sh?' at part '+sh:''}. Parts already saved are kept — resuming (attempt ${tryN+1} of 5)…`,'var(--amb)');await new Promise(r=>setTimeout(r,2500*tryN))}}
     try{localStorage.removeItem('lmCrash')}catch(x){}
     LLM.id=id;LLM.ready=true;cfg.lmId=id;cfg.lmOn=true;store.set('cfg',cfg);$('lmBar').style.width='100%';lmInfo('✓ Offline brain online: '+(LM_PREF.find(m=>m.id===id)?.n||id),'#7dffb0');
@@ -1919,15 +1984,15 @@ ACTIONS: you can control this app. When the user asks you to DO something (weath
 ACTION: {"tool":"name","args":{...}}
 then stop and wait for TOOL RESULTS. Never invent results. For normal questions just answer. Tools:
 ${toolHint()}
-${KNOW(curQ,2500)}`;
-async function localSafe(h,out,ref){try{return await localChat(h,out,ref)}catch(e){const m=String(e?.message||e?.name||e);if(e?.name==='AbortError'||/abort|interrupt/i.test(m))throw e;
-  console.warn('offline brain error',e);LLM.ready=false;LLM.gen=false;try{await LLM.eng?.unload()}catch(x){}LLM.eng=null;
+${KNOW(curQ,1200)}`;
+async function localSafe(h,out,ref){try{return await localChat(h,out,ref)}catch(e){const m=String(e?.message||e?.name||e);if(e?.name==='AbortError'||/abort|interrupt/i.test(m))throw e;if(/timed out/i.test(m)){LLM.gen=false;throw new Error('the offline brain took too long and I stopped it. '+(lmGB(LLM.id||'')>1.5?'Switch to Qwen 2.5 1.5B in Settings → AI brain — it answers much faster on iPad.':'Close other apps and try a shorter question.'))}
+  console.warn('offline brain error',e);LLM.ready=false;LLM.gen=false;try{await LLM.eng?.unload()}catch(x){}try{LLM.worker?.terminate()}catch(x){}LLM.worker=null;LLM.eng=null;
   out.textContent='Offline brain glitched — restarting it, one moment…';setStatus('Restarting offline brain…','think');
   if(cfg.lmId&&await loadLLM(cfg.lmId,true)){try{return await localChat(h,out,ref)}catch(e2){LLM.ready=false}}
   const alt=!!(sample||apiKey);if(alt&&cfg.brain==='offline'){cfg.brain='auto';store.set('cfg',cfg);try{$('brainSel').value='auto'}catch(x){}}
   throw new Error('the offline brain stopped working (MLC engine: '+m.slice(0,100)+'). '+(alt?"I've switched you to the Claude brain, so just ask again.":'Go to Settings → Offline brain and pick a smaller model such as Qwen 2.5 1.5B, or close other apps and tap Download & activate.'))}}
-async function localChat(h,out,ref){if(!LLM.eng)throw new Error('Model not loaded');const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-8).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
-  const gen=async()=>{LLM.gen=true;try{localStorage.setItem('lmCrash',JSON.stringify({id:LLM.id,t:Date.now(),w:'think'}))}catch(x){}try{return await gen0()}finally{LLM.gen=false;try{localStorage.removeItem('lmCrash')}catch(x){}}};const gen0=async()=>{const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:1500});let t='';for await(const c of stream){t+=c.choices?.[0]?.delta?.content||'';out.textContent=t.replace(/^\s*ACTION:.*$/gmi,'⚙ working…');$('log').scrollTop=1e9}return t};
+async function localChat(h,out,ref){if(!LLM.eng)throw new Error('Model not loaded');const msgs=[{role:'system',content:SYS_LOCAL()+(ref?`\nREFERENCE FROM WIKIPEDIA (trust this over your memory): ${ref.title}: ${ref.summary}`:'')},...h.slice(-6).map(m=>({role:m.role,content:String(m.content).slice(0,6000)}))];
+  const gen=async()=>{LLM.gen=true;if(!out.textContent||out.textContent==='…')out.textContent='Thinking on-device…';try{localStorage.setItem('lmCrash',JSON.stringify({id:LLM.id,t:Date.now(),w:'think'}))}catch(x){}try{return await gen0()}finally{LLM.gen=false;try{localStorage.removeItem('lmCrash')}catch(x){}}};const gen0=async()=>{let last=Date.now(),first=true,dead=false;const wd=setInterval(()=>{if(Date.now()-last>(first?(LLM.wd?.[0]||90000):(LLM.wd?.[1]||25000))){dead=true;clearInterval(wd);try{LLM.eng.interruptGenerate()}catch(e){}}},1000);try{const stream=await LLM.eng.chat.completions.create({messages:msgs,stream:true,temperature:.4,max_tokens:700});let t='';for await(const c of stream){last=Date.now();if(first){first=false;out.dataset.t='1'}t+=c.choices?.[0]?.delta?.content||'';out.textContent=t.replace(/^\s*ACTION:.*$/gmi,'⚙ working…');$('log').scrollTop=1e9}if(dead&&!t.trim())throw new Error('The offline brain stopped responding (timed out)');return t}finally{clearInterval(wd)}};
   let text=await gen();let{acts,clean}=parseActions(text);
   for(let round=0;acts.length&&round<2;round++){out.textContent='⚙ '+acts.map(a=>a.tool).join(', ')+'…';const res=await runActions(acts);neuro('cmd','Offline agent: '+acts.map(a=>a.tool).join(', '));
     msgs.push({role:'assistant',content:text},{role:'user',content:'TOOL RESULTS: '+JSON.stringify(res).slice(0,3000)+'\nNow answer me briefly in plain words using these results. Only output another ACTION line if something else is still needed.'});
