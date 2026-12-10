@@ -97,6 +97,7 @@ body.think .status i{background:#fff;animation:breathe .6s infinite}body.listen 
     <button class="ib" id="addW" aria-label="Add widget" title="Add widget"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
     <button class="ib" id="chatsBtn" aria-label="Conversations" title="Conversations"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg></button>
     <button class="ib" id="radBtn" aria-label="Quick menu" title="Quick menu (or pinch and hold)"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="2.5"/><circle cx="12" cy="12" r="8.5" stroke-dasharray="4 3"/></svg></button>
+    <button class="ib" id="moreBtn" aria-label="More" title="More"><svg viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/></svg></button>
     <button class="ib" id="handBtn" aria-label="Hand control" title="Hand control"><svg viewBox="0 0 24 24"><path d="M8 13V5.5a1.5 1.5 0 013 0V11m0-1V4.5a1.5 1.5 0 013 0V11m0-4.5a1.5 1.5 0 013 0V14a6 6 0 01-6 6h-1a6 6 0 01-5-2.7L4 15a1.5 1.5 0 012.4-1.8L8 15"/></svg></button>
     <button class="ib" id="gear" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 00.3 1.8l.1.1a2 2 0 11-2.8 2.8l-.1-.1a1.7 1.7 0 00-1.8-.3 1.7 1.7 0 00-1 1.5V21a2 2 0 11-4 0v-.1a1.7 1.7 0 00-1.1-1.5 1.7 1.7 0 00-1.8.3l-.1.1a2 2 0 11-2.8-2.8l.1-.1a1.7 1.7 0 00.3-1.8 1.7 1.7 0 00-1.5-1H3a2 2 0 110-4h.1a1.7 1.7 0 001.5-1.1 1.7 1.7 0 00-.3-1.8l-.1-.1a2 2 0 112.8-2.8l.1.1a1.7 1.7 0 001.8.3H9a1.7 1.7 0 001-1.5V3a2 2 0 114 0v.1a1.7 1.7 0 001 1.5 1.7 1.7 0 001.8-.3l.1-.1a2 2 0 112.8 2.8l-.1.1a1.7 1.7 0 00-.3 1.8V9a1.7 1.7 0 001.5 1H21a2 2 0 110 4h-.1a1.7 1.7 0 00-1.5 1z"/></svg></button>
   </div>
@@ -204,7 +205,7 @@ body:not([data-view=grid]){overflow:hidden;height:100dvh}
     <textarea id="inp" rows="1" placeholder="Say “Jarvis…” or type" enterkeyhint="send" autocomplete="off"></textarea>
     <button type="button" class="btn" id="mic" aria-label="Talk"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0M12 18v3"/></svg></button>
     <button type="button" class="btn" id="kbBtn" aria-label="Holographic keyboard" title="Holographic keyboard"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><rect x="2.5" y="6" width="19" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg></button>
-    <button type="button" class="btn" id="vmBtn" title="Voice-only conversation">VOICE</button>
+    <button type="button" class="btn" id="vmBtn" aria-label="Voice-only conversation" title="Voice-only conversation"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"><path d="M4 10v4M8 7v10M12 4v16M16 7v10M20 10v4"/></svg></button>
     <button type="button" class="btn" id="wake" title="Always listen for the wake word">WAKE</button>
     <button type="button" class="btn on" id="voice" aria-label="Sound on">🔊</button>
     <button class="btn go" id="send">SEND</button>
@@ -577,6 +578,23 @@ body.spotOn::after{content:"";position:fixed;inset:0;background:#000c;z-index:60
 .hguide .gi{display:grid;grid-template-columns:26px 1fr;column-gap:6px;padding:5px 6px;border-radius:8px}
 .hguide .gi span{grid-row:span 2;font-size:18px}.hguide .gi b{font:500 11px var(--mono);color:#fff;letter-spacing:.06em}.hguide .gi small{color:var(--dim);font-size:11.5px}
 .hguide .gi.on{background:color-mix(in srgb,var(--cy) 22%,transparent);box-shadow:0 0 0 1px var(--cy) inset}
+
+/* minimal interface */
+body.clean:not(.showstats) .ticker{display:none}
+body.clean #radBtn,body.clean #wake,body.clean #voice{display:none}
+body.clean .topbar{padding-top:max(10px,env(safe-area-inset-top));padding-bottom:10px}
+body.clean .seg{max-width:none}
+body.clean .bar{gap:6px}
+body.clean .bar .btn{min-width:44px}
+#viewSeg .moreTab{color:var(--dim)}
+.more{position:fixed;z-index:97;top:calc(var(--top,60px) + 6px);right:max(14px,env(safe-area-inset-right));width:280px;max-height:calc(100dvh - var(--top,60px) - 30px);overflow:auto;background:color-mix(in srgb,var(--panel) 96%,#000);border:1px solid var(--line);border-radius:14px;padding:10px;display:flex;flex-direction:column;gap:4px;box-shadow:0 30px 60px -20px #000}
+.more[hidden]{display:none}
+.more .mh{font:500 10px var(--mono);letter-spacing:.2em;color:var(--dim);margin:8px 6px 2px}
+.more .mi{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:42px;padding:0 12px;border-radius:9px;border:0;background:transparent;color:var(--ink);font:15px system-ui;cursor:pointer;text-align:left}
+.more .mi:hover,.more .mi.hhover{background:color-mix(in srgb,var(--cy) 12%,transparent)}
+.more .mi em{font-style:normal;font:500 10.5px var(--mono);letter-spacing:.12em;color:var(--dim)}
+.more .mi em.on{color:var(--cy)}
+.more .pins{display:flex;flex-wrap:wrap;gap:6px;padding:2px 6px}
 .hguide .ghd{display:flex;align-items:center;justify-content:space-between;padding:2px 4px 6px;position:sticky;top:-8px;background:#000e;z-index:1}.hguide .ghd b{font:500 10.5px var(--mono);letter-spacing:.2em;color:var(--dim)}.hguide .gx{width:36px;height:36px;border-radius:50%;border:1px solid var(--line);background:#111;color:#fff;font-size:18px;cursor:pointer}
 .hguide .gp{margin:2px 4px 6px;color:var(--amb);font:500 11px var(--mono)}
 .trainbox{position:fixed;left:50%;top:30%;transform:translateX(-50%);z-index:99;width:min(420px,92vw);background:#000e;border:1px solid var(--cy);border-radius:16px;padding:18px;display:flex;flex-direction:column;gap:10px;box-shadow:0 0 40px color-mix(in srgb,var(--cy) 30%,transparent)}
@@ -595,6 +613,7 @@ body.spotOn::after{content:"";position:fixed;inset:0;background:#000c;z-index:60
 body.listen .vmb#vmMic{background:var(--cy)}
 #vmBtn.on,#radBtn.on{background:var(--cy);color:var(--bg)}
 </style>
+<div class="more" id="moreMenu" hidden></div>
 <div class="radial" id="radial" hidden></div>
 <div class="ovw" id="ovw" hidden></div>
 <div class="hguide" id="hguide" hidden></div>
@@ -870,7 +889,8 @@ function hLoop(){if(!H.on)return;H.raf=requestAnimationFrame(hLoop);if(LLM.loadi
   const need={pinch:2,point:H.g==='pinch'?3:3,palm:4,fist:3,peace:4,three:5,rock:5,tup:5,tdn:5}[raw]||4,releasing=H.g==='pinch'&&raw!=='pinch';
   const stableG=H.cc>=need?raw:H.g;
   // double fist toggles gesture control (works while paused)
-  if(stableG!==H.lastStable){if(stableG==='fist'){H.fists.push(now);H.fists=H.fists.filter(t=>now-t<1100);if(H.fists.length>=2&&(!H.fistMove||H.fistMove<.08)){H.fists=[];setArmed(!H.armed);H.lastStable=stableG;return}H.fistStart=[F.palm.x,F.palm.y];H.fistMove=0}H.lastStable=stableG}
+  const fistNow=raw==='fist'&&H.cc>=2;if(fistNow&&!H.fistOn){H.fistOn=true;H.fists.push(now);H.fists=H.fists.filter(t=>now-t<1200);if(H.fists.length>=2&&(!H.fistMove||H.fistMove<.08)){H.fists=[];setArmed(!H.armed);H.lastStable=stableG;return}H.fistStart=[F.palm.x,F.palm.y];H.fistMove=0}else if(raw!=='fist'&&H.cc>=2)H.fistOn=false;
+  if(stableG!==H.lastStable)H.lastStable=stableG;
   if(stableG==='fist'&&H.fistStart)H.fistMove=Math.max(H.fistMove||0,Math.hypot(F.palm.x-H.fistStart[0],F.palm.y-H.fistStart[1]));
   if(!H.armed){gGuide('paused');return}
   // two hands: zoom + rotate, or both palms
@@ -935,7 +955,7 @@ function thumb(yes){const c=$('confirm');if(!c.hidden){$(yes?'cYes':'cNo').click
 function peaceCapture(){if(LIVE.on){liveExplain(true);zpill('EXPLAIN');return}if(DS.stream){$('dsShot').click();zpill('CAPTURED');return}zpill('NOTHING TO CAPTURE · OPEN SCAN')}
 function waveHello(){sfx.chirp();if(VM.on){vmListen();return}const m=`At your service, ${sir()}.`;subtitle(m);speak(m);brainBurst(80)}
 function overview(open){const o=$('ovw');if(open){o.innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v}" class="${v===VIEW?'on':''}"><b>${esc(TABNAME[v]||v)}</b></button>`).join('');o.hidden=false;sfx.whoosh()}else{o.hidden=true}}
-$('ovw').onclick=e=>{const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);$('ovw').hidden=true}};
+$('ovw').onclick=e=>{const b=e.target.closest('button[data-view]');if(b)setView(b.dataset.view);$('ovw').hidden=true};
 let zpT;function zpill(t){const z=$('zpill');if(!t){z.hidden=true;return}z.textContent=t;z.hidden=false;clearTimeout(zpT);zpT=setTimeout(()=>z.hidden=true,1000)}
 function hPE(x,y){return{bubbles:true,cancelable:true,composed:true,clientX:x,clientY:y,pointerId:77,pointerType:'touch',isPrimary:true,button:0,buttons:1}}
 function hGesture(g,prev,t){if(prev==='pinch')hRelease();H.g=g;H.gs=t;H.fired={};
@@ -1135,13 +1155,13 @@ requestAnimationFrame(brainLoop);
 let VIEW=store.get('view','space');const SV={x:0,y:0,z:1,...store.get('sview',{})};let zTop=10;
 const space=$('space'),world=$('world');
 function applySV(){world.style.transform=`translate(${SV.x}px,${SV.y}px) scale(${SV.z})`;const s=200*SV.z;space.style.backgroundSize=`${s}px ${s}px`;space.style.backgroundPosition=`${SV.x}px ${SV.y}px`;$('zLbl').textContent=Math.round(SV.z*100)+'%';clearTimeout(applySV.t);applySV.t=setTimeout(()=>store.set('sview',SV),300)}
-function gridTile(){const cs=getComputedStyle(document.documentElement),c=cs.getPropertyValue('--gridc').trim()||'#ffffff',st=(cfg.theme&&cfg.theme.grid)||'blueprint';let b='';
-  if(st==='blueprint'||st==='lines'){for(let i=40;i<200;i+=40)b+=`<path d="M${i} 0V200M0 ${i}H200" stroke="${c}" stroke-opacity=".07"/>`;b+=`<path d="M0 0V200M0 0H200" stroke="${c}" stroke-opacity=".2"/>`}
-  if(st==='blueprint')b+=`<g stroke="${c}" stroke-opacity=".75" stroke-width="2"><path d="M0 0H8M0 0V8M192 0H200M200 0V8M0 192V200M0 200H8M192 200H200M200 192V200"/></g><circle cx="100" cy="100" r="1.3" fill="${c}" fill-opacity=".6"/>`;
+function gridTile(){const K=document.body.classList.contains('clean')?.45:1,cs=getComputedStyle(document.documentElement),c=cs.getPropertyValue('--gridc').trim()||'#ffffff',st=(cfg.theme&&cfg.theme.grid)||'blueprint';let b='';
+  if(st==='blueprint'||st==='lines'){for(let i=40;i<200;i+=40)b+=`<path d="M${i} 0V200M0 ${i}H200" stroke="${c}" stroke-opacity="${.07*K}"/>`;b+=`<path d="M0 0V200M0 0H200" stroke="${c}" stroke-opacity="${.2*K}"/>`}
+  if(st==='blueprint')b+=`<g stroke="${c}" stroke-opacity="${.75*K*.7}" stroke-width="2"><path d="M0 0H8M0 0V8M192 0H200M200 0V8M0 192V200M0 200H8M192 200H200M200 192V200"/></g><circle cx="100" cy="100" r="1.3" fill="${c}" fill-opacity=".6"/>`;
   if(st==='dots')for(let x=0;x<200;x+=40)for(let y=0;y<200;y+=40)b+=`<circle cx="${x}" cy="${y}" r="1" fill="${c}" fill-opacity="${x%200||y%200?.18:.5}"/>`;
   space.style.backgroundImage=st==='none'?'none':`url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="200" height="200">${b}</svg>`)}")`}
-function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);mountTab(v);if(v==='model')model3dMount();document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
-$('viewSeg').onclick=e=>{const b=e.target.closest('[data-view]');if(b){setView(b.dataset.view);b.scrollIntoView({inline:'nearest',block:'nearest'})}};
+function setView(v,quiet){if(!VIEWS.includes(v))v='space';VIEW=v;if(v==='space'||v==='grid'){WVIEW=v;store.set('wview',v)}document.body.dataset.view=v;store.set('view',v);drawTabs();BD.peek=false;placeDock();mountTab(v);if(v==='model')model3dMount();document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.view===v));if(!quiet)sfx.whoosh();if(v==='space')applySV()}
+$('viewSeg').onclick=e=>{if(e.target.closest('[data-moretabs]')){moreToggle(true);return}const b=e.target.closest('button[data-view]');if(b){setView(b.dataset.view);b.scrollIntoView({inline:'nearest',block:'nearest'})}};
 function spaceCenter(Wd,Ht,skip){const r=space.getBoundingClientRect(),dr=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--dockR'))||0;
   const vw=Math.max(300,r.width-dr)/SV.z,vh=r.height/SV.z,vx=-SV.x/SV.z,vy=-SV.y/SV.z,cx=vx+vw/2-Wd/2,cy=vy+vh*.45-Ht/2,g=18,st=30;
   const R=layout.filter(o=>o.v==='space'&&o.W&&o.H&&isFinite(o.x)&&isFinite(o.y)&&o.id!==skip);const free=(x,y)=>R.every(o=>x+Wd+g<=o.x||o.x+o.W+g<=x||y+Ht+g<=o.y||o.y+o.H+g<=y);
@@ -1190,11 +1210,11 @@ assignInfo();
 
 /* ---------- floating neural core dock ---------- */
 const BD={x:null,y:null,w:340,h:420,min:false,...store.get('bdock',{})};const bdock=$('bdock');
-const BT=brainTarget($('bdCv'),()=>!BD.min&&!BD.off&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
-function placeDock(){const vw=innerWidth,vh=innerHeight,top=parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60;BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
+const BT=brainTarget($('bdCv'),()=>!BD.min&&!BD.off&&!bdock.hidden&&!document.hidden,false);BT.z=1;BT.panX=0;BT.panY=0;BT.hud=true;
+function placeDock(){const vw=innerWidth,vh=innerHeight,top=Math.max(document.querySelector('.topbar')?.getBoundingClientRect().bottom||0,parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--top'))||60),auto=vw<=900&&typeof VIEW!=='undefined'&&VIEW!=='space'&&!BD.peek;BD.w=Math.max(220,Math.min(BD.w,vw-20));BD.h=Math.max(240,Math.min(BD.h,vh-top-20));
   const x=BD.x==null?vw-BD.w-16:Math.max(4,Math.min(vw-BD.w-4,BD.x)),y=BD.y==null?top+14:Math.max(top+4,Math.min(vh-BD.h-4,BD.y));
-  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});document.documentElement.style.setProperty('--dockR',(!BD.min&&!BD.off&&vw>900&&x>vw*.5)?(vw-x+12)+'px':'0px');bdock.hidden=BD.min||BD.off;const o=$('bOrb');o.hidden=!BD.min||BD.off;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
-const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);
+  Object.assign(bdock.style,{left:x+'px',top:y+'px',width:BD.w+'px',height:BD.h+'px'});document.documentElement.style.setProperty('--dockR',(!BD.min&&!BD.off&&!auto&&vw>900&&x>vw*.5)?(vw-x+12)+'px':'0px');bdock.hidden=BD.min||BD.off||auto;const o=$('bOrb');o.hidden=!(BD.min||auto)||BD.off;o.style.left=Math.min(vw-62,x+BD.w-58)+'px';o.style.top=y+'px'}
+const saveDock=()=>store.set('bdock',BD);addEventListener('resize',placeDock);new ResizeObserver(()=>placeDock()).observe(document.querySelector('.topbar'));$('bOrb').addEventListener('click',()=>{if(innerWidth<=900&&VIEW!=='space'){BD.peek=true;BD.min=false;placeDock()}},true);
 let BDD=null;
 $('bdh').addEventListener('pointerdown',e=>{if(e.target.closest('button'))return;const r=bdock.getBoundingClientRect();BDD={m:'m',x:e.clientX,y:e.clientY,ox:r.left,oy:r.top};try{$('bdh').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
 $('bdR').addEventListener('pointerdown',e=>{BDD={m:'r',x:e.clientX,y:e.clientY,w:BD.w,h:BD.h};try{$('bdR').setPointerCapture(e.pointerId)}catch(_){}e.preventDefault()});
@@ -1224,7 +1244,9 @@ setInterval(()=>{if(BD.min||BD.off)return;$('bdStats').innerHTML=`<span><i class
 /* ---------- dedicated tabs: Console, Scan, Build, Apps ---------- */
 const VIEWS=['space','grid','console','scan','fab','code','lab','journal','apps','model'];
 const TABNAME={space:'Space',grid:'Grid',console:'Console',scan:'Scan',fab:'Build',code:'Code',lab:'Lab',journal:'Journal',apps:'Apps',model:'3D'};
-$('viewSeg').innerHTML=VIEWS.map(v=>`<button type="button" data-view="${v}">${TABNAME[v]}</button>`).join('');
+const DEF_TABS=['space','grid','console','scan','apps','model'];
+const tabsShown=()=>document.body.classList.contains('clean')?VIEWS.filter(v=>(cfg.tabs||DEF_TABS).includes(v)||v===VIEW):VIEWS;
+function drawTabs(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v));$('viewSeg').innerHTML=sh.map(v=>`<button type="button" data-view="${v}" class="${v===VIEW?'on':''}">${TABNAME[v]}</button>`).join('')+(hid.length?`<button type="button" class="moreTab" data-moretabs>More ▾</button>`:'')}
 let WVIEW=store.get('wview',VIEW==='grid'?'grid':'space');
 const TABS={console:[['wb-console','tvc-console']],scan:[['wb-live','tvc-live'],['wb-docscan','tvc-docscan'],['p-scan','tvc-scan']],fab:[['p-fab','tvc-fab']]};
 const APPS=[['gmail','Gmail','Inbox, summaries, drafts'],['messages','Messages','Write & send texts'],['weather','Weather','Live forecast'],['music','Music','Apple Music'],['timers','Timers','Countdowns'],['tasks','Tasks','To-do list'],['memory','Memory','What JARVIS remembers'],['clock','Clock','Local time'],['proto','Protocols','House Party, Stealth…'],['know','Knowledge','About you, modes, files'],['diag','Diagnostics','System scan']];
@@ -1665,6 +1687,35 @@ const toolHint=()=>LOCAL_TOOLS.map(n=>{const t=tools.find(x=>x.name===n);if(!t)r
 const parseActions=txt=>{const acts=[];const clean=txt.replace(/```(?:json)?\s*(ACTION:[^`]*)```/gi,'$1').replace(/^\s*ACTION:\s*(\{.*\})\s*$/gmi,(m,j)=>{try{const o=JSON.parse(j);if(o&&o.tool)acts.push(o)}catch(e){}return''}).trim();return{acts,clean}};
 async function runActions(acts){const res=[];for(const a of acts.slice(0,4)){if(!LOCAL_TOOLS.includes(a.tool)){res.push({tool:a.tool,error:'not allowed offline'});continue}const t=tools.find(x=>x.name===a.tool);try{res.push({tool:a.tool,result:await t.execute(a.args||{})})}catch(e){res.push({tool:a.tool,error:String(e.message||e)})}}return res}
 
+/* ---------- minimal interface + More menu ---------- */
+function applyClean(){document.body.classList.toggle('clean',cfg.clean!==false);document.body.classList.toggle('showstats',!!cfg.stats);drawTabs();try{applyTheme()}catch(e){}}
+function moreDraw(){const sh=tabsShown(),hid=VIEWS.filter(v=>!sh.includes(v)),st=(b)=>`<em class="${b?'on':''}">${b?'ON':'OFF'}</em>`,clean=cfg.clean!==false;
+  $('moreMenu').innerHTML=(hid.length?'<div class="mh">MORE TABS</div>'+hid.map(v=>`<button type="button" class="mi" data-view="${v}">${TABNAME[v]}<em>›</em></button>`).join(''):'')
+  +'<div class="mh">QUICK</div>'
+  +`<button type="button" class="mi" data-mm="radial">Quick menu<em>PINCH-HOLD</em></button>`
+  +`<button type="button" class="mi" data-mm="spot">Focus spotlight${st(SPOT)}</button>`
+  +`<button type="button" class="mi" data-mm="voice">Voice-only mode<em>›</em></button>`
+  +`<button type="button" class="mi" data-mm="wake">Wake word${st($('wake').classList.contains('on'))}</button>`
+  +`<button type="button" class="mi" data-mm="sound">Sound &amp; voice${st($('voice').classList.contains('on'))}</button>`
+  +`<button type="button" class="mi" data-mm="brain">Neural core${st(!BD.off)}</button>`
+  +'<div class="mh">INTERFACE</div>'
+  +`<button type="button" class="mi" data-mm="clean">Minimal interface${st(clean)}</button>`
+  +(clean?`<button type="button" class="mi" data-mm="stats">System stats in top bar${st(!!cfg.stats)}</button><div class="mh">TABS IN THE BAR</div><div class="pins">${VIEWS.map(v=>`<button type="button" class="chip${(cfg.tabs||DEF_TABS).includes(v)?' on':''}" data-pin="${v}">${TABNAME[v]}</button>`).join('')}</div>`:'')}
+function moreToggle(on){const m=$('moreMenu');on=on??m.hidden;if(on)moreDraw();m.hidden=!on;$('moreBtn').classList.toggle('on',on)}
+$('moreBtn').onclick=e=>{e.stopPropagation();moreToggle()};
+$('moreMenu').addEventListener('click',e=>{e.stopPropagation();const v=e.target.closest('button[data-view]');if(v){moreToggle(false);setView(v.dataset.view);return}
+  const p=e.target.closest('[data-pin]');if(p){const k=p.dataset.pin;let t=[...(cfg.tabs||DEF_TABS)];t=t.includes(k)?t.filter(x=>x!==k):VIEWS.filter(x=>t.includes(x)||x===k);if(!t.length)t=['space'];cfg.tabs=t;store.set('cfg',cfg);drawTabs();moreDraw();return}
+  const b=e.target.closest('[data-mm]');if(!b)return;const a=b.dataset.mm;
+  if(a==='radial'){moreToggle(false);const r=$('moreBtn').getBoundingClientRect();radialOpen(innerWidth/2,innerHeight/2);return}
+  if(a==='spot'){moreToggle(false);spotToggle();return}
+  if(a==='voice'){moreToggle(false);vmToggle(true);return}
+  MKEEP=true;if(a==='wake')$('wake').click();if(a==='sound')$('voice').click();MKEEP=false;if(a==='brain')brainToggle();
+  if(a==='clean'){cfg.clean=cfg.clean===false;store.set('cfg',cfg);applyClean()}
+  if(a==='stats'){cfg.stats=!cfg.stats;store.set('cfg',cfg);applyClean()}
+  moreDraw()});
+let MKEEP=false;document.addEventListener('click',e=>{if(!MKEEP&&!$('moreMenu').hidden&&!e.target.closest('#moreMenu,#moreBtn,[data-moretabs]'))moreToggle(false)});
+addEventListener('keydown',e=>{if(e.key==='Escape')moreToggle(false)});
+
 /* ---------- tools ---------- */
 const tools=[
  {name:'render',description:'Build and display a live, runnable creation in the Fabrication Bay: web page, app, game, 3D model (three.js), simulation, chart, diagram or animation. Pass ONE complete self-contained HTML document.',inputSchema:{type:'object',properties:{title:{type:'string'},html:{type:'string'}},required:['title','html']},execute:({title,html})=>{setFab({title,lang:'html',code:html});return{ok:true,displayed:true}}},
@@ -1990,7 +2041,7 @@ $('vTest').onclick=()=>{try{speechSynthesis.cancel();const u=new SpeechSynthesis
 if(store.get('stealth',false))document.body.classList.add('stealth');
 $('segs').innerHTML=Array.from({length:10},(_,i)=>`<rect class="seg" x="94" y="22" width="12" height="20" rx="2" opacity=".75" transform="rotate(${i*36} 100 100)"/>`).join('');
 if(/[?&]jtest\b/.test(location.search))window.__J={H,LIVE,BD,VM,LLM,cfg,SIMS,tools,setView,ask,BR,confirmBox,addW,get layout(){return layout},get VIEW(){return VIEW},get SV(){return SV},get BT(){return BT},get LBP(){return LBP},get jn(){return jn},get SPOT(){return SPOT},get RAD(){return RAD},get timers(){return timers},get tasks(){return tasks}};
-scanSub(store.get('scanSub','live'));applyTheme();renderGrid();setView(VIEW,true);placeDock();seedNlog();applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
+scanSub(store.get('scanSub','live'));applyClean();renderGrid();setView(VIEW,true);placeDock();seedNlog();applySV();drawThemeUI();gmPrep();applyCfg();setSound();drawKb();setHolo(holo);renderTasks();renderNotes();renderFab();tick();
 drawKB();if(hist.length)renderChat();{const w=store.get('wx',null);if(w){wxLast=w;drawWx(w)}}$('brainSel').value=cfg.brain||'auto';if(cfg.lmId)$('lmSel').value=cfg.lmId;
 const BL=['Arc core ignition','Neural link to Claude','Holographic interface','Fabrication bay','Visual cortex','Voice synthesis','Protocol library'];
 (async()=>{for(const l of BL){await new Promise(r=>setTimeout(r,260));$('bootlog').insertAdjacentHTML('beforeend',`<div>${l} …<span class="ok">OK</span></div>`)}
