@@ -1,6 +1,6 @@
 // JARVIS service worker: network-first, so your edits show up immediately,
 // with a cached copy so the app still opens when you're offline.
-const CACHE = 'jarvis-v12';
+const CACHE = 'jarvis-v13';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/apple-touch-icon.png'];
 
 self.addEventListener('install', e => {
